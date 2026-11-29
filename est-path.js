@@ -186,7 +186,7 @@
         h += "</div>";
         var cb = (st.quiz || {}).course;
         h += '<button type="button" class="ep-row ep-live ep-challenge" data-quiz="course"><span class="ep-ring" style="--p:0"><i>\u2691</i></span><span class="ep-rt"><b>Course challenge</b><small>15 mixed questions from every unit' + (cb != null ? " \u00b7 best " + cb : "") + "</small></span></button>";
-        h += '<p class="ep-credit">' + totalQ + ' past-paper questions from the EST I HS Literacy 2026 tests (January, March, May), with the source on each. Teaching points are in our own words, based on Erica Meltzer\u2019s books.</p>';
+        h += '<p class="ep-credit">' + totalQ + ' past-paper questions from the EST I HS Literacy 2026 tests (January, March, May), with the source on each. Lesson text is original to this course. Topics follow Erica Meltzer\u2019s books.</p>';
         h += '<button type="button" class="ep-btn ep-ghost" id="ep-back-est">\u2039 Back to EST</button>';
         render(h);
         $$("[data-lesson]").forEach(function (b) { b.onclick = function () { buzz(6); openLesson(b.getAttribute("data-lesson"), 0); }; });
@@ -262,7 +262,7 @@
         h += '<section class="ep-card ep-your"><h3>Your turn</h3><div class="ep-passage">' + (/<u>/.test(yt.passage) ? yt.passage : esc(yt.passage)) + '</div><p class="ep-q">' + esc(yt.q) + '</p><div class="ep-opts">';
         yt.c.forEach(function (c, i) { h += '<button type="button" class="ep-choice" data-yt="' + i + '"><b>' + L4(i) + "</b><span>" + esc(c) + "</span></button>"; });
         h += '</div><div class="ep-fb" id="ep-yt-fb" hidden></div></section>';
-        h += '<p class="ep-credit">' + esc(l.credit) + " Explained in our own words.</p></aside></div>";
+        h += '<p class="ep-credit">' + esc(l.credit) + " Lesson text is original to this course.</p></aside></div>";
         return h;
     }
     function wireLesson(l) {

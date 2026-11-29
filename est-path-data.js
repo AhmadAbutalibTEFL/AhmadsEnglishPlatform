@@ -540,6 +540,226 @@
    "long": true,
    "skill": "inferences"
   },
+  "words-1": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 9",
+   "passage": "“Mark Twain” became a lecturer in California in 1869, after he had returned to San Francisco from the Sandwich Islands. He had written from there a series of picturesque and humorous letters for the Sacramento Union, a California journal, and was asked to lecture about the islands. He tells of his first experience with great glee. He had written the lecture and committed it to memory, and was satisfied with it. Still, he dreaded a failure on the first night, as he had had no experience in addressing audiences.",
+   "q": "As used in the passage, “picturesque” most nearly means",
+   "c": [
+    "vivid.",
+    "scenic.",
+    "pictorial.",
+    "pretty."
+   ],
+   "a": 0,
+   "why": [
+    "Correct. Letters that are “picturesque and humorous” are colourful and lively, so “vivid”.",
+    "“Scenic” is about landscape views. Letters do not have scenery.",
+    "“Pictorial” means with pictures. The letters are described by their style, not by images.",
+    "“Pretty” is only about looks and is too weak for this meaning."
+   ],
+   "hint": "Cover the word and say it in your own words. What are “humorous” letters like?",
+   "skill": "words"
+  },
+  "words-2": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 19",
+   "passage": "As an equestrian, none approached him. Not only was he a graceful rider, but his marvelous superiority in all those feats of horsemanship which require the nicest eye, the steadiest hand, and the greatest efforts of muscular power, was the theme of all who knew him. Touching his horse’s shoulder with his chest, he would place one hand on its back, and vault over to the other side.",
+   "q": "As used in the passage, “equestrian” most nearly means",
+   "c": [
+    "a person with many hobbies.",
+    "a person skilled at riding horses.",
+    "a person who trains jockeys.",
+    "a person who is competitive."
+   ],
+   "a": 1,
+   "why": [
+    "Nothing in the passage says he had many hobbies.",
+    "Correct. The passage describes his riding skill, so “equestrian” means a person skilled at riding horses.",
+    "The passage says he rode, not that he trained jockeys.",
+    "He is praised for skill, not for competing."
+   ],
+   "hint": "The next sentence tells you what he did well. What is it?",
+   "skill": "words"
+  },
+  "words-3": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 7",
+   "passage": "The journey seemed very long; and Lucy was tired when she was put down at last in a big bed, nicely warmed for her, and with a bright fire in the room. As soon as she had had some tea, she went off soundly to sleep, and only woke to drink tea, and administer supper to the dolls, and put them to sleep.",
+   "q": "As used in the passage, the word “soundly” most nearly means",
+   "c": [
+    "severely.",
+    "firmly.",
+    "peacefully.",
+    "loudly."
+   ],
+   "a": 2,
+   "why": [
+    "“Severely” means harshly. It does not fit sleep.",
+    "“Firmly” means strongly fixed. It does not describe sleeping.",
+    "Correct. A tired child in a warm bed sleeping “soundly” means peacefully.",
+    "“Loudly” would mean making noise. She is asleep."
+   ],
+   "hint": "Lucy is tired and in a warm bed. How does she sleep?",
+   "skill": "words"
+  },
+  "words-4": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 17",
+   "passage": "As Mr. Casaubon’s carriage was passing out of the gateway, it arrested the entrance of a pony phaeton driven by a lady with a servant seated behind. It was doubtful whether the recognition had been mutual, for Mr. Casaubon was looking absently before him; but the lady was quick-eyed, and threw a nod and a “How do you do?” in the nick of time.",
+   "q": "As used in the passage, what does the phrase “arrested the entrance” most nearly mean?",
+   "c": [
+    "blocked",
+    "welcomed",
+    "delayed",
+    "supported"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. The carriage was passing out of the gate while the phaeton was entering, so one blocked the other.",
+    "“Welcomed” does not fit. This is a traffic moment, not a greeting.",
+    "“Delayed” means slowed down. The word “arrested” means stopped completely at the entrance.",
+    "“Supported” does not fit. Nothing is being held up."
+   ],
+   "hint": "Two carriages meet at a gate. What does one do to the other?",
+   "skill": "words"
+  },
+  "words-5": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 20",
+   "passage": "In some respects, the accession of Queen Victoria took place at a fortunate time. England was at peace with all foreign Powers. Her colonies were undisturbed, with the exception of Canada, where some long-seated discontents were on the eve of breaking out into a rebellion which for a while proved formidable. At home, several of the more difficult questions of politics and statecraft had been settled, either permanently or for a time, in the two preceding reigns.",
+   "q": "As used in the passage, the word “accession” most nearly means",
+   "c": [
+    "rise.",
+    "tribute.",
+    "increase.",
+    "decline."
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “Accession of Queen Victoria” means she rose to the throne.",
+    "“Tribute” means a payment or honour. It does not fit.",
+    "“Increase” is about amounts, not a person taking the throne.",
+    "“Decline” is the opposite of what the passage means."
+   ],
+   "hint": "The passage speaks about Queen Victoria and her reign. What happened to her at the start of it?",
+   "skill": "words"
+  },
+  "function-1": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 1",
+   "passage": "The stars awaken a certain reverence, because though always present, they are inaccessible; but all natural objects make a kindred impression, when the mind is open to their influence. Nature never wears a mean appearance. Neither does the wisest man extort her secret, and lose his curiosity by finding out all her perfection. Nature never became a toy to a wise spirit. The flowers, the animals, the mountains, reflected the wisdom of his best hour, as much as they had delighted the simplicity of his childhood.",
+   "q": "What is the author’s primary purpose in this passage?",
+   "c": [
+    "To explain scientific reasons why humans cannot fully understand nature",
+    "To persuade readers that nature inspires lasting wonder and respect",
+    "To describe how people’s understanding of nature improves with age",
+    "To argue that wisdom comes only from studying natural objects"
+   ],
+   "a": 1,
+   "why": [
+    "The passage is not about science.",
+    "Correct. The author argues that nature gives lasting wonder and respect, using strong lines like “Nature never wears a mean appearance”.",
+    "The passage does not trace how understanding changes with age.",
+    "The passage does not say wisdom comes only from studying nature."
+   ],
+   "hint": "What does the author want the reader to feel or believe?",
+   "skill": "function"
+  },
+  "function-2": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 7",
+   "passage": "They marched on in isolated detachments, or lagged behind one another at long intervals. They ate grapes along the margin of the vines. They lay on the grass and gazed with stupefaction upon the large, artificially twisted horns of the oxen, the sheep clothed with skins to protect their wool, the furrows crossing one another so as to form lozenges, and the ploughshares like ships’ anchors, with the pomegranate trees that were watered with silphium. Such wealth of the soil and such inventions of wisdom dazzled them.",
+   "q": "How is the idea that the land was advanced and overwhelming supported?",
+   "c": [
+    "By explaining how the observers began copying the farming techniques they saw",
+    "By listing unusual visual details that combine innovation with agricultural success",
+    "By comparing this land directly to the one the observers came from",
+    "By focusing only on the natural fruits and ignoring man-made tools"
+   ],
+   "a": 1,
+   "why": [
+    "Nothing says they copied the farming.",
+    "Correct. A list of unusual visual details shows both inventions and a rich harvest.",
+    "The passage does not compare this land to another one.",
+    "The passage lists tools like ploughshares, so it does not ignore them."
+   ],
+   "hint": "How does the author show that the land is advanced? By what the passage does, not what it says.",
+   "skill": "function"
+  },
+  "function-3": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 10",
+   "passage": "“Mark Twain” became a lecturer in California in 1869, after he had returned to San Francisco from the Sandwich Islands. He had written from there a series of picturesque and humorous letters for the Sacramento Union, a California journal, and was asked to lecture about the islands. He tells of his first experience with great glee. He had written the lecture and committed it to memory, and was satisfied with it. Still, he dreaded a failure on the first night, as he had had no experience in addressing audiences.",
+   "q": "How does the author most effectively develop the understanding of Mark Twain’s early lecturing experience?",
+   "c": [
+    "By listing the locations Twain visited before becoming a lecturer",
+    "By combining background information with a personal reaction to his first lecture",
+    "By comparing Twain’s lecturing career to his work as a newspaper writer",
+    "By focusing mainly on the public’s response to Twain’s lectures"
+   ],
+   "a": 1,
+   "why": [
+    "The passage does not list places visited as its method.",
+    "Correct. It gives background (letters, invitation) and then his reaction (he dreaded failure).",
+    "The passage does not compare his lecturing to newspaper work.",
+    "The public’s response is not described."
+   ],
+   "hint": "What two kinds of information are in the passage?",
+   "skill": "function"
+  },
+  "tone-1": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 3",
+   "passage": "The mother and daughter slowly descended the stairs together—the first dressed in dark brown, with an Indian shawl thrown over her shoulders; the second more simply attired in black, with a plain collar and cuffs, and a dark orange-colored ribbon over the bosom of her dress. As they crossed the hall and entered the breakfast-room, Miss Vanstone was full of the all-absorbing subject of last night’s concert.",
+   "q": "Which of the following best describes the tone of the passage?",
+   "c": [
+    "Solemn and austere",
+    "Formal and descriptive",
+    "Critical and suggestive",
+    "Jovial and mocking"
+   ],
+   "a": 1,
+   "why": [
+    "“Solemn and austere” is serious and harsh. The passage is calm, not harsh.",
+    "Correct. The passage describes clothes and movements in a formal way, with no strong feeling.",
+    "The author does not criticise anyone.",
+    "“Jovial and mocking” means joking at someone. The passage does not joke."
+   ],
+   "hint": "Is the author feeling anything strongly, or just describing in a calm, formal way?",
+   "skill": "tone"
+  },
+  "tone-2": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 13",
+   "passage": "R. L. Stevenson was born on 13th November 1850, the very year of the death of his grandfather, Robert Stevenson, whom he has so finely celebrated. As a mere child he gave token of his character. As soon as he could read, he was keen for books, and, before very long, had read all the story-books he could lay hands on; and, when the stock ran out, he would go and look in at all the shop windows within reach, and try to piece out the stories from the bits exposed in open pages and the woodcuts.",
+   "q": "What does the author imply with the phrase “gave token of his character” in the second sentence?",
+   "c": [
+    "It implies Stevenson’s family carefully monitored his development.",
+    "It suggests that Stevenson’s personality traits were already becoming visible.",
+    "It downplays the importance of Stevenson’s early reading habits.",
+    "It conveys that Stevenson was physically weak but mentally strong."
+   ],
+   "a": 1,
+   "why": [
+    "Nothing says his family watched his development.",
+    "Correct. “Gave token of his character” means he showed signs of who he would be.",
+    "The passage treats his reading as important, not small.",
+    "Nothing says he was physically weak."
+   ],
+   "hint": "What does “gave token” mean? What did the child show?",
+   "skill": "tone"
+  },
+  "tone-3": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 18",
+   "passage": "As Mr. Casaubon’s carriage was passing out of the gateway, it arrested the entrance of a pony phaeton driven by a lady with a servant seated behind. It was doubtful whether the recognition had been mutual, for Mr. Casaubon was looking absently before him; but the lady was quick-eyed, and threw a nod and a “How do you do?” in the nick of time.",
+   "q": "How does the author’s choice of the word “absently” influence the reader’s understanding of Mr. Casaubon’s behavior?",
+   "c": [
+    "It emphasizes that he was rude and deliberately ignored the lady.",
+    "It suggests that he did not see the lady due to a preoccupied or distracted state.",
+    "It indicates that he was unaware of where his carriage was going.",
+    "It reveals his disapproval of the lady’s sudden appearance."
+   ],
+   "a": 1,
+   "why": [
+    "“Deliberately ignored” is too strong. The passage says it is doubtful he even saw her.",
+    "Correct. “Absently” means his mind was elsewhere, so he did not notice her.",
+    "The passage does not say he was unaware of where his carriage was going.",
+    "Nothing suggests he disapproved of her."
+   ],
+   "hint": "What does “absently” tell you about his mind?",
+   "skill": "tone"
+  },
   "central-1": {
    "source": "EST I HS Literacy, May 2026, Module 3, Question 20",
    "passage": "As an equestrian, none approached him. Not only was he a graceful rider, but his marvelous superiority in all those feats of horsemanship which require the nicest eye, the steadiest hand, and the greatest efforts of muscular power, was the theme of all who knew him. Touching his horse’s shoulder with his chest, he would place one hand on its back, and vault over to the other side.",
@@ -1520,6 +1740,206 @@
    "hint": "After a helper like “should”, which form of the verb follows?",
    "skill": "verbs"
   },
+  "parallel-1": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 14",
+   "passage": "Gray thought he perceived indications of the mouth of a river, but he was unable to ascertain the fact, in consequence of his vessel having grounded and been attacked, <u>kill one of his men and wounding the mate.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "killed one of his men and wounding the mate",
+    "killing one of his men and wounding the mate",
+    "killing one of his men and wounded the mate"
+   ],
+   "a": 2,
+   "why": [
+    "“Kill” is the base verb. The list needs the same form as “wounding”.",
+    "“Killed” and “wounding” are different forms. A list must match.",
+    "Correct. “Killing one of his men and wounding the mate”: both items end in -ing.",
+    "“Killing” and “wounded” are different forms. They must match."
+   ],
+   "hint": "Two actions are joined by “and”. Do their endings match?",
+   "skill": "parallel"
+  },
+  "parallel-2": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 29",
+   "passage": "Beyond the limits of every vortex extend radial or tangential, polar or equatorial, streams of space; these must extend without limit until <u>deflected or neutralize</u> by other conditions.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "deflecting and neutralizing",
+    "deflected and neutral",
+    "deflected or neutralized"
+   ],
+   "a": 3,
+   "why": [
+    "“Neutralize” does not match “deflected”. After “until” both verbs need the same form.",
+    "“Until deflecting” does not fit the sentence. The streams are acted on, so past participles are needed.",
+    "“Neutral” is an adjective, not a verb. It cannot match “deflected”.",
+    "Correct. “Deflected or neutralized”: two matching past participles."
+   ],
+   "hint": "The two words are joined by “or”. Which choice gives both the same form?",
+   "skill": "parallel"
+  },
+  "parallel-3": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 31",
+   "passage": "From the north-east spur of the table-land, out of vast lakes (Ukerewe), fed from the glaciers and snows of huge mountains <u>lying under the equator and passing through the lower lake Mwutan,</u> flows the western arm of the Nile, the White Nile, Bahr-el-Abiad.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "lying under the equator and passed through the lower lake Mwutan",
+    "lying under the equator and pass through the lower lake Mwutan",
+    "lies under the equator and passing through the lower lake Mwutan"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “Lying” and “passing” are both -ing words joined by “and”.",
+    "“Lying” and “passed” do not match.",
+    "“Lying” and “pass” do not match.",
+    "“Lies” and “passing” do not match, and “mountains lies” does not agree."
+   ],
+   "hint": "Two describing actions are joined by “and”. Which choice gives both the same form?",
+   "skill": "parallel"
+  },
+  "parallel-4": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 1",
+   "passage": "We whizzed up Fifth Avenue for several &quot;blocks&quot; (as she called them), <u>turns into an expensive-looking side street, and stopping before one of the most enormous buildings I ever saw in my life.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "turned into an expensive-looking side street, and stops before one of the most enormous buildings I ever saw in my life",
+    "turning into an expensive-looking side street, and stopped before one of the most enormous buildings I ever saw in my life",
+    "turned into an expensive-looking side street, and stopped before one of the most enormous buildings I ever saw in my life"
+   ],
+   "a": 3,
+   "why": [
+    "“Turns” and “stopping” do not match, and neither matches “whizzed”.",
+    "“Turned” is right, but “stops” does not match it.",
+    "“Turning” and “stopped” do not match each other.",
+    "Correct. “We whizzed…, turned… and stopped…”: three past tense actions in a row."
+   ],
+   "hint": "The sentence starts with “whizzed”. The other actions should match its tense.",
+   "skill": "parallel"
+  },
+  "parallel-5": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 4",
+   "passage": "They got down from all sides, <u>rubbed knees and stretch arms.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "rubbing knees and stretching arms",
+    "rub knees and stretching arms",
+    "rubbing knees and stretched arms"
+   ],
+   "a": 1,
+   "why": [
+    "“Rubbed” and “stretch” do not match.",
+    "Correct. “Rubbing knees and stretching arms”: both end in -ing.",
+    "“Rub” and “stretching” do not match.",
+    "“Rubbing” and “stretched” do not match."
+   ],
+   "hint": "Two actions are joined by “and”. Do they have the same ending?",
+   "skill": "parallel"
+  },
+  "parallel-6": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 20",
+   "passage": "When these sheep were <u>well selected and properly bred,</u> there was rapid and satisfactory improvement, and from such flocks, mixed with some of the more recently improved varieties, have sprung many valuable animals.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "well select and properly bred",
+    "well selecting and properly breed",
+    "well selected and properly breeding"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “Well selected and properly bred”: both are past participles.",
+    "“Select” and “bred” do not match.",
+    "“Selecting” and “breed” do not match.",
+    "“Selected” and “breeding” do not match."
+   ],
+   "hint": "The two words after “were” are joined by “and”. Which choice matches both?",
+   "skill": "parallel"
+  },
+  "parallel-7": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 25",
+   "passage": "Populations which have <u>developed and submit</u> themselves to no great men, not only can exist, but have existed, so do exist today.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "developed and submitted",
+    "develop and submitting",
+    "developing and submit"
+   ],
+   "a": 1,
+   "why": [
+    "“Developed” and “submit” do not match.",
+    "Correct. “Have developed and submitted”: both follow “have” in the same form.",
+    "“Develop” and “submitting” do not match, and neither works after “have”.",
+    "“Developing” and “submit” do not match."
+   ],
+   "hint": "After “have”, which form do both verbs need?",
+   "skill": "parallel"
+  },
+  "parallel-8": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 26",
+   "passage": "Populations which have developed and submit themselves to no great men, <u>not only can exist,</u> but have existed, so do exist today.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "can only not exist",
+    "not can exist only",
+    "only not can exist"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “Not only can exist, but have existed”: the pair “not only… but” is complete and in the right order.",
+    "“Can only not exist” scrambles the words and changes the meaning.",
+    "“Not can exist only” is not a real order of words.",
+    "“Only not can exist” is not a real order of words either."
+   ],
+   "hint": "Which choice keeps the pair “not only … but” in a natural order?",
+   "skill": "parallel"
+  },
+  "parallel-9": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 23",
+   "passage": "Kendrick engaged in various speculations, one of which was the collection and transportation to China, of the odoriferous wood called &quot;sandal,&quot; <u>when</u> grows in many of the tropical islands of the Pacific and is in great demand throughout the Celestial Empire.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "whose",
+    "which",
+    "where"
+   ],
+   "a": 2,
+   "why": [
+    "“When” is for time. The sentence is about a kind of wood, not a time.",
+    "“Whose” shows belonging. Nothing here belongs to the wood.",
+    "Correct. “Which” refers to a thing, the wood called “sandal”.",
+    "“Where” is for places. The sentence is about a wood, not a place."
+   ],
+   "hint": "What does the word refer to: a person, a place, a time or a thing?",
+   "skill": "parallel"
+  },
+  "parallel-10": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 14",
+   "passage": "Before the introduction of the improved European breeds, during the present century, our sheep were generally a hardy, long-legged, coarse, open-fleeced animal, which yielded, according to attention and feed, from 1½ to 4 lbs. of indifferent wool. We have seen numerous flocks within the last 20 years of the pure- bred native, <u>where</u> bellies were entirely destitute of wool, and sometimes the whole carcass was bare, except a mere strip or ridge like a mane reaching from the head to the tail.",
+   "q": "Which word works best in this context?",
+   "c": [
+    "NO CHANGE",
+    "what",
+    "who’s",
+    "whose"
+   ],
+   "a": 3,
+   "why": [
+    "“Where” is for places. The sheep are not a place.",
+    "“What” does not link a describing part to “native” sheep.",
+    "“Who’s” means “who is”. “Who is bellies” makes no sense.",
+    "Correct. The bellies belong to the sheep, and “whose” shows belonging."
+   ],
+   "hint": "Whose bellies? Does the belly belong to the sheep?",
+   "skill": "parallel"
+  },
   "boundaries-1": {
    "source": "EST I HS Literacy, January 2026, Module 1, Question 6",
    "passage": "So entirely had it lost the life and resonance of the human voice, and it affected the senses like a once beautiful color faded away into a poor weak stain. <u>So sunken and suppressed it was.</u>",
@@ -1759,206 +2179,6 @@
    ],
    "hint": "A list needs one thing between items. What is it? Does a colon belong in the middle of a sentence?",
    "skill": "colons-dashes"
-  },
-  "parallel-1": {
-   "source": "EST I HS Literacy, May 2026, Module 1, Question 14",
-   "passage": "Gray thought he perceived indications of the mouth of a river, but he was unable to ascertain the fact, in consequence of his vessel having grounded and been attacked, <u>kill one of his men and wounding the mate.</u>",
-   "q": "Which option is the most grammatically correct?",
-   "c": [
-    "NO CHANGE",
-    "killed one of his men and wounding the mate",
-    "killing one of his men and wounding the mate",
-    "killing one of his men and wounded the mate"
-   ],
-   "a": 2,
-   "why": [
-    "“Kill” is the base verb. The list needs the same form as “wounding”.",
-    "“Killed” and “wounding” are different forms. A list must match.",
-    "Correct. “Killing one of his men and wounding the mate”: both items end in -ing.",
-    "“Killing” and “wounded” are different forms. They must match."
-   ],
-   "hint": "Two actions are joined by “and”. Do their endings match?",
-   "skill": "parallel"
-  },
-  "parallel-2": {
-   "source": "EST I HS Literacy, May 2026, Module 1, Question 29",
-   "passage": "Beyond the limits of every vortex extend radial or tangential, polar or equatorial, streams of space; these must extend without limit until <u>deflected or neutralize</u> by other conditions.",
-   "q": "Which option is the most grammatically correct?",
-   "c": [
-    "NO CHANGE",
-    "deflecting and neutralizing",
-    "deflected and neutral",
-    "deflected or neutralized"
-   ],
-   "a": 3,
-   "why": [
-    "“Neutralize” does not match “deflected”. After “until” both verbs need the same form.",
-    "“Until deflecting” does not fit the sentence. The streams are acted on, so past participles are needed.",
-    "“Neutral” is an adjective, not a verb. It cannot match “deflected”.",
-    "Correct. “Deflected or neutralized”: two matching past participles."
-   ],
-   "hint": "The two words are joined by “or”. Which choice gives both the same form?",
-   "skill": "parallel"
-  },
-  "parallel-3": {
-   "source": "EST I HS Literacy, January 2026, Module 1, Question 31",
-   "passage": "From the north-east spur of the table-land, out of vast lakes (Ukerewe), fed from the glaciers and snows of huge mountains <u>lying under the equator and passing through the lower lake Mwutan,</u> flows the western arm of the Nile, the White Nile, Bahr-el-Abiad.",
-   "q": "Which option is the most grammatically correct?",
-   "c": [
-    "NO CHANGE",
-    "lying under the equator and passed through the lower lake Mwutan",
-    "lying under the equator and pass through the lower lake Mwutan",
-    "lies under the equator and passing through the lower lake Mwutan"
-   ],
-   "a": 0,
-   "why": [
-    "Correct. “Lying” and “passing” are both -ing words joined by “and”.",
-    "“Lying” and “passed” do not match.",
-    "“Lying” and “pass” do not match.",
-    "“Lies” and “passing” do not match, and “mountains lies” does not agree."
-   ],
-   "hint": "Two describing actions are joined by “and”. Which choice gives both the same form?",
-   "skill": "parallel"
-  },
-  "parallel-4": {
-   "source": "EST I HS Literacy, January 2026, Module 3, Question 1",
-   "passage": "We whizzed up Fifth Avenue for several &quot;blocks&quot; (as she called them), <u>turns into an expensive-looking side street, and stopping before one of the most enormous buildings I ever saw in my life.</u>",
-   "q": "Which option is the most grammatically correct?",
-   "c": [
-    "NO CHANGE",
-    "turned into an expensive-looking side street, and stops before one of the most enormous buildings I ever saw in my life",
-    "turning into an expensive-looking side street, and stopped before one of the most enormous buildings I ever saw in my life",
-    "turned into an expensive-looking side street, and stopped before one of the most enormous buildings I ever saw in my life"
-   ],
-   "a": 3,
-   "why": [
-    "“Turns” and “stopping” do not match, and neither matches “whizzed”.",
-    "“Turned” is right, but “stops” does not match it.",
-    "“Turning” and “stopped” do not match each other.",
-    "Correct. “We whizzed…, turned… and stopped…”: three past tense actions in a row."
-   ],
-   "hint": "The sentence starts with “whizzed”. The other actions should match its tense.",
-   "skill": "parallel"
-  },
-  "parallel-5": {
-   "source": "EST I HS Literacy, March 2026, Module 1, Question 4",
-   "passage": "They got down from all sides, <u>rubbed knees and stretch arms.</u>",
-   "q": "Which option is the most grammatically correct?",
-   "c": [
-    "NO CHANGE",
-    "rubbing knees and stretching arms",
-    "rub knees and stretching arms",
-    "rubbing knees and stretched arms"
-   ],
-   "a": 1,
-   "why": [
-    "“Rubbed” and “stretch” do not match.",
-    "Correct. “Rubbing knees and stretching arms”: both end in -ing.",
-    "“Rub” and “stretching” do not match.",
-    "“Rubbing” and “stretched” do not match."
-   ],
-   "hint": "Two actions are joined by “and”. Do they have the same ending?",
-   "skill": "parallel"
-  },
-  "parallel-6": {
-   "source": "EST I HS Literacy, March 2026, Module 1, Question 20",
-   "passage": "When these sheep were <u>well selected and properly bred,</u> there was rapid and satisfactory improvement, and from such flocks, mixed with some of the more recently improved varieties, have sprung many valuable animals.",
-   "q": "Which option is the most grammatically correct?",
-   "c": [
-    "NO CHANGE",
-    "well select and properly bred",
-    "well selecting and properly breed",
-    "well selected and properly breeding"
-   ],
-   "a": 0,
-   "why": [
-    "Correct. “Well selected and properly bred”: both are past participles.",
-    "“Select” and “bred” do not match.",
-    "“Selecting” and “breed” do not match.",
-    "“Selected” and “breeding” do not match."
-   ],
-   "hint": "The two words after “were” are joined by “and”. Which choice matches both?",
-   "skill": "parallel"
-  },
-  "parallel-7": {
-   "source": "EST I HS Literacy, March 2026, Module 1, Question 25",
-   "passage": "Populations which have <u>developed and submit</u> themselves to no great men, not only can exist, but have existed, so do exist today.",
-   "q": "Which option is the most grammatically correct?",
-   "c": [
-    "NO CHANGE",
-    "developed and submitted",
-    "develop and submitting",
-    "developing and submit"
-   ],
-   "a": 1,
-   "why": [
-    "“Developed” and “submit” do not match.",
-    "Correct. “Have developed and submitted”: both follow “have” in the same form.",
-    "“Develop” and “submitting” do not match, and neither works after “have”.",
-    "“Developing” and “submit” do not match."
-   ],
-   "hint": "After “have”, which form do both verbs need?",
-   "skill": "parallel"
-  },
-  "parallel-8": {
-   "source": "EST I HS Literacy, March 2026, Module 1, Question 26",
-   "passage": "Populations which have developed and submit themselves to no great men, <u>not only can exist,</u> but have existed, so do exist today.",
-   "q": "Which option is the most grammatically correct?",
-   "c": [
-    "NO CHANGE",
-    "can only not exist",
-    "not can exist only",
-    "only not can exist"
-   ],
-   "a": 0,
-   "why": [
-    "Correct. “Not only can exist, but have existed”: the pair “not only… but” is complete and in the right order.",
-    "“Can only not exist” scrambles the words and changes the meaning.",
-    "“Not can exist only” is not a real order of words.",
-    "“Only not can exist” is not a real order of words either."
-   ],
-   "hint": "Which choice keeps the pair “not only … but” in a natural order?",
-   "skill": "parallel"
-  },
-  "parallel-9": {
-   "source": "EST I HS Literacy, May 2026, Module 1, Question 23",
-   "passage": "Kendrick engaged in various speculations, one of which was the collection and transportation to China, of the odoriferous wood called &quot;sandal,&quot; <u>when</u> grows in many of the tropical islands of the Pacific and is in great demand throughout the Celestial Empire.",
-   "q": "Which option is the most grammatically correct?",
-   "c": [
-    "NO CHANGE",
-    "whose",
-    "which",
-    "where"
-   ],
-   "a": 2,
-   "why": [
-    "“When” is for time. The sentence is about a kind of wood, not a time.",
-    "“Whose” shows belonging. Nothing here belongs to the wood.",
-    "Correct. “Which” refers to a thing, the wood called “sandal”.",
-    "“Where” is for places. The sentence is about a wood, not a place."
-   ],
-   "hint": "What does the word refer to: a person, a place, a time or a thing?",
-   "skill": "parallel"
-  },
-  "parallel-10": {
-   "source": "EST I HS Literacy, March 2026, Module 1, Question 14",
-   "passage": "Before the introduction of the improved European breeds, during the present century, our sheep were generally a hardy, long-legged, coarse, open-fleeced animal, which yielded, according to attention and feed, from 1½ to 4 lbs. of indifferent wool. We have seen numerous flocks within the last 20 years of the pure- bred native, <u>where</u> bellies were entirely destitute of wool, and sometimes the whole carcass was bare, except a mere strip or ridge like a mane reaching from the head to the tail.",
-   "q": "Which word works best in this context?",
-   "c": [
-    "NO CHANGE",
-    "what",
-    "who’s",
-    "whose"
-   ],
-   "a": 3,
-   "why": [
-    "“Where” is for places. The sheep are not a place.",
-    "“What” does not link a describing part to “native” sheep.",
-    "“Who’s” means “who is”. “Who is bellies” makes no sense.",
-    "Correct. The bellies belong to the sheep, and “whose” shows belonging."
-   ],
-   "hint": "Whose bellies? Does the belly belong to the sheep?",
-   "skill": "parallel"
   }
  },
  "lessons": {
@@ -1966,7 +2186,7 @@
    "unit": 2,
    "title": "Inferences",
    "skill": "Reading",
-   "credit": "Based on Erica Meltzer, The Complete Guide to SAT Reading (3rd ed.), Chapter 6 “Reasonable Inferences”, pp. 158–188.",
+   "credit": "Topic follows Erica Meltzer, The Complete Guide to SAT Reading (3rd ed.), Chapter 6 “Reasonable Inferences”, p. 158.",
    "lead": "An inference question asks what a passage suggests but does not say word for word. In the EST these appear as: “What can be inferred…”, “What does the author imply…”, “Which conclusion is best supported…”.",
    "article": [
     {
@@ -2109,7 +2329,7 @@
    "unit": 5,
    "title": "Pronoun agreement",
    "skill": "Grammar",
-   "credit": "Based on Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 14 “Pronoun and Noun Agreement”, pp. 153–164.",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 14 “Pronoun and Noun Agreement”, p. 153.",
    "lead": "A pronoun (it, they, he, her, its, their) takes the place of a noun. The noun it points back to is called its <b>antecedent</b>. The pronoun must match its antecedent. This is tested in the EST as an underlined pronoun with 3 or 4 similar options.",
    "article": [
     {
@@ -2249,6 +2469,380 @@
     "pro-11"
    ],
    "full": 15
+  },
+  "words": {
+   "unit": 3,
+   "title": "Words in context",
+   "skill": "Reading",
+   "credit": "Topic follows Erica Meltzer, The Complete Guide to SAT Reading (3rd ed.), Chapter 1 “Words in Context”, p. 43.",
+   "lead": "These questions ask what a word means in this sentence. Many words have more than one meaning, so the sentence decides, not the dictionary. Use clues around the word and pick the meaning that fits.",
+   "article": [
+    {
+     "h": "The word has many meanings",
+     "p": [
+      "<i>Arrest</i> can mean a police arrest or to stop something. The passage tells you which one."
+     ]
+    },
+    {
+     "h": "Cover the word",
+     "p": [
+      "Read the sentence with the word covered. Say your own simple word in its place. Then look for the choice closest to your word."
+     ]
+    },
+    {
+     "h": "Clues around the word",
+     "list": [
+      "<b>Nearby sentences</b> that explain or describe.",
+      "<b>Opposites</b> (<i>but, yet, however</i>).",
+      "<b>Examples</b> after the word."
+     ]
+    },
+    {
+     "h": "Trap choices",
+     "list": [
+      "The common meaning that does not fit.",
+      "A word that sounds alike.",
+      "A choice that is true of the topic but not of the word."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Cover the word",
+       "Read the sentence without it."
+      ],
+      [
+       "Say your own word",
+       "Use a simple word."
+      ],
+      [
+       "Compare with the choices",
+       "Pick the closest, not just a possible meaning."
+      ],
+      [
+       "Put it back",
+       "Read the sentence with your choice. Does it still make sense?"
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The speaker was so <u>sharp</u> that nobody could fool her. She noticed every mistake.",
+    "q": "What does “sharp” mean here?",
+    "c": [
+     "quick to notice things",
+     "having a pointed edge",
+     "bitter in taste"
+    ],
+    "a": 0,
+    "why": "“Noticed every mistake” shows she is quick to notice. The other two meanings do not fit a person."
+   },
+   "tips": [
+    "Cover the word and say your own word first.",
+    "The sentence decides the meaning, not the usual meaning.",
+    "Look at nearby sentences for clues.",
+    "A word can be a possible meaning and still not be right here.",
+    "Put your chosen word back in. Does the sentence still say the same thing?",
+    "Pick the closest meaning, not the first one that seems possible."
+   ],
+   "worked": {
+    "title": "Worked example: “arrested the entrance”",
+    "source": "EST I HS Literacy, March 2026, Module 3, Question 17",
+    "passage": "As Mr. Casaubon’s carriage was passing out of the gateway, it arrested the entrance of a pony phaeton driven by a lady with a servant seated behind. It was doubtful whether the recognition had been mutual, for Mr. Casaubon was looking absently before him; but the lady was quick-eyed, and threw a nod and a “How do you do?” in the nick of time.",
+    "q": "As used in the passage, what does the phrase “arrested the entrance” most nearly mean?",
+    "c": [
+     "blocked",
+     "welcomed",
+     "delayed",
+     "supported"
+    ],
+    "a": 0,
+    "steps": [
+     "<b>Cover the phrase.</b> “As the carriage was passing out of the gateway, it ___ the entrance of a phaeton.”",
+     "<b>Say your own word.</b> One carriage is leaving the gate while another is coming in. The first one is in the way. It <i>stopped</i> or <i>blocked</i> it.",
+     "<b>Compare.</b> A blocked, B welcomed, C delayed, D supported.",
+     "<b>Eliminate.</b> Welcomed and supported do not fit. Delayed is weaker than “arrested”, which means stopped.",
+     "<b>Answer: A, blocked.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The speaker was so <span data-s=\"1\" data-k=\"circle\">sharp</span> that nobody could fool her. <span data-s=\"2\" data-k=\"mark\">She noticed every mistake.</span></p><div class=\"ep-qx-tags\"><span data-s=\"3\" data-k=\"show\">noticed every mistake = quick to notice</span><span data-s=\"4\" data-k=\"show\">not a pointed edge</span></div><p class=\"ep-qx-check\" data-s=\"5\" data-k=\"show\">Sharp = <b>quick to notice things</b>. ✓</p>",
+    "steps": [
+     [
+      "Find the word",
+      "<b>sharp</b> is circled."
+     ],
+     [
+      "Look at the clue",
+      "<b>She noticed every mistake</b>."
+     ],
+     [
+      "Say your own word",
+      "Quick to notice."
+     ],
+     [
+      "Reject the others",
+      "A pointed edge does not describe a person who notices things."
+     ],
+     [
+      "Pick",
+      "Quick to notice things."
+     ]
+    ]
+   },
+   "bank": [
+    "words-1",
+    "words-2",
+    "words-3",
+    "words-4",
+    "words-5"
+   ]
+  },
+  "function": {
+   "unit": 3,
+   "title": "Why the author wrote it (function)",
+   "skill": "Reading",
+   "credit": "Topic follows Erica Meltzer, The Complete Guide to SAT Reading (3rd ed.), Chapter 8 “Function”, p. 203.",
+   "lead": "Function questions ask why the author includes something, or how the passage is built. Think: what job does this part do? Describe the job in a verb: explain, persuade, contrast, give an example.",
+   "article": [
+    {
+     "h": "Purpose of the passage",
+     "list": [
+      "<b>Inform</b>: gives facts.",
+      "<b>Persuade</b>: tries to change your mind.",
+      "<b>Describe</b>: paints a picture.",
+      "<b>Narrate</b>: tells what happened."
+     ]
+    },
+    {
+     "h": "Purpose of a detail",
+     "p": [
+      "Ask: what does this detail do for the main point? It may give an example, prove a claim, set a mood or add contrast."
+     ]
+    },
+    {
+     "h": "How the passage develops",
+     "p": [
+      "Notice the order: background then reaction, claim then proof, problem then answer. The choice that names this order wins."
+     ]
+    },
+    {
+     "h": "Traps",
+     "list": [
+      "A true detail that does not describe the job.",
+      "A job the passage never does (compare, argue, copy).",
+      "Extreme words like <i>only</i> or <i>ignores</i>."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Say what the passage does",
+       "Use a verb: explains, argues, describes."
+      ],
+      [
+       "Find the part in question",
+       "What is it doing there?"
+      ],
+      [
+       "Match a choice",
+       "The one that names the job."
+      ],
+      [
+       "Check the passage",
+       "Is the job really done in the passage?"
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "Many people say cats are cold. But our cat greets us at the door and sleeps on our laps.",
+    "q": "What is the purpose of the second sentence?",
+    "c": [
+     "To contrast with a common belief",
+     "To explain how cats are fed",
+     "To describe a dog"
+    ],
+    "a": 0,
+    "why": "“But” signals a contrast. The second sentence gives details that go against what many people say."
+   },
+   "tips": [
+    "Say what the passage does with a verb: explains, argues, describes.",
+    "“But” and “however” signal contrast. “For example” signals an example.",
+    "Check that the job is really done in the passage.",
+    "Extreme words (<i>only, always, ignores</i>) are warning signs.",
+    "Order matters: background then reaction, claim then proof.",
+    "A true statement can still be a wrong answer if it describes something the passage does not do."
+   ],
+   "worked": {
+    "title": "Worked example: how the passage is built",
+    "source": "EST I HS Literacy, March 2026, Module 3, Question 7",
+    "passage": "They marched on in isolated detachments, or lagged behind one another at long intervals. They ate grapes along the margin of the vines. They lay on the grass and gazed with stupefaction upon the large, artificially twisted horns of the oxen, the sheep clothed with skins to protect their wool, the furrows crossing one another so as to form lozenges, and the ploughshares like ships’ anchors, with the pomegranate trees that were watered with silphium. Such wealth of the soil and such inventions of wisdom dazzled them.",
+    "q": "How is the idea that the land was advanced and overwhelming supported?",
+    "c": [
+     "By explaining how the observers began copying the farming techniques they saw",
+     "By listing unusual visual details that combine innovation with agricultural success",
+     "By comparing this land directly to the one the observers came from",
+     "By focusing only on the natural fruits and ignoring man-made tools"
+    ],
+    "a": 1,
+    "steps": [
+     "<b>Read.</b> Men march, eat grapes, gaze at oxen, sheep, furrows, ploughshares.",
+     "<b>What job does the list do?</b> It piles up unusual sights.",
+     "<b>Check A.</b> No copying is shown. <b>C.</b> No other land. <b>D.</b> Tools are listed.",
+     "<b>Check B.</b> It lists unusual visual details that combine invention (twisted horns, ploughshares) with success (rich soil).",
+     "<b>Answer: B.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">Many people say cats are cold. <span data-s=\"1\" data-k=\"circle\">But</span> <span data-s=\"2\" data-k=\"mark\">our cat greets us at the door and sleeps on our laps.</span></p><div class=\"ep-qx-tags\"><span data-s=\"1\" data-k=\"show\">But = contrast</span><span data-s=\"2\" data-k=\"show\">details go against the belief</span><span data-s=\"3\" data-k=\"show\">job: contrast</span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">Purpose: <b>to contrast with a common belief</b>. ✓</p>",
+    "steps": [
+     [
+      "Find the signal word",
+      "<b>But</b> is circled."
+     ],
+     [
+      "Read the second sentence",
+      "The cat is friendly, which goes against “cold”."
+     ],
+     [
+      "Name the job",
+      "It contrasts."
+     ],
+     [
+      "Match",
+      "“To contrast with a common belief.”"
+     ]
+    ]
+   },
+   "bank": [
+    "function-1",
+    "function-2",
+    "function-3"
+   ]
+  },
+  "tone": {
+   "unit": 3,
+   "title": "Tone and attitude",
+   "skill": "Reading",
+   "credit": "Topic follows Erica Meltzer, The Complete Guide to SAT Reading (3rd ed.), Chapter 9 “Tone and Attitude”, p. 232.",
+   "lead": "Tone is the author’s attitude, shown by word choice. Notice strong or gentle words, and decide whether the author feels admiring, critical, calm, playful or something else.",
+   "article": [
+    {
+     "h": "What tone is",
+     "p": [
+      "Tone is how the author feels about the topic. It shows in the words chosen: <i>dazzled</i> (admiring), <i>dreaded</i> (worried), <i>seems only half finished</i> (doubtful)."
+     ]
+    },
+    {
+     "h": "Positive, negative or neutral?",
+     "p": [
+      "First decide the direction. If the words are warm, it is positive. If harsh, negative. If plain facts, neutral or formal."
+     ]
+    },
+    {
+     "h": "Then choose the strength",
+     "p": [
+      "Admiring and delighted are both positive, but not equal. Pick the word that matches how strong the feeling is."
+     ]
+    },
+    {
+     "h": "Watch for traps",
+     "list": [
+      "Choices with two words: <b>both</b> must fit (<i>formal and descriptive</i>).",
+      "Extreme words (<i>mocking, furious</i>) need strong evidence.",
+      "A tone that fits the topic but not the author’s words."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Underline feeling words",
+       "Adjectives, verbs, and adverbs show attitude."
+      ],
+      [
+       "Name the direction",
+       "Positive, negative, neutral."
+      ],
+      [
+       "Pick the strength",
+       "Mild or strong?"
+      ],
+      [
+       "Check both words",
+       "If the choice has two words, both must fit."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The room was a disaster. Papers covered the floor, cups sat in towers, and nobody had cleaned in weeks.",
+    "q": "What is the tone?",
+    "c": [
+     "Disapproving",
+     "Admiring",
+     "Playful"
+    ],
+    "a": 0,
+    "why": "“Disaster” and “nobody had cleaned” show a negative view of the room."
+   },
+   "tips": [
+    "Underline the words that show feeling.",
+    "Decide positive, negative or neutral first.",
+    "Match the strength of the feeling too.",
+    "Choices with two words need both to fit.",
+    "Do not pick an extreme tone without strong evidence.",
+    "If the writing is plain and factual, “formal” or “neutral” is often right."
+   ],
+   "worked": {
+    "title": "Worked example: one word, one meaning",
+    "source": "EST I HS Literacy, March 2026, Module 3, Question 18",
+    "passage": "As Mr. Casaubon’s carriage was passing out of the gateway, it arrested the entrance of a pony phaeton driven by a lady with a servant seated behind. It was doubtful whether the recognition had been mutual, for Mr. Casaubon was looking absently before him; but the lady was quick-eyed, and threw a nod and a “How do you do?” in the nick of time.",
+    "q": "How does the author’s choice of the word “absently” influence the reader’s understanding of Mr. Casaubon’s behavior?",
+    "c": [
+     "It emphasizes that he was rude and deliberately ignored the lady.",
+     "It suggests that he did not see the lady due to a preoccupied or distracted state.",
+     "It indicates that he was unaware of where his carriage was going.",
+     "It reveals his disapproval of the lady’s sudden appearance."
+    ],
+    "a": 1,
+    "steps": [
+     "<b>Find the word.</b> “Mr. Casaubon was looking <i>absently</i> before him.”",
+     "<b>What does it say about his mind?</b> It was somewhere else.",
+     "<b>Check the passage.</b> “It was doubtful whether the recognition had been mutual.” So he may not have seen her.",
+     "<b>Check the choices.</b> A is too strong (deliberately). C says unaware of where the carriage was going (too far). D adds disapproval (not in the passage).",
+     "<b>Answer: B.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The room was a <span data-s=\"1\" data-k=\"circle\">disaster</span>. <span data-s=\"2\" data-k=\"mark\">Papers covered the floor</span>, and <span data-s=\"2\" data-k=\"mark\">nobody had cleaned in weeks</span>.</p><div class=\"ep-qx-tags\"><span data-s=\"3\" data-k=\"show\">negative words</span><span data-s=\"4\" data-k=\"show\">tone: disapproving</span></div><p class=\"ep-qx-check\" data-s=\"5\" data-k=\"show\">Tone: <b>disapproving</b>. ✓</p>",
+    "steps": [
+     [
+      "Find the feeling word",
+      "<b>disaster</b> is circled. It is a negative word."
+     ],
+     [
+      "Read the details",
+      "<b>Papers on the floor</b>, <b>nobody cleaned</b>."
+     ],
+     [
+      "Direction",
+      "Negative."
+     ],
+     [
+      "Name the tone",
+      "Disapproving."
+     ]
+    ]
+   },
+   "bank": [
+    "tone-1",
+    "tone-2",
+    "tone-3"
+   ]
   },
   "central": {
    "unit": 2,
@@ -3169,6 +3763,155 @@
     "verbs-12"
    ]
   },
+  "parallel": {
+   "unit": 5,
+   "title": "Parallel structure and who/which/whose",
+   "skill": "Grammar",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 16–19 “Parallel Structure, Word Pairs and Relative Pronouns”, p. 193.",
+   "lead": "Two big ideas fit in this lesson. First, items in a list must have the same form. Second, the little words who, which, whose and where have clear jobs. Both are quick points once you know the pattern.",
+   "article": [
+    {
+     "h": "Parallel structure: matching forms",
+     "p": [
+      "When you join items with <b>and</b>, <b>or</b> or <b>but</b>, or put them in a list, give them the same grammar form."
+     ],
+     "list": [
+      "Wrong: <i>She likes swimming, to read, and dances.</i>",
+      "Right: <i>She likes swimming, reading, and dancing.</i>"
+     ]
+    },
+    {
+     "h": "How to find the pattern",
+     "p": [
+      "Find the joining word (<i>and, or, but</i>). Look at the item next to it. Make the item you are testing look like it: same ending (<i>-ing</i>, <i>-ed</i>) or same form."
+     ]
+    },
+    {
+     "h": "Word pairs",
+     "list": [
+      "<b>not only … but also</b>",
+      "<b>either … or</b>, <b>neither … nor</b>",
+      "<b>both … and</b>"
+     ],
+     "p": [
+      "Use the pair exactly. Do not mix them (<i>either … nor</i> is wrong). What follows each half must match."
+     ]
+    },
+    {
+     "h": "Who, whom, which, whose, where",
+     "list": [
+      "<b>who</b>: people (<i>the teacher who helped me</i>)",
+      "<b>which</b>: things (<i>the book, which was old</i>)",
+      "<b>whose</b>: belonging (<i>the child whose book</i>)",
+      "<b>where</b>: places (<i>the town where I live</i>)",
+      "<b>when</b>: times (<i>the day when we met</i>)"
+     ]
+    },
+    {
+     "h": "Whose or who’s?",
+     "p": [
+      "<i>Who’s</i> means “who is”. <i>Whose</i> shows belonging. Say “who is” in the sentence. If it does not fit, use <i>whose</i>."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Find the joining word",
+       "<i>and, or, but</i>, or a pair like <i>not only … but</i>."
+      ],
+      [
+       "Look at the matching item",
+       "What form does it have?"
+      ],
+      [
+       "Match the form",
+       "Same ending, same type of word."
+      ],
+      [
+       "For who/which/whose, ask: what does it refer to?",
+       "Person, thing, belonging, place or time."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The students enjoyed <u>reading, to write,</u> and drawing.",
+    "q": "Which choice keeps the list parallel?",
+    "c": [
+     "reading, writing,",
+     "reading, to write,",
+     "read, writing,"
+    ],
+    "a": 0,
+    "why": "“Drawing” ends in -ing, so the other items should too: reading, writing, and drawing."
+   },
+   "tips": [
+    "Find the joining word (<i>and, or, but</i>) and match the form on the other side.",
+    "Same ending: <i>-ing</i> with <i>-ing</i>, <i>-ed</i> with <i>-ed</i>.",
+    "Word pairs must be complete and in order: <i>not only … but also</i>.",
+    "<i>Who</i> is for people. <i>Which</i> is for things. <i>Whose</i> is for belonging.",
+    "<i>Where</i> is for places. <i>When</i> is for times.",
+    "<i>Who’s</i> = who is. If “who is” does not fit, you need <i>whose</i>."
+   ],
+   "worked": {
+    "title": "Worked example: matching the list",
+    "source": "EST I HS Literacy, March 2026, Module 1, Question 4",
+    "passage": "They got down from all sides, <u>rubbed knees and stretch arms.</u>",
+    "q": "Which option is the most grammatically correct?",
+    "c": [
+     "NO CHANGE",
+     "rubbing knees and stretching arms",
+     "rub knees and stretching arms",
+     "rubbing knees and stretched arms"
+    ],
+    "a": 1,
+    "steps": [
+     "<b>Find the joining word.</b> “They rubbed knees ___ and ___ arms.” The joining word is <b>and</b>.",
+     "<b>Look at the choices.</b> Both items in the pair must have the same ending, so compare each pair.",
+     "<b>Match endings.</b> B: rubbing / stretching. Both -ing. A: rubbed / stretch. C: rub / stretching. D: rubbing / stretched. All are mixed.",
+     "<b>Check the sentence.</b> “They got down from all sides, rubbing knees and stretching arms.” It reads smoothly.",
+     "<b>Answer: B.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The students enjoyed <span data-s=\"1\" data-k=\"mark\">reading</span>, <span data-s=\"2\" data-k=\"circle\">to write</span>, and <span data-s=\"1\" data-k=\"mark\">drawing</span>.</p><div class=\"ep-qx-tags\"><span data-s=\"3\" data-k=\"show\">reading, drawing end in -ing</span><span data-s=\"4\" data-k=\"show\">to write does not match</span></div><p class=\"ep-qx-check\" data-s=\"5\" data-k=\"show\">The students enjoyed reading, <b>writing</b>, and drawing. ✓</p>",
+    "steps": [
+     [
+      "Find the list",
+      "<b>reading</b>, <b>to write</b>, and <b>drawing</b> are joined as a list."
+     ],
+     [
+      "Spot the odd one",
+      "<b>to write</b> is circled."
+     ],
+     [
+      "Look at the matching items",
+      "<b>Reading</b> and <b>drawing</b> end in -ing."
+     ],
+     [
+      "It does not match",
+      "<b>to write</b> breaks the pattern."
+     ],
+     [
+      "Fix it",
+      "<b>writing</b>. Now all three match."
+     ]
+    ]
+   },
+   "bank": [
+    "parallel-1",
+    "parallel-2",
+    "parallel-3",
+    "parallel-4",
+    "parallel-5",
+    "parallel-6",
+    "parallel-7",
+    "parallel-8",
+    "parallel-9",
+    "parallel-10"
+   ]
+  },
   "boundaries": {
    "unit": 5,
    "title": "Sentence boundaries",
@@ -3551,155 +4294,6 @@
     "colons-dashes-3",
     "colons-dashes-4"
    ]
-  },
-  "parallel": {
-   "unit": 5,
-   "title": "Parallel structure and who/which/whose",
-   "skill": "Grammar",
-   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 16–19 “Parallel Structure, Word Pairs and Relative Pronouns”, p. 193.",
-   "lead": "Two big ideas fit in this lesson. First, items in a list must have the same form. Second, the little words who, which, whose and where have clear jobs. Both are quick points once you know the pattern.",
-   "article": [
-    {
-     "h": "Parallel structure: matching forms",
-     "p": [
-      "When you join items with <b>and</b>, <b>or</b> or <b>but</b>, or put them in a list, give them the same grammar form."
-     ],
-     "list": [
-      "Wrong: <i>She likes swimming, to read, and dances.</i>",
-      "Right: <i>She likes swimming, reading, and dancing.</i>"
-     ]
-    },
-    {
-     "h": "How to find the pattern",
-     "p": [
-      "Find the joining word (<i>and, or, but</i>). Look at the item next to it. Make the item you are testing look like it: same ending (<i>-ing</i>, <i>-ed</i>) or same form."
-     ]
-    },
-    {
-     "h": "Word pairs",
-     "list": [
-      "<b>not only … but also</b>",
-      "<b>either … or</b>, <b>neither … nor</b>",
-      "<b>both … and</b>"
-     ],
-     "p": [
-      "Use the pair exactly. Do not mix them (<i>either … nor</i> is wrong). What follows each half must match."
-     ]
-    },
-    {
-     "h": "Who, whom, which, whose, where",
-     "list": [
-      "<b>who</b>: people (<i>the teacher who helped me</i>)",
-      "<b>which</b>: things (<i>the book, which was old</i>)",
-      "<b>whose</b>: belonging (<i>the child whose book</i>)",
-      "<b>where</b>: places (<i>the town where I live</i>)",
-      "<b>when</b>: times (<i>the day when we met</i>)"
-     ]
-    },
-    {
-     "h": "Whose or who’s?",
-     "p": [
-      "<i>Who’s</i> means “who is”. <i>Whose</i> shows belonging. Say “who is” in the sentence. If it does not fit, use <i>whose</i>."
-     ]
-    },
-    {
-     "h": "The method",
-     "steps": [
-      [
-       "Find the joining word",
-       "<i>and, or, but</i>, or a pair like <i>not only … but</i>."
-      ],
-      [
-       "Look at the matching item",
-       "What form does it have?"
-      ],
-      [
-       "Match the form",
-       "Same ending, same type of word."
-      ],
-      [
-       "For who/which/whose, ask: what does it refer to?",
-       "Person, thing, belonging, place or time."
-      ]
-     ]
-    }
-   ],
-   "yourTurn": {
-    "passage": "The students enjoyed <u>reading, to write,</u> and drawing.",
-    "q": "Which choice keeps the list parallel?",
-    "c": [
-     "reading, writing,",
-     "reading, to write,",
-     "read, writing,"
-    ],
-    "a": 0,
-    "why": "“Drawing” ends in -ing, so the other items should too: reading, writing, and drawing."
-   },
-   "tips": [
-    "Find the joining word (<i>and, or, but</i>) and match the form on the other side.",
-    "Same ending: <i>-ing</i> with <i>-ing</i>, <i>-ed</i> with <i>-ed</i>.",
-    "Word pairs must be complete and in order: <i>not only … but also</i>.",
-    "<i>Who</i> is for people. <i>Which</i> is for things. <i>Whose</i> is for belonging.",
-    "<i>Where</i> is for places. <i>When</i> is for times.",
-    "<i>Who’s</i> = who is. If “who is” does not fit, you need <i>whose</i>."
-   ],
-   "worked": {
-    "title": "Worked example: matching the list",
-    "source": "EST I HS Literacy, March 2026, Module 1, Question 4",
-    "passage": "They got down from all sides, <u>rubbed knees and stretch arms.</u>",
-    "q": "Which option is the most grammatically correct?",
-    "c": [
-     "NO CHANGE",
-     "rubbing knees and stretching arms",
-     "rub knees and stretching arms",
-     "rubbing knees and stretched arms"
-    ],
-    "a": 1,
-    "steps": [
-     "<b>Find the joining word.</b> “They rubbed knees ___ and ___ arms.” The joining word is <b>and</b>.",
-     "<b>Look at the choices.</b> Both items in the pair must have the same ending, so compare each pair.",
-     "<b>Match endings.</b> B: rubbing / stretching. Both -ing. A: rubbed / stretch. C: rub / stretching. D: rubbing / stretched. All are mixed.",
-     "<b>Check the sentence.</b> “They got down from all sides, rubbing knees and stretching arms.” It reads smoothly.",
-     "<b>Answer: B.</b>"
-    ]
-   },
-   "quick": {
-    "html": "<p class=\"ep-qx-p ep-qx-big\">The students enjoyed <span data-s=\"1\" data-k=\"mark\">reading</span>, <span data-s=\"2\" data-k=\"circle\">to write</span>, and <span data-s=\"1\" data-k=\"mark\">drawing</span>.</p><div class=\"ep-qx-tags\"><span data-s=\"3\" data-k=\"show\">reading, drawing end in -ing</span><span data-s=\"4\" data-k=\"show\">to write does not match</span></div><p class=\"ep-qx-check\" data-s=\"5\" data-k=\"show\">The students enjoyed reading, <b>writing</b>, and drawing. ✓</p>",
-    "steps": [
-     [
-      "Find the list",
-      "<b>reading</b>, <b>to write</b>, and <b>drawing</b> are joined as a list."
-     ],
-     [
-      "Spot the odd one",
-      "<b>to write</b> is circled."
-     ],
-     [
-      "Look at the matching items",
-      "<b>Reading</b> and <b>drawing</b> end in -ing."
-     ],
-     [
-      "It does not match",
-      "<b>to write</b> breaks the pattern."
-     ],
-     [
-      "Fix it",
-      "<b>writing</b>. Now all three match."
-     ]
-    ]
-   },
-   "bank": [
-    "parallel-1",
-    "parallel-2",
-    "parallel-3",
-    "parallel-4",
-    "parallel-5",
-    "parallel-6",
-    "parallel-7",
-    "parallel-8",
-    "parallel-9",
-    "parallel-10"
-   ]
   }
  },
  "units": [
@@ -3738,13 +4332,16 @@
    "title": "Reading: Craft and Structure",
    "lessons": [
     {
-     "t": "Words in context"
+     "t": "Words in context",
+     "id": "words"
     },
     {
-     "t": "Why the author wrote it (function)"
+     "t": "Why the author wrote it (function)",
+     "id": "function"
     },
     {
-     "t": "Tone and attitude"
+     "t": "Tone and attitude",
+     "id": "tone"
     },
     {
      "t": "Structure and point of view"
