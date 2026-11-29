@@ -540,6 +540,446 @@
    "long": true,
    "skill": "inferences"
   },
+  "concise-1": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 1",
+   "passage": "Ever since the days of the Tertiary Age, the quaking, sticky surface of these beds has acted as a “death trap” for unwary animals, and the remains of the unfortunate creatures have been securely preserved down to our times, <u>furnishing indisputable evidence of the strange life that once existed on our shores.</u>",
+   "q": "Which choice is the most concise and precise?",
+   "c": [
+    "NO CHANGE",
+    "suggesting signs of a curious and marked existence associated with what used to be our coastal regions",
+    "revealing reminiscent markers connected to life of a curious nature once linked to coastal areas",
+    "gesturing toward material that could be interpreted as relating to past life near our shores"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. Short, clear and complete: “furnishing indisputable evidence of the strange life that once existed on our shores”.",
+    "Adds “associated with what used to be our coastal regions”. That says “shores” again in more words.",
+    "“Reminiscent markers connected to life of a curious nature once linked to coastal areas” is long and vague.",
+    "“Gesturing toward material that could be interpreted as relating to” is wordy and uncertain."
+   ],
+   "hint": "Which choice says the same thing in the fewest clear words?",
+   "skill": "concise"
+  },
+  "concise-2": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 21",
+   "passage": "Bulloch was a dear old retired sea- captain, utterly unable to &quot;get on&quot; in the worldly sense of that phrase, <u>as possibly brave and somewhat normal a being as you might</u> imagine, a veritable Colonel Newcome.",
+   "q": "Which choice is the most concise and precise?",
+   "c": [
+    "NO CHANGE",
+    "as valiant and simple and upright a soul as ever lived",
+    "as decent and honest a person as some people thought",
+    "as friendly or quiet or something like that as a few others deemed"
+   ],
+   "a": 1,
+   "why": [
+    "“Possibly” and “somewhat” weaken the praise. The next words call him “a veritable Colonel Newcome”, which is strong praise.",
+    "Correct. “Valiant and simple and upright” is exact and strong, and it matches the praise that follows.",
+    "“As some people thought” does not fit with the word “imagine” that follows, and “decent and honest” is less exact.",
+    "“Or something like that” and “a few others deemed” are vague. Precise means exact."
+   ],
+   "hint": "Which choice is exact and strong, not vague?",
+   "skill": "concise"
+  },
+  "concise-3": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 2",
+   "passage": "<u>Some came from a distance of thirty miles, from Goderville,</u> from Normanville, and from Cany.",
+   "q": "Which choice is the most concise and precise?",
+   "c": [
+    "NO CHANGE",
+    "Guests came from near and far to attend the celebration",
+    "It was unknown where the invitees were traveling from",
+    "People planned their journey to join the occasion"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. It keeps the list going: “from Goderville, from Normanville, and from Cany.”",
+    "“Guests came from near and far” does not give a place for “from Normanville” to follow.",
+    "“It was unknown where the invitees were traveling from” breaks the list.",
+    "“People planned their journey…” does not lead into “from Normanville, and from Cany”."
+   ],
+   "hint": "What comes right after the underlined part? Which choice leads into it?",
+   "skill": "concise"
+  },
+  "concise-4": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 2",
+   "passage": "<u>It seemed only half finished, for</u> the steel columns of its skeleton were still visible around the ground floor and the street before it was still cluttered with bricks and boards and rubbish.",
+   "q": "Which choice is the most concise?",
+   "c": [
+    "NO CHANGE",
+    "It appeared to be somewhat complete",
+    "At a glance, it looked abandoned",
+    "It still needed lots of work to be finalized"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. It is short, says “only half finished”, and “for” leads into the reason that follows.",
+    "“Somewhat complete” is vague and has no “for” to lead into the reason.",
+    "“Abandoned” changes the meaning. The building is unfinished, not left empty.",
+    "“Still needed lots of work to be finalized” takes more words than “only half finished”."
+   ],
+   "hint": "Which choice is shortest and still keeps the meaning and the link to what follows?",
+   "skill": "concise"
+  },
+  "transitions-1": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 16",
+   "passage": "<u>also</u> lay during the following summer, collecting furs, while Capt.",
+   "q": "Which of the following is the most logical transition?",
+   "c": [
+    "NO CHANGE",
+    "moreover",
+    "besides",
+    "in fact"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “The Columbia also lay” adds that the second ship did the same thing. “Also” fits right in the middle of the clause.",
+    "“Moreover” adds a new point, but it needs commas and a formal tone. The sentence just says the ship did the same.",
+    "“Besides” means “in addition to that”. It does not fit the middle of this clause.",
+    "“In fact” stresses that something is true. The sentence is not correcting or stressing."
+   ],
+   "hint": "The sentence says another ship did the same thing. Which word adds that?",
+   "skill": "transitions"
+  },
+  "transitions-2": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 11",
+   "passage": "The shoemaker stop his work; looked with a vacant air of listening, at the floor between one side of him; then similarly, at the floor on the other side of him; <u>then,</u> upward at the speaker.",
+   "q": "Which option provides the most logical transition?",
+   "c": [
+    "NO CHANGE",
+    "nonetheless",
+    "first",
+    "conversely"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “Then” shows the next step in a series: first the floor on one side, then the other, then upward.",
+    "“Nonetheless” shows contrast. The shoemaker is just looking at different places in order.",
+    "“First” would put this step at the start, but it is the third one.",
+    "“Conversely” shows an opposite. These steps are in order, not opposite."
+   ],
+   "hint": "The shoemaker looks one place, then another, then another. What kind of link is that?",
+   "skill": "transitions"
+  },
+  "transitions-3": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 34",
+   "passage": "Only in the depressions between them can the soil, refreshed with water, support vegetation. <u>In conclusion,</u> at Syene the Nile passes through the last cataract.",
+   "q": "Which option provides the most logical transition?",
+   "c": [
+    "NO CHANGE",
+    "Indeed",
+    "Finally",
+    "Similarly"
+   ],
+   "a": 2,
+   "why": [
+    "“In conclusion” suggests a summary. The sentence gives one more step of the river’s path.",
+    "“Indeed” adds emphasis. It does not show a final step.",
+    "Correct. The paragraph follows the river along its path, and “Finally” marks the last step.",
+    "“Similarly” shows a likeness. This is not a comparison."
+   ],
+   "hint": "The paragraph follows a river step by step. This is the last place it reaches.",
+   "skill": "transitions"
+  },
+  "transitions-4": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 15",
+   "passage": "Shifting sand, <u>meanwhile,</u> would not hold it, and there are great sandy deserts under the ocean, bare of algae, as some land regions are sandy deserts naked of terrestrial plants.",
+   "q": "Which option provides the most logical transition?",
+   "c": [
+    "NO CHANGE",
+    "nevertheless",
+    "additionally",
+    "therefore"
+   ],
+   "a": 3,
+   "why": [
+    "“Meanwhile” means “at the same time”. The sentence gives a reason, not a time.",
+    "“Nevertheless” shows contrast. The idea here follows from the one before it.",
+    "“Additionally” adds another idea. This one is a result.",
+    "Correct. Seaweed has no roots, so shifting sand cannot hold it. “Therefore” shows the result."
+   ],
+   "hint": "Does this sentence add a new idea, show contrast, or show a result?",
+   "skill": "transitions"
+  },
+  "transitions-5": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 3",
+   "passage": "From time to time, one heard the crack of a whip behind the hedge; <u>nevertheless,</u> the gates opened, and a chaise entered.",
+   "q": "Which option provides the most logical transition?",
+   "c": [
+    "NO CHANGE",
+    "additionally",
+    "since",
+    "then"
+   ],
+   "a": 3,
+   "why": [
+    "“Nevertheless” shows contrast. The gates opening is not against the sound of the whip.",
+    "“Additionally” adds a point. The sentence shows what happened next.",
+    "“Since” gives a reason. The whip did not cause the gates to open.",
+    "Correct. “Then” shows what happened next."
+   ],
+   "hint": "What happened first? What happened next?",
+   "skill": "transitions"
+  },
+  "transitions-6": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 33",
+   "passage": "Accordingly, though the productivity of the average men, as distinct from the great men, will be different in one race or region from what it is in another, just as their diet will be and the other necessaries of existence, <u>yet</u> within each community experience furnishes us with comparisons which show us, roughly at all events, how much the average men produce without the aid of the great men, and how much the great men, by directing the average men, add to this.",
+   "q": "Which option provides the most logical transition?",
+   "c": [
+    "NO CHANGE",
+    "conversely",
+    "moreover",
+    "therefore"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “Yet” shows contrast: the two communities differ, yet within each one we can compare.",
+    "“Conversely” means the opposite of what was just said. Here the idea is a contrast, not a reverse.",
+    "“Moreover” adds a point of the same kind. This sentence turns against the one before.",
+    "“Therefore” shows a result. It is not a result of the differences."
+   ],
+   "hint": "Does this sentence agree with the one before it or turn against it?",
+   "skill": "transitions"
+  },
+  "transitions-7": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 3",
+   "passage": "I determined <u>although</u> to set out with the carriers, who transport goods from one place to another on horseback.",
+   "q": "Which option provides the most logical transition?",
+   "c": [
+    "NO CHANGE",
+    "furthermore",
+    "therefore",
+    "since"
+   ],
+   "a": 2,
+   "why": [
+    "“Although” shows contrast. The writer had no choice, so it is a result.",
+    "“Furthermore” adds a point. This sentence shows what he decided because of the problem.",
+    "Correct. No wagon and no money for a horse, therefore he decided to go with the carriers.",
+    "“Since” gives a reason and does not fit grammatically after “I determined”."
+   ],
+   "hint": "The writer had a problem. What did he decide because of it?",
+   "skill": "transitions"
+  },
+  "transitions-8": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 7",
+   "passage": "The structure of the skeleton shows it to be probably less swift, but more powerful than the modern wolf, <u>or</u> the great number of bones found indicate that it was exceedingly common in that age.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "but",
+    "nor",
+    "and"
+   ],
+   "a": 3,
+   "why": [
+    "“Or” gives a choice. The sentence gives two facts, not a choice.",
+    "“But” shows contrast. The second fact does not go against the first.",
+    "“Nor” is for negatives. Nothing here is negative.",
+    "Correct. “And” joins two separate facts about the wolf."
+   ],
+   "hint": "Do the two parts give a choice, a contrast, or two facts in a row?",
+   "skill": "transitions"
+  },
+  "transitions-9": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 26",
+   "passage": "Professor Nichol says, “The spiral figure is a characteristic of an extensive class of galaxies.” Not only in the spiral, <u>and</u> in other forms of nebula we may observe these currents of space, so that we cannot fail to perceive that it exists, and we have even conclude, a priori, that these must exist.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "nor",
+    "but",
+    "or"
+   ],
+   "a": 2,
+   "why": [
+    "“Not only… and” is not the right pair. It must be “not only… but”.",
+    "“Nor” does not work. The sentence is not about two negatives.",
+    "Correct. “Not only in the spiral, but in other forms”: the pair is “not only… but”.",
+    "“Or” gives a choice. The sentence is not about a choice."
+   ],
+   "hint": "This sentence starts with “not only”. What word completes the pair?",
+   "skill": "transitions"
+  },
+  "transitions-10": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 27",
+   "passage": "Populations which have developed and submit themselves to no great men, not only can exist, but have existed, <u>so</u> do exist today.",
+   "q": "Which word works best in this context?",
+   "c": [
+    "NO CHANGE",
+    "but",
+    "and",
+    "or"
+   ],
+   "a": 2,
+   "why": [
+    "“So” shows a result. The third idea is not a result.",
+    "“But” shows contrast. Nothing here goes against the earlier ideas.",
+    "Correct. “And” adds the third idea: populations can exist, have existed, and do exist today.",
+    "“Or” gives a choice. All three ideas are true together."
+   ],
+   "hint": "The sentence lists what populations can do. Does the last part add, contrast or result?",
+   "skill": "transitions"
+  },
+  "transitions-11": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 17",
+   "passage": "We used to stand at the foot of the stairs, and when father came down, we called out, &quot;I speak for you and the cubby- hole too!&quot; There were three of us young children, <u>or</u> we used to sit with father on the sofa while he conducted morning rituals.",
+   "q": "Which word works best in this context?",
+   "c": [
+    "NO CHANGE",
+    "but",
+    "nor",
+    "and"
+   ],
+   "a": 3,
+   "why": [
+    "“Or” gives a choice. The writer is not choosing.",
+    "“But” shows contrast. The second part does not go against the first.",
+    "“Nor” is for negatives. Nothing is negative here.",
+    "Correct. “And” joins two facts: there were three children and they sat with father."
+   ],
+   "hint": "Do the two parts give a choice, a contrast, or two facts?",
+   "skill": "transitions"
+  },
+  "diction-1": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 4",
+   "passage": "Specimens of the wolf have been found which are among the largest known in either living or <u>dying</u> species.",
+   "q": "Which option is the most correct?",
+   "c": [
+    "NO CHANGE",
+    "existing",
+    "extant",
+    "extinct"
+   ],
+   "a": 3,
+   "why": [
+    "“Dying” means in the process of ending. The sentence compares living species with species that no longer exist at all.",
+    "“Existing” means living now. That repeats “living” instead of giving the other side.",
+    "“Extant” means still alive today. It repeats “living”.",
+    "Correct. “Extinct” means gone for good. It is the opposite of “living”."
+   ],
+   "hint": "“Either living or ___.” What is the opposite of living in the sense of species?",
+   "skill": "diction"
+  },
+  "diction-2": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 13",
+   "passage": "They were coopers by trade, but Benedict <u>revived</u> that occupation soon after his removal to Norwich, and engaged in commerce.",
+   "q": "Which word works best in this context?",
+   "c": [
+    "NO CHANGE",
+    "interrupted",
+    "expelled",
+    "discontinued"
+   ],
+   "a": 3,
+   "why": [
+    "“Revived” means brought back. He did the opposite: he gave the work up and went into trade.",
+    "“Interrupted” means paused for a while. The sentence says he moved on to a new job.",
+    "“Expelled” means forced out. It is used for people, not jobs.",
+    "Correct. “Discontinued that occupation” means he stopped working as a cooper."
+   ],
+   "hint": "He was a cooper but then “engaged in commerce”. What happened to the cooper work?",
+   "skill": "diction"
+  },
+  "diction-3": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 8",
+   "passage": "“In November, I sometimes feel as if spring could never come again,” she sighed, grieving over the hopeless unsightliness of her frosted and <u>scrambled</u> flower plots.",
+   "q": "Which word works best in this context?",
+   "c": [
+    "NO CHANGE",
+    "bedraggled",
+    "jumbled",
+    "tangled"
+   ],
+   "a": 1,
+   "why": [
+    "“Scrambled” means mixed up like eggs. It does not describe damage by cold.",
+    "Correct. “Bedraggled” means limp and messy from rain or frost. It fits flower plots in November.",
+    "“Jumbled” means mixed up in no order. It says nothing about the weather.",
+    "“Tangled” means twisted together. It does not describe flowers after frost."
+   ],
+   "hint": "The flowers are frosted and hopeless-looking in November. Which word describes weather damage?",
+   "skill": "diction"
+  },
+  "diction-4": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 9",
+   "passage": "<u>Anybody</u> was freshly shorn; their ears stood out from the heads.",
+   "q": "Which word works best in this context?",
+   "c": [
+    "NO CHANGE",
+    "Someone",
+    "Everyone",
+    "Nobody"
+   ],
+   "a": 2,
+   "why": [
+    "“Anybody” means any one person. The sentence describes a whole group.",
+    "“Someone” means one person. The sentence says “their ears”, many people.",
+    "Correct. “Everyone was freshly shorn” describes the whole group of men.",
+    "“Nobody” is the opposite of what the passage describes."
+   ],
+   "hint": "Does the sentence describe one person, a few, or the whole group?",
+   "skill": "diction"
+  },
+  "diction-5": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 18",
+   "passage": "These were usually the leaders of the flock, in their <u>ruining</u> expeditions on their neighbor&#x27;s domains; and in common with the others, they were eminently adapted to purvey for themselves on the frontier settlements.",
+   "q": "Which word works best in this context?",
+   "c": [
+    "NO CHANGE",
+    "marauding",
+    "firing",
+    "dismissing"
+   ],
+   "a": 1,
+   "why": [
+    "“Ruining” is not a word we use for expeditions. It would mean destroying them.",
+    "Correct. “Marauding” means raiding to steal. It matches “expeditions on their neighbor’s domains”.",
+    "“Firing” does not fit. It does not describe a trip.",
+    "“Dismissing” means sending away, not going out on a raid."
+   ],
+   "hint": "What do you call a trip onto a neighbor’s land to take things?",
+   "skill": "diction"
+  },
+  "diction-6": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 30",
+   "passage": "We may see men today, not only amongst savages, but amongst the peasantries of civilized countries, such as Russia, India, and parts of Ireland and the Scottish islands, who are still almost independent of any <u>perception</u> superior to their own, and who maintain themselves by the use of man’s commonest abilities only.",
+   "q": "Which word works best in this context?",
+   "c": [
+    "NO CHANGE",
+    "brainpower",
+    "intellect",
+    "ability"
+   ],
+   "a": 2,
+   "why": [
+    "“Perception” is about the senses. It does not fit “superior to their own”.",
+    "“Brainpower” is too informal for this serious passage.",
+    "Correct. “Intellect” means thinking power, and it can be “superior to their own”.",
+    "“Ability” is too general, and the sentence ends with “commonest abilities”, which would repeat."
+   ],
+   "hint": "Which word names a kind of mind that can be “superior” to another?",
+   "skill": "diction"
+  },
+  "diction-7": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 24",
+   "passage": "While the western coast looks to the <u>broad</u> Atlantic Ocean, and the waves which break on the southern apex lead to the ice of the pole, the north coast is separated from the neighboring shores by a basin of moderate extent.",
+   "q": "Which word works best in this context?",
+   "c": [
+    "NO CHANGE",
+    "impressive",
+    "notable",
+    "sizeable"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “Broad” describes the wide size of the ocean in plain words.",
+    "“Impressive” gives an opinion. The sentence is describing geography.",
+    "“Notable” means worth noticing. It does not describe size.",
+    "“Sizeable” is a less natural fit for an ocean than “broad”."
+   ],
+   "hint": "The sentence describes a place on a map. Which word describes its size in plain terms?",
+   "skill": "diction"
+  },
   "apostrophes-1": {
    "source": "EST I HS Literacy, May 2026, Module 1, Question 20",
    "passage": "To him belongs the credit of ascertaining that Nootka and the parts adjacent are an island, to which the name of <u>Vancouver&#x27;s’ Island</u> has since been given, which it now retains.",
@@ -1650,6 +2090,395 @@
    ],
    "full": 15
   },
+  "concise": {
+   "unit": 4,
+   "title": "Concise and precise",
+   "skill": "Grammar",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 4 “Concision and Precision”, p. 53.",
+   "lead": "These questions ask: which choice says the same thing in the fewest, clearest words? Short does not mean “any short answer”. It must keep the meaning and fit the sentence.",
+   "article": [
+    {
+     "h": "What “concise” means",
+     "p": [
+      "Say it once, in plain words. Cut repeated ideas and empty phrases. <i>In my opinion, I think</i> says the same thing twice."
+     ]
+    },
+    {
+     "h": "What “precise” means",
+     "p": [
+      "Use an exact word, not a vague one. <i>Something like that</i>, <i>kind of</i>, <i>some things</i> and <i>a few others</i> tell the reader nothing."
+     ]
+    },
+    {
+     "h": "Common wordy patterns",
+     "list": [
+      "<b>Repeating</b>: <i>return back, past history, free gift, each and every.</i>",
+      "<b>Long forms</b>: <i>due to the fact that</i> → <i>because</i>.",
+      "<b>Stacked words</b>: <i>brave and courageous</i> → <i>brave</i>.",
+      "<b>Hedging</b>: <i>possibly, somewhat, a kind of.</i> They weaken what you say."
+     ]
+    },
+    {
+     "h": "Do not cut too much",
+     "p": [
+      "The shortest choice can be wrong. It may change the meaning, drop something the next sentence needs, or break the grammar. Always check the choice fits the sentence."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Read the sentence without the underline",
+       "What must the choice do? Does something follow that it must lead into?"
+      ],
+      [
+       "Throw out wrong meanings",
+       "Cross out choices that change the idea or break the grammar."
+      ],
+      [
+       "Pick the shortest that is left",
+       "Of the choices that work, take the one with fewer words."
+      ],
+      [
+       "Read it back",
+       "It should sound natural and say the same thing."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The teacher <u>was very much quite angry</u> at us.",
+    "q": "Which choice is the most concise?",
+    "c": [
+     "was angry",
+     "was very much angry",
+     "was quite and very angry"
+    ],
+    "a": 0,
+    "why": "“Very much quite” says the same thing three times. “Was angry” says it once."
+   },
+   "tips": [
+    "The shortest answer is not always right. First check it keeps the meaning.",
+    "Cut repeated ideas: <i>return back, brave and courageous</i>.",
+    "Vague words (<i>something, kind of, a few</i>) are not precise.",
+    "Look at what follows the underline. The answer must lead into it.",
+    "Hedging words (<i>possibly, somewhat</i>) weaken a strong idea.",
+    "Read your choice back. It should sound natural, not choppy."
+   ],
+   "worked": {
+    "title": "Worked example: shortest that still works",
+    "source": "EST I HS Literacy, May 2026, Module 1, Question 1",
+    "passage": "Ever since the days of the Tertiary Age, the quaking, sticky surface of these beds has acted as a “death trap” for unwary animals, and the remains of the unfortunate creatures have been securely preserved down to our times, <u>furnishing indisputable evidence of the strange life that once existed on our shores.</u>",
+    "q": "Which choice is the most concise and precise?",
+    "c": [
+     "NO CHANGE",
+     "suggesting signs of a curious and marked existence associated with what used to be our coastal regions",
+     "revealing reminiscent markers connected to life of a curious nature once linked to coastal areas",
+     "gesturing toward material that could be interpreted as relating to past life near our shores"
+    ],
+    "a": 0,
+    "steps": [
+     "<b>Read the whole sentence.</b> The underline says the remains give evidence about the strange life of the past.",
+     "<b>Cross out wrong ones.</b> B repeats “shores” as “coastal regions”. C is vague (“a curious nature once linked to”). D is uncertain (“could be interpreted as relating to”).",
+     "<b>Compare length.</b> A is the shortest and clearest.",
+     "<b>Check the fit.</b> “…preserved down to our times, furnishing indisputable evidence of the strange life that once existed on our shores.” Natural.",
+     "<b>Answer: A, NO CHANGE.</b> Sometimes the original is the best."
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The teacher <span data-s=\"1\" data-k=\"circle\">was very much quite angry</span> at us.</p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">very, much, quite: same idea three times</span><span data-s=\"3\" data-k=\"show\">angry says it once</span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">The teacher <b>was angry</b> at us. ✓</p>",
+    "steps": [
+     [
+      "Find the wordy part",
+      "<b>was very much quite angry</b> is circled."
+     ],
+     [
+      "What is repeated?",
+      "<b>Very, much, quite</b> all say “a lot”."
+     ],
+     [
+      "Cut the extra",
+      "One word is enough: <b>angry</b>."
+     ],
+     [
+      "Read it back",
+      "“The teacher was angry at us.” Same meaning, fewer words."
+     ]
+    ]
+   },
+   "bank": [
+    "concise-1",
+    "concise-2",
+    "concise-3",
+    "concise-4"
+   ]
+  },
+  "transitions": {
+   "unit": 4,
+   "title": "Transitions",
+   "skill": "Grammar",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 8 “Transitions”, p. 95.",
+   "lead": "A transition is a small word like <i>however</i> or <i>therefore</i> that shows how one idea connects to the next. The test asks for the one that matches the real link between the two ideas. Decide the link first, then pick the word.",
+   "article": [
+    {
+     "h": "Step 1: name the link",
+     "p": [
+      "Read the sentence before and the sentence with the blank. Is the second one <b>adding</b>, <b>contrasting</b>, giving a <b>result</b>, giving an <b>example</b>, or putting things in <b>order</b>?"
+     ]
+    },
+    {
+     "h": "The five kinds",
+     "list": [
+      "<b>Add:</b> and, also, moreover, furthermore, additionally.",
+      "<b>Contrast:</b> but, yet, however, nevertheless, although, while.",
+      "<b>Result:</b> so, therefore, thus, as a result, consequently.",
+      "<b>Example:</b> for example, for instance, such as.",
+      "<b>Order:</b> first, then, next, finally, afterward."
+     ]
+    },
+    {
+     "h": "Joining words inside a sentence",
+     "p": [
+      "<b>and</b> adds. <b>but</b> and <b>yet</b> contrast. <b>so</b> gives a result. <b>for</b> and <b>since</b> give a reason. <b>or</b> gives a choice. <b>nor</b> follows a negative."
+     ]
+    },
+    {
+     "h": "Word pairs",
+     "p": [
+      "<i>Not only … but also</i>, <i>either … or</i>, <i>neither … nor</i>. If the sentence starts one half, finish with its partner."
+     ]
+    },
+    {
+     "h": "Do not choose by sound",
+     "p": [
+      "<i>However</i> and <i>therefore</i> sound smart, but only one fits. Check the meaning between the two ideas."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Read both ideas",
+       "Say in your own words how the second connects to the first."
+      ],
+      [
+       "Name the link",
+       "Add, contrast, result, example or order."
+      ],
+      [
+       "Match the word",
+       "Choose the word of that kind."
+      ],
+      [
+       "Read it back",
+       "If it sounds wrong, check that you named the link correctly."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "I was tired. <u>However,</u> I went to bed early.",
+    "q": "What link does the second sentence show?",
+    "c": [
+     "Result",
+     "Contrast",
+     "Order"
+    ],
+    "a": 0,
+    "why": "Being tired led to going to bed early. That is a result, so “Therefore” or “So” fits, and “However” does not."
+   },
+   "tips": [
+    "Name the link first, then find the word that matches.",
+    "Add: and, also, moreover. Contrast: but, yet, however. Result: so, therefore.",
+    "“However” and “nevertheless” only work if the second idea goes against the first.",
+    "Order words: first, then, next, finally. Look for a list of steps.",
+    "“Not only” needs “but (also)”, “either” needs “or”, “neither” needs “nor”.",
+    "Never choose a transition because it sounds smart. Choose it because it matches the meaning."
+   ],
+   "worked": {
+    "title": "Worked example: a result",
+    "source": "EST I HS Literacy, January 2026, Module 3, Question 15",
+    "passage": "Shifting sand, <u>meanwhile,</u> would not hold it, and there are great sandy deserts under the ocean, bare of algae, as some land regions are sandy deserts naked of terrestrial plants.",
+    "q": "Which option provides the most logical transition?",
+    "c": [
+     "NO CHANGE",
+     "nevertheless",
+     "additionally",
+     "therefore"
+    ],
+    "a": 3,
+    "steps": [
+     "<b>Read the idea before.</b> “The seaweed has no roots, and only clings to the rock for support.”",
+     "<b>Read the sentence with the blank.</b> “Shifting sand ___ would not hold it…”",
+     "<b>Name the link.</b> No roots means sand cannot hold it. That is a <b>result</b>.",
+     "<b>Match.</b> Result words: <i>therefore</i>. “Meanwhile” is time, “nevertheless” is contrast, “additionally” adds.",
+     "<b>Answer: D, therefore.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">I was tired. <span data-s=\"1\" data-k=\"circle\">However,</span> I went to bed early.</p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">tired → early bed = result</span><span data-s=\"3\" data-k=\"show\">However = contrast ✗</span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">I was tired. <b>So</b> I went to bed early. ✓</p>",
+    "steps": [
+     [
+      "Find the transition",
+      "<b>However</b> is circled."
+     ],
+     [
+      "Name the link",
+      "Being tired led to going to bed early. That is a <b>result</b>."
+     ],
+     [
+      "Does “however” match?",
+      "No. <b>However</b> means contrast."
+     ],
+     [
+      "Fix it",
+      "Use a result word: <b>So</b> or <b>Therefore</b>."
+     ]
+    ]
+   },
+   "bank": [
+    "transitions-1",
+    "transitions-2",
+    "transitions-3",
+    "transitions-4",
+    "transitions-5",
+    "transitions-6",
+    "transitions-7",
+    "transitions-8",
+    "transitions-9",
+    "transitions-10",
+    "transitions-11"
+   ]
+  },
+  "diction": {
+   "unit": 4,
+   "title": "Diction, idioms, register",
+   "skill": "Grammar",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 5 “Diction and Style”, p. 61.",
+   "lead": "Diction means word choice. These questions ask: which word fits best here? The answer is the one with the right meaning, the right tone, and the right pattern with the words around it.",
+   "article": [
+    {
+     "h": "1. Meaning",
+     "p": [
+      "Many words look alike but mean different things. <i>Discontinued</i> means stopped. <i>Interrupted</i> means paused. Find the meaning the sentence needs, then match it."
+     ]
+    },
+    {
+     "h": "2. Context clues",
+     "p": [
+      "Look at the rest of the sentence and the lines near it. Opposites (<i>living or ___</i>), examples and descriptions all point to the word."
+     ]
+    },
+    {
+     "h": "3. Tone and register",
+     "p": [
+      "Register is how formal a word feels. In a serious passage, <i>intellect</i> fits and <i>brainpower</i> feels casual. Match the tone of the passage."
+     ]
+    },
+    {
+     "h": "4. Idioms and fixed pairs",
+     "p": [
+      "Some words must go together: <i>depend on</i>, <i>different from</i>, <i>capable of</i>. A different small word sounds wrong. Say it aloud and trust your ear."
+     ]
+    },
+    {
+     "h": "5. Wrong forms",
+     "p": [
+      "Make sure the word is the right type. A noun cannot replace an adjective. <i>Redolence</i> (noun) cannot describe particles. <i>Odoriferous</i> (adjective) can."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Say what the blank needs",
+       "Use your own words: “stopped”, “whole group”, “raiding”."
+      ],
+      [
+       "Look for clues",
+       "Opposites, examples and nearby words."
+      ],
+      [
+       "Cross out",
+       "Wrong meaning, wrong tone, wrong form."
+      ],
+      [
+       "Read it back",
+       "The word that fits the meaning and sounds natural wins."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The weather was so cold that the lake was <u>excited</u> over.",
+    "q": "Which word fits?",
+    "c": [
+     "frozen",
+     "excited",
+     "angry"
+    ],
+    "a": 0,
+    "why": "Cold weather makes a lake freeze. “Frozen over” is the common phrase."
+   },
+   "tips": [
+    "Replace the blank with your own simple word first. Then look for the answer that matches.",
+    "Opposites are clues: <i>living or ___</i> wants <i>extinct</i>, not another word for living.",
+    "Pick the tone that matches the passage. Casual words do not fit a serious paragraph.",
+    "Idioms are fixed. If one small word sounds wrong, it probably is.",
+    "Check the word type. A noun cannot do an adjective’s job.",
+    "If two words seem close, pick the more exact one."
+   ],
+   "worked": {
+    "title": "Worked example: the weather word",
+    "source": "EST I HS Literacy, January 2026, Module 3, Question 8",
+    "passage": "“In November, I sometimes feel as if spring could never come again,” she sighed, grieving over the hopeless unsightliness of her frosted and <u>scrambled</u> flower plots.",
+    "q": "Which word works best in this context?",
+    "c": [
+     "NO CHANGE",
+     "bedraggled",
+     "jumbled",
+     "tangled"
+    ],
+    "a": 1,
+    "steps": [
+     "<b>Say what it needs.</b> “frosted and ___ flower plots”. The flowers look damaged.",
+     "<b>Look for a clue.</b> “Hopeless unsightliness” and “frosted” say they look ruined by weather.",
+     "<b>Cross out.</b> “Scrambled”, “jumbled” and “tangled” are about order or twisting, not weather damage.",
+     "<b>Check the match.</b> “Bedraggled” means limp and messy from wet or cold.",
+     "<b>Answer: B, bedraggled.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The lake was <span data-s=\"1\" data-k=\"circle\">excited</span> over.</p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">cold weather → water turns to ice</span><span data-s=\"3\" data-k=\"show\">frozen over: the usual phrase</span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">The lake was <b>frozen</b> over. ✓</p>",
+    "steps": [
+     [
+      "Find the odd word",
+      "<b>excited</b> is circled. Lakes do not get excited."
+     ],
+     [
+      "Use the clue",
+      "Cold weather. What does a lake do?"
+     ],
+     [
+      "Find the usual phrase",
+      "<b>Frozen over</b> is the common phrase."
+     ],
+     [
+      "Read it back",
+      "“The lake was frozen over.” Natural."
+     ]
+    ]
+   },
+   "bank": [
+    "diction-1",
+    "diction-2",
+    "diction-3",
+    "diction-4",
+    "diction-5",
+    "diction-6",
+    "diction-7"
+   ]
+  },
   "apostrophes": {
    "unit": 5,
    "title": "Apostrophes",
@@ -2518,13 +3347,16 @@
      "t": "Relevance and sentence order"
     },
     {
-     "t": "Concise and precise"
+     "t": "Concise and precise",
+     "id": "concise"
     },
     {
-     "t": "Diction, idioms, register"
+     "t": "Diction, idioms, register",
+     "id": "diction"
     },
     {
-     "t": "Transitions"
+     "t": "Transitions",
+     "id": "transitions"
     }
    ]
   },
