@@ -540,6 +540,166 @@
    "long": true,
    "skill": "inferences"
   },
+  "central-1": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 20",
+   "passage": "As an equestrian, none approached him. Not only was he a graceful rider, but his marvelous superiority in all those feats of horsemanship which require the nicest eye, the steadiest hand, and the greatest efforts of muscular power, was the theme of all who knew him. Touching his horse’s shoulder with his chest, he would place one hand on its back, and vault over to the other side.",
+   "q": "What is the central idea of the passage?",
+   "c": [
+    "The man was considered an exceptional horse rider, admired for his skill and physical magnitude.",
+    "The man trained other riders to reach the same level of skill in horsemanship.",
+    "The man’s horses were naturally well-trained, making his feats easy to perform.",
+    "Equestrian skills require bravery more than physical coordination or control."
+   ],
+   "a": 0,
+   "why": [
+    "Correct. The passage says none approached him as a rider and his feats were the theme of all who knew him.",
+    "The passage never says he trained other riders.",
+    "The passage credits his own skill (“nicest eye, steadiest hand”), not naturally trained horses.",
+    "The passage is about one man, not a general rule about bravery and skill."
+   ],
+   "hint": "The whole passage is about one person. What is the main point about him?",
+   "skill": "central"
+  },
+  "central-2": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 16",
+   "passage": "Nature requires and provides that the tender frame should be nourished with food, air, warmth, light, sleep, and exercise. All these being given to it, the soft bones will grow hard, the weak muscles will grow firm. The eye will become strong to see, and the ear to hear. The different portions of the brain will develop to feel, and apprehend, and think, and to form purposes, and to cause action, until the helpless infant becomes a self-acting child, and is on the way to become a rational man.",
+   "q": "What is the central idea of the passage?",
+   "c": [
+    "Nature intends for children to receive proper care in order to develop fully.",
+    "Infants cannot survive without modern medicine and supervision.",
+    "Physical strength is more important than intellectual development.",
+    "All children will grow at the same pace if given the same conditions."
+   ],
+   "a": 0,
+   "why": [
+    "Correct. Nature requires and provides food, air, warmth, light and sleep so that the child develops.",
+    "The passage does not mention medicine or supervision.",
+    "The passage lists both the body and the brain. It does not rank one over the other.",
+    "The passage does not say all children grow at the same pace."
+   ],
+   "hint": "What is the passage mostly about: what children need, and what happens when they get it?",
+   "skill": "central"
+  },
+  "central-3": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 6",
+   "passage": "They marched on in isolated detachments, or lagged behind one another at long intervals. They ate grapes along the margin of the vines. They lay on the grass and gazed with stupefaction upon the large, artificially twisted horns of the oxen, the sheep clothed with skins to protect their wool, the furrows crossing one another so as to form lozenges, and the ploughshares like ships’ anchors, with the pomegranate trees that were watered with silphium. Such wealth of the soil and such inventions of wisdom dazzled them.",
+   "q": "What is the central idea of the passage?",
+   "c": [
+    "The observers are unimpressed by both the natural environment and the agricultural tools they encounter.",
+    "The technological advancements in farming are considered unnecessary and overly elaborate.",
+    "The combination of natural abundance and agricultural innovation leaves the observers stunned and admiring.",
+    "The landscape appears disorganized due to unfamiliar farming practices and terrain."
+   ],
+   "a": 2,
+   "why": [
+    "The passage says they were “dazzled”, the opposite of unimpressed.",
+    "Nothing says the tools were unnecessary or too elaborate.",
+    "Correct. “Such wealth of the soil and such inventions of wisdom dazzled them” sums it up.",
+    "The furrows crossing to form lozenges are described as orderly, not disorganised."
+   ],
+   "hint": "Find the sentence that sums everything up. Which choice matches it?",
+   "skill": "central"
+  },
+  "central-4": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 12",
+   "passage": "R. L. Stevenson was born on 13th November 1850, the very year of the death of his grandfather, Robert Stevenson, whom he has so finely celebrated. As a mere child he gave token of his character. As soon as he could read, he was keen for books, and, before very long, had read all the story-books he could lay hands on; and, when the stock ran out, he would go and look in at all the shop windows within reach, and try to piece out the stories from the bits exposed in open pages and the woodcuts.",
+   "q": "Which of the following best summarizes the passage?",
+   "c": [
+    "Stevenson’s childhood was shaped by the death of his grandfather and his father’s guidance.",
+    "As a child, Stevenson showed signs of a deep love for books, eagerly pursuing stories.",
+    "Stevenson was taught to read very early and was encouraged to become a writer by his family.",
+    "Stevenson avoided storybooks as a child, preferring to create his own stories based on images."
+   ],
+   "a": 1,
+   "why": [
+    "The passage mentions the grandfather only by date. Nothing about guidance from his father.",
+    "Correct. The passage shows he was “keen for books” and read every storybook he could find.",
+    "The passage does not say he was taught early or encouraged by family to write.",
+    "The passage says he read the stories and tried to piece out those in shop windows. He did not avoid them."
+   ],
+   "hint": "What does the child do most in the passage?",
+   "skill": "central"
+  },
+  "evidence-1": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 2",
+   "passage": "The stars awaken a certain reverence, because though always present, they are inaccessible; but all natural objects make a kindred impression, when the mind is open to their influence. Nature never wears a mean appearance. Neither does the wisest man extort her secret, and lose his curiosity by finding out all her perfection. Nature never became a toy to a wise spirit. The flowers, the animals, the mountains, reflected the wisdom of his best hour, as much as they had delighted the simplicity of his childhood.",
+   "q": "Which detail supports the idea that nature continues to inspire wonder throughout a person’s life?",
+   "c": [
+    "The description of the stars creating a sense of reverence because they cannot be reached",
+    "The claim that nature never appears ordinary or inferior",
+    "The idea that even the wisest person cannot fully uncover nature’s secrets or lose curiosity",
+    "The comparison showing that flowers, animals, and mountains inspire both childhood delight and adult wisdom"
+   ],
+   "a": 3,
+   "why": [
+    "The stars awaken reverence, but this is about the stars, not a lifelong effect.",
+    "The claim that nature never looks ordinary does not link childhood and adult life.",
+    "This is about curiosity that does not fade, but it does not compare childhood with adult life.",
+    "Correct. Childhood delight and adult wisdom are both named, so it supports wonder at every age."
+   ],
+   "hint": "The claim is about a whole life. Which detail covers both childhood and adulthood?",
+   "skill": "evidence"
+  },
+  "evidence-2": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 8",
+   "passage": "“Mark Twain” became a lecturer in California in 1869, after he had returned to San Francisco from the Sandwich Islands. He had written from there a series of picturesque and humorous letters for the Sacramento Union, a California journal, and was asked to lecture about the islands. He tells of his first experience with great glee. He had written the lecture and committed it to memory, and was satisfied with it. Still, he dreaded a failure on the first night, as he had had no experience in addressing audiences.",
+   "q": "Which detail supports the idea that Mark Twain felt uncertain about becoming a lecturer?",
+   "c": [
+    "He was asked to lecture about the Sandwich Islands after writing letters for a newspaper.",
+    "He carefully prepared his lecture by writing it out and memorizing it.",
+    "He feared being unsuccessful in his first lecture because he lacked the experience of speaking to audiences.",
+    "He returned to San Francisco before beginning his career as a lecturer."
+   ],
+   "a": 2,
+   "why": [
+    "He was asked to lecture. That is a fact, not a feeling.",
+    "Careful preparation shows effort, not uncertainty.",
+    "Correct. “He dreaded a failure” because he had never spoken to audiences. That is uncertainty.",
+    "Returning to San Francisco is just a fact about where he was."
+   ],
+   "hint": "Which detail shows a feeling of worry or doubt?",
+   "skill": "evidence"
+  },
+  "evidence-3": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 19",
+   "passage": "As Mr. Casaubon’s carriage was passing out of the gateway, it arrested the entrance of a pony phaeton driven by a lady with a servant seated behind. It was doubtful whether the recognition had been mutual, for Mr. Casaubon was looking absently before him; but the lady was quick-eyed, and threw a nod and a “How do you do?” in the nick of time.",
+   "q": "Which phrase from the passage best supports the idea that the woman acted with social awareness?",
+   "c": [
+    "“Mr. Casaubon was looking absently before him”",
+    "“it arrested the entrance of a pony phaeton driven by a lady”",
+    "“the lady was quick-eyed, and threw a nod and a ‘How do you do?’”",
+    "“It was doubtful whether the recognition had been mutual”"
+   ],
+   "a": 2,
+   "why": [
+    "Casaubon is looking absently. This is about him, not the woman.",
+    "The carriage stopping the phaeton is just the event.",
+    "Correct. She is quick-eyed and greets him at the right moment. That is social awareness.",
+    "Whether the recognition was mutual is uncertain. It does not show what the woman did."
+   ],
+   "hint": "Which phrase shows what the woman did to be polite and aware of others?",
+   "skill": "evidence"
+  },
+  "evidence-4": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 21",
+   "passage": "In some respects, the accession of Queen Victoria took place at a fortunate time. England was at peace with all foreign Powers. Her colonies were undisturbed, with the exception of Canada, where some long-seated discontents were on the eve of breaking out into a rebellion which for a while proved formidable. At home, several of the more difficult questions of politics and statecraft had been settled, either permanently or for a time, in the two preceding reigns.",
+   "q": "Which detail shows England was in a stable position during Queen Victoria’s reign?",
+   "c": [
+    "There were minor issues with Canada.",
+    "The country was at peace with foreign Powers.",
+    "Cities were resolving previous disputes.",
+    "New colonies were forming."
+   ],
+   "a": 1,
+   "why": [
+    "Minor problems with Canada show some unrest, not stability.",
+    "Correct. “England was at peace with all foreign Powers” shows a stable position.",
+    "The passage says political questions were settled, not that cities resolved disputes.",
+    "New colonies are not mentioned."
+   ],
+   "hint": "Which detail shows the country was calm and settled?",
+   "skill": "evidence"
+  },
   "concise-1": {
    "source": "EST I HS Literacy, May 2026, Module 1, Question 1",
    "passage": "Ever since the days of the Tertiary Age, the quaking, sticky surface of these beds has acted as a “death trap” for unwary animals, and the remains of the unfortunate creatures have been securely preserved down to our times, <u>furnishing indisputable evidence of the strange life that once existed on our shores.</u>",
@@ -2090,6 +2250,256 @@
    ],
    "full": 15
   },
+  "central": {
+   "unit": 2,
+   "title": "Central ideas and summary",
+   "skill": "Reading",
+   "credit": "Topic follows Erica Meltzer, The Complete Guide to SAT Reading (3rd ed.), Chapter 3 “Central Ideas and Summary”, p. 79.",
+   "lead": "These questions ask: what is the passage mostly about? The answer covers the whole passage, not just one detail. Learn to find the main point, and rule out choices that are too narrow, too wide or untrue.",
+   "article": [
+    {
+     "h": "What is a central idea?",
+     "p": [
+      "The central idea is the one big point the author wants you to take away. Everything in the passage supports it. A summary is a short version of the passage, with the central idea and its main support."
+     ]
+    },
+    {
+     "h": "How to find it",
+     "list": [
+      "Read the <b>first and last sentences</b>. Authors often state the point there.",
+      "Ask: what do <b>most</b> sentences talk about?",
+      "Look for words that repeat or show feeling (<i>dazzled, keen, never</i>)."
+     ]
+    },
+    {
+     "h": "Three wrong-answer types",
+     "list": [
+      "<b>Too narrow:</b> true, but only one detail.",
+      "<b>Too wide:</b> covers ideas the passage never mentions.",
+      "<b>Not in the passage:</b> sounds sensible but is not said (or says the opposite)."
+     ]
+    },
+    {
+     "h": "The test",
+     "p": [
+      "Before you read the choices, say the main point in one short sentence. Then find the choice that matches it. Check that every part of the choice is in the passage."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Read the passage",
+       "Underline the topic and what the author says about it."
+      ],
+      [
+       "Say the main point",
+       "One short sentence, in your own words."
+      ],
+      [
+       "Match a choice",
+       "It should cover the whole passage, not just one part."
+      ],
+      [
+       "Check every part",
+       "Cross out choices with a word the passage does not support."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "Maya wakes at five every day to feed the chickens. She then walks two miles to school. In the evening she helps her mother cook dinner. Even on weekends, she finds a task to do.",
+    "q": "What is the central idea?",
+    "c": [
+     "Maya works hard every day.",
+     "Maya hates school.",
+     "Maya has many chickens."
+    ],
+    "a": 0,
+    "why": "Every sentence shows Maya working. The other choices pick one detail or say something the passage does not."
+   },
+   "tips": [
+    "Say the main point in your own words before you read the choices.",
+    "The answer covers the whole passage, not one sentence.",
+    "Too narrow, too wide and “not in the passage” are the three wrong answers.",
+    "Strong words (<i>always, never, only</i>) in a choice are a warning. Check them.",
+    "First and last sentences often hold the main point.",
+    "If a choice is true but only about one sentence, it is too narrow."
+   ],
+   "worked": {
+    "title": "Worked example: sum it up",
+    "source": "EST I HS Literacy, March 2026, Module 3, Question 6",
+    "passage": "They marched on in isolated detachments, or lagged behind one another at long intervals. They ate grapes along the margin of the vines. They lay on the grass and gazed with stupefaction upon the large, artificially twisted horns of the oxen, the sheep clothed with skins to protect their wool, the furrows crossing one another so as to form lozenges, and the ploughshares like ships’ anchors, with the pomegranate trees that were watered with silphium. Such wealth of the soil and such inventions of wisdom dazzled them.",
+    "q": "What is the central idea of the passage?",
+    "c": [
+     "The observers are unimpressed by both the natural environment and the agricultural tools they encounter.",
+     "The technological advancements in farming are considered unnecessary and overly elaborate.",
+     "The combination of natural abundance and agricultural innovation leaves the observers stunned and admiring.",
+     "The landscape appears disorganized due to unfamiliar farming practices and terrain."
+    ],
+    "a": 2,
+    "steps": [
+     "<b>Read.</b> The men march, eat grapes, lie on the grass, and look at the oxen and farm tools.",
+     "<b>Say it.</b> The last sentence sums it up: “Such wealth of the soil and such inventions of wisdom dazzled them.”",
+     "<b>Main point in your own words.</b> The land and its farming amazed them.",
+     "<b>Check A, B, D.</b> A says unimpressed (opposite). B says unnecessary (not stated). D says disorganised (the furrows are orderly).",
+     "<b>Answer: C.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\"><span data-s=\"1\" data-k=\"mark\">Maya wakes at five every day to feed the chickens.</span> <span data-s=\"1\" data-k=\"mark\">She then walks two miles to school.</span> <span data-s=\"1\" data-k=\"mark\">In the evening she helps her mother cook dinner.</span></p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">feeding, walking, cooking: all work</span><span data-s=\"3\" data-k=\"show\">main point: Maya works hard</span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">Central idea: <b>Maya works hard every day.</b> ✓</p>",
+    "steps": [
+     [
+      "Read the passage",
+      "Look at the highlighted sentences. What are they about?"
+     ],
+     [
+      "What do they share?",
+      "Feeding, walking two miles, cooking: they are all <b>work</b>."
+     ],
+     [
+      "Say the point",
+      "Maya works hard every day."
+     ],
+     [
+      "Check the choice",
+      "The choice “Maya works hard every day” covers every sentence."
+     ]
+    ]
+   },
+   "bank": [
+    "central-1",
+    "central-2",
+    "central-3",
+    "central-4"
+   ]
+  },
+  "evidence": {
+   "unit": 2,
+   "title": "Evidence and graphs",
+   "skill": "Reading",
+   "credit": "Topic follows Erica Meltzer, The Complete Guide to SAT Reading (3rd ed.), Chapter 4 and 12 “Evidence and Graphs”, p. 117.",
+   "lead": "Evidence questions give you a claim and ask which detail supports it. Match the claim to the choice that proves it, not to a choice that is only on the same topic.",
+   "article": [
+    {
+     "h": "What is evidence?",
+     "p": [
+      "Evidence is the detail that proves a claim. The claim is the idea. The evidence is the proof."
+     ]
+    },
+    {
+     "h": "Match the claim word by word",
+     "p": [
+      "Underline the key words of the claim. The right choice contains the same idea in other words. <i>Uncertain</i> matches <i>dreaded a failure</i>. <i>Stable</i> matches <i>at peace</i>."
+     ]
+    },
+    {
+     "h": "Common traps",
+     "list": [
+      "<b>Same topic, wrong point:</b> a true detail that does not prove the claim.",
+      "<b>Too weak:</b> a detail that only hints.",
+      "<b>Wrong subject:</b> about another person or thing in the passage."
+     ]
+    },
+    {
+     "h": "Graphs and tables",
+     "p": [
+      "Read the title and labels. Find the exact row or bar the claim talks about. A choice must match the numbers, not just the trend."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Underline the key words in the claim",
+       "Who? What? What kind of idea?"
+      ],
+      [
+       "Find the matching detail",
+       "Look in the passage or graph for the same idea."
+      ],
+      [
+       "Test each choice",
+       "Does it prove the claim, or only mention the topic?"
+      ],
+      [
+       "Pick the strongest proof",
+       "The choice most directly linked wins."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "Ali studied for hours every night. He checked every answer twice and asked his teacher for extra practice.",
+    "q": "Which detail best supports the claim that Ali is dedicated?",
+    "c": [
+     "He studied for hours every night.",
+     "He asked his teacher a question.",
+     "He wore a blue shirt."
+    ],
+    "a": 0,
+    "why": "Studying for hours every night shows dedication. The shirt is unrelated, and one question is a weak sign."
+   },
+   "tips": [
+    "Underline the key words of the claim, then find the same idea in the passage.",
+    "A detail can be true and still not prove the claim.",
+    "Check who the detail is about. Wrong subject means wrong answer.",
+    "The strongest detail matches the claim directly.",
+    "Feelings in the claim (<i>worry, pride</i>) need feeling words in the evidence.",
+    "For graphs, find the exact row or bar named in the claim."
+   ],
+   "worked": {
+    "title": "Worked example: finding a feeling",
+    "source": "EST I HS Literacy, May 2026, Module 3, Question 8",
+    "passage": "“Mark Twain” became a lecturer in California in 1869, after he had returned to San Francisco from the Sandwich Islands. He had written from there a series of picturesque and humorous letters for the Sacramento Union, a California journal, and was asked to lecture about the islands. He tells of his first experience with great glee. He had written the lecture and committed it to memory, and was satisfied with it. Still, he dreaded a failure on the first night, as he had had no experience in addressing audiences.",
+    "q": "Which detail supports the idea that Mark Twain felt uncertain about becoming a lecturer?",
+    "c": [
+     "He was asked to lecture about the Sandwich Islands after writing letters for a newspaper.",
+     "He carefully prepared his lecture by writing it out and memorizing it.",
+     "He feared being unsuccessful in his first lecture because he lacked the experience of speaking to audiences.",
+     "He returned to San Francisco before beginning his career as a lecturer."
+    ],
+    "a": 2,
+    "steps": [
+     "<b>Underline the claim.</b> He “felt uncertain about becoming a lecturer.”",
+     "<b>Look for doubt.</b> We need a detail about worry or fear.",
+     "<b>Test A, B, D.</b> A: asked to lecture (fact). B: prepared well (effort). D: returned home (fact).",
+     "<b>Test C.</b> “He feared being unsuccessful… as he had had no experience.” That is doubt.",
+     "<b>Answer: C.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">Ali <span data-s=\"1\" data-k=\"mark\">studied for hours every night</span>. He <span data-s=\"3\" data-k=\"circle\">wore a blue shirt</span>.</p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">claim: Ali is dedicated</span><span data-s=\"3\" data-k=\"show\">shirt: not about dedication</span><span data-s=\"4\" data-k=\"show\">hours every night proves it</span></div><p class=\"ep-qx-check\" data-s=\"5\" data-k=\"show\">Best evidence: <b>He studied for hours every night.</b> ✓</p>",
+    "steps": [
+     [
+      "Read the claim",
+      "Ali is dedicated."
+     ],
+     [
+      "Underline the key idea",
+      "<b>Dedicated</b> means working hard and steadily."
+     ],
+     [
+      "Find a detail that shows it",
+      "<b>Studied for hours every night</b> shows steady work."
+     ],
+     [
+      "Reject the wrong one",
+      "<b>A blue shirt</b> has nothing to do with dedication."
+     ],
+     [
+      "Choose",
+      "The study detail is the evidence."
+     ]
+    ]
+   },
+   "bank": [
+    "evidence-1",
+    "evidence-2",
+    "evidence-3",
+    "evidence-4"
+   ]
+  },
   "concise": {
    "unit": 4,
    "title": "Concise and precise",
@@ -3304,10 +3714,12 @@
    "title": "Reading: Information and Ideas",
    "lessons": [
     {
-     "t": "Central ideas and summary"
+     "t": "Central ideas and summary",
+     "id": "central"
     },
     {
-     "t": "Evidence and graphs"
+     "t": "Evidence and graphs",
+     "id": "evidence"
     },
     {
      "t": "Literal detail"
