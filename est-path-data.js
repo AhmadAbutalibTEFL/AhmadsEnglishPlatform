@@ -539,6 +539,626 @@
    "hint": "Find the sentence that names Addison and De Foe together. What does it say about each of them?",
    "long": true,
    "skill": "inferences"
+  },
+  "apostrophes-1": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 20",
+   "passage": "To him belongs the credit of ascertaining that Nootka and the parts adjacent are an island, to which the name of <u>Vancouver&#x27;s’ Island</u> has since been given, which it now retains.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "Vancouver's Island",
+    "Vancouvers Island",
+    "Vancouvers’ Island"
+   ],
+   "a": 1,
+   "why": [
+    "Two apostrophes in a row (Vancouver’s’) is not a form. One is enough.",
+    "Correct. Vancouver is one person and the island is named for him, so the owner is singular: add ’s.",
+    "The island belongs to Vancouver, so an apostrophe is needed. Plain “Vancouvers” just means more than one Vancouver.",
+    "“Vancouvers’” is for many Vancouvers owning something. The passage names one man."
+   ],
+   "hint": "Is there one Vancouver or many? Then show that the island belongs to him.",
+   "skill": "apostrophes"
+  },
+  "apostrophes-2": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 21",
+   "passage": "Lady Cecil went out upon the seashore after an early cup of tea on the morning that was to witness Hector <u>Gordon</u> arrival.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "Gordons’",
+    "Gordons's",
+    "Gordon's"
+   ],
+   "a": 3,
+   "why": [
+    "“Gordon arrival” is missing the sign that the arrival belongs to Gordon.",
+    "“Gordons’” is for more than one Gordon. The passage names one man, Hector Gordon.",
+    "“Gordons’s” mixes a plural with ’s. It is not a real form.",
+    "Correct. One person, Hector Gordon, owns the arrival: Gordon’s arrival."
+   ],
+   "hint": "Whose arrival is it? One person or more than one?",
+   "skill": "apostrophes"
+  },
+  "apostrophes-3": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 19",
+   "passage": "My aunt Anna, my <u>mothers’</u> sister, lived with us.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "mothers",
+    "mother’s",
+    "mothers’s"
+   ],
+   "a": 2,
+   "why": [
+    "“Mothers’” would mean the sister of several mothers. The sentence has one mother.",
+    "“Mothers” with no apostrophe does not show that the sister belongs to the mother.",
+    "Correct. One mother, and the sister is hers: my mother’s sister.",
+    "“Mothers’s” has two endings. Use one: either mothers’ (plural) or mother’s (singular)."
+   ],
+   "hint": "One mother or several? Whose sister is Aunt Anna?",
+   "skill": "apostrophes"
+  },
+  "apostrophes-4": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 9",
+   "passage": "The little garden of the <u>schoolmasters’</u> bride was rather a forlorn place now, and the Lombardies and birches were under bare poles, as Captain Jim said.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "schoolmasters",
+    "schoolmasters’s",
+    "schoolmaster’s"
+   ],
+   "a": 3,
+   "why": [
+    "“Schoolmasters’” means several schoolmasters. The sentence says “the schoolmaster’s bride”, one bride of one man.",
+    "No apostrophe means a plain plural. The bride belongs to someone, so an apostrophe is needed.",
+    "“Schoolmasters’s” has two endings and is not a real form.",
+    "Correct. One schoolmaster, and the bride is his: the schoolmaster’s bride."
+   ],
+   "hint": "Is the bride married to one schoolmaster or many?",
+   "skill": "apostrophes"
+  },
+  "apostrophes-5": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 7",
+   "passage": "According to their different social positions they wore tail-coats, overcoats, shooting jackets, cutaway-coats, fine tail-coats, reflective of family respectability, that only came out of the wardrobe on solemn occasions; overcoats with long tails billowing in the wind, round collars, and pockets as wide as sacks; shooting jackets of coarse cloth, generally worn with a cap with a brass-bound peak; very short cutaway-coats with two small buttons in the back, close together like a pair of eyes, and the tails of which seemed cut out of one piece of fabric by a <u>carpenters’</u> hatchet.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "carpenters",
+    "carpenters’s",
+    "carpenter’s"
+   ],
+   "a": 3,
+   "why": [
+    "“A carpenters’” does not work. “A” points to one carpenter, but the word is plural.",
+    "The hatchet belongs to a carpenter, so an apostrophe is needed.",
+    "“Carpenters’s” has two endings and is not a real form.",
+    "Correct. “A” tells you there is one carpenter, and the hatchet is his: a carpenter’s hatchet."
+   ],
+   "hint": "The word right before the blank is “a”. One or many?",
+   "skill": "apostrophes"
+  },
+  "apostrophes-6": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 21",
+   "passage": "These were an excessively duck-legged <u>animals,</u> with well-formed bodies, full chest, broad backs, yielding a close heavy fleece of medium quality of wool.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "animals’",
+    "animal",
+    "animal’s"
+   ],
+   "a": 2,
+   "why": [
+    "“An” points to one animal. “Animals” is plural, so it does not match.",
+    "“Animals’” shows many animals owning something. Nothing follows that they own, and “an” says there is one.",
+    "Correct. “An … animal, with well-formed bodies…”: the word “an” needs a singular noun, and no apostrophe is needed because nothing belongs to it.",
+    "“Animal’s” would mean something belongs to the animal. The next words only describe it."
+   ],
+   "hint": "Look at the word “an”. Does anything belong to the animal, or is the sentence only describing it?",
+   "skill": "apostrophes"
+  },
+  "apostrophes-7": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 31",
+   "passage": "We may see again populations who have been in the same condition, but who, under great <u>mens’</u> guidance, become agents in producing a civilization which they could by themselves not only not produce, but could, by themselves, hardly even imagine.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "mens’s",
+    "mens",
+    "men’s"
+   ],
+   "a": 3,
+   "why": [
+    "“Mens’” is not a word. The plural of man is “men”.",
+    "“Mens’s” is not a word either.",
+    "“Mens” is not a word, and it has no apostrophe for the guidance.",
+    "Correct. The plural “men” does not end in s, so add ’s: great men’s guidance."
+   ],
+   "hint": "What is the plural of “man”? Does it end in s?",
+   "skill": "apostrophes"
+  },
+  "verbs-1": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 6",
+   "passage": "This wolf differs from existing species in having a larger and heavier skull and jaws, and in there massive teeth, a conformation that must have given it great crushing power. The structure of the skeleton shows it <u>to be probably</u> less swift, but more powerful than the modern wolf, or the great number of bones found indicate that it was exceedingly common in that age.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "to had been",
+    "to have been",
+    "being"
+   ],
+   "a": 2,
+   "why": [
+    "“To be” speaks about now. The wolf is extinct and the sentence talks about “that age”.",
+    "“To had been” mixes “to” with a past form. It is not grammatical.",
+    "Correct. The wolf lived long ago, so we need the past form: to have been.",
+    "“Shows it being probably…” breaks the sentence. It does not fit after “shows it”."
+   ],
+   "hint": "Is the wolf alive today? Which form talks about the past?",
+   "skill": "verbs"
+  },
+  "verbs-2": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 19",
+   "passage": "<u>proceeding</u> with the &quot;Washington&quot; to the Strait of Fuca, through which he sailed, in its whole length, to its issue in the Pacific.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "proceeds",
+    "proceeded",
+    "had proceeded"
+   ],
+   "a": 2,
+   "why": [
+    "“Proceeding” is not a main verb. The sentence needs a verb for Kendrick.",
+    "“Proceeds” is present tense. The story is told in the past (“he sailed”).",
+    "Correct. The story is in the simple past, and the main verb is “proceeded”, matching “sailed”.",
+    "“Had proceeded” is for an earlier action. Nothing earlier is being compared here."
+   ],
+   "hint": "Does the sentence have a main verb? What tense is the story in?",
+   "skill": "verbs"
+  },
+  "verbs-3": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 31",
+   "passage": "These movements <u>forms</u> lines, circles, vortices, ellipses and irregular curvatures, and of all possible varieties of mass and volume.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "forming",
+    "form",
+    "formed"
+   ],
+   "a": 2,
+   "why": [
+    "“Forms” is singular. The subject, “movements”, is plural.",
+    "“Forming” is not a main verb.",
+    "Correct. A plural subject (movements) takes a plural verb: form.",
+    "“Formed” is past tense. The paragraph is in the present (“there must be”)."
+   ],
+   "hint": "Find the subject. One or many? What tense is the paragraph in?",
+   "skill": "verbs"
+  },
+  "verbs-4": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 22",
+   "passage": "She <u>has</u> arranged a pile of dewy plums nestling in their dark green leaves, and a basket of hothouse grapes, with her own hands, for she had the magical touch whereby some women can impart beauty to common things.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "had arranged",
+    "arranged",
+    "would arrange"
+   ],
+   "a": 1,
+   "why": [
+    "“Has arranged” is present perfect, but the paragraph is in the past (“went out”).",
+    "Correct. She arranged the plums before she went out, so we need the earlier past: had arranged.",
+    "“Arranged” puts the arranging at the same time as going out. The sentence says it came first.",
+    "“Would arrange” looks forward. The arranging was already done."
+   ],
+   "hint": "Which came first: arranging the plums or going out?",
+   "skill": "verbs"
+  },
+  "verbs-5": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 2",
+   "passage": "This time, a pair of haggard eyes <u>looked</u> at the questioner, before the face had dropped again.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "look",
+    "looking",
+    "had looked"
+   ],
+   "a": 3,
+   "why": [
+    "“Looked” does not match “before the face had dropped”. The sentence uses the earlier past.",
+    "“Look” is present tense in a past story.",
+    "“Looking” is not a main verb.",
+    "Correct. The second verb is “had dropped”, so the first one matches: had looked."
+   ],
+   "hint": "Look at the second verb in the sentence (“had dropped”). The first verb should match it.",
+   "skill": "verbs"
+  },
+  "verbs-6": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 9",
+   "passage": "The shoemaker <u>stop</u> his work; looked with a vacant air of listening, at the floor between one side of him; then similarly, at the floor on the other side of him; then, upward at the speaker.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "stopped",
+    "stop",
+    "stopping"
+   ],
+   "a": 1,
+   "why": [
+    "“Stop” is a present or base form. The sentence is in the past (“looked”).",
+    "Correct. The next verb is “looked”, so: The shoemaker stopped his work.",
+    "“Stop” again does not show past time.",
+    "“Stopping” has no helper, so it is not a main verb."
+   ],
+   "hint": "What tense are the other verbs in the sentence (“looked”)?",
+   "skill": "verbs"
+  },
+  "verbs-7": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 26",
+   "passage": "Towards the west the peaks of Atlas reach, even in this climate, to the region of eternal snow; over the east, towards the mouths of the Nile, the hills gradually sink down, and the plain of Barca <u>rise</u> little more than 1,000 feet above the sea level.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "rises",
+    "rising",
+    "rose"
+   ],
+   "a": 1,
+   "why": [
+    "“Rise” is plural. The subject is “the plain”, which is one thing.",
+    "Correct. One plain, present tense (like “reach” and “sink”): the plain rises.",
+    "“Rising” is not a main verb.",
+    "“Rose” is past. The passage describes the land as it is now."
+   ],
+   "hint": "Find the subject (“the plain”). One or many? Which tense are the verbs around it?",
+   "skill": "verbs"
+  },
+  "verbs-8": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 22",
+   "passage": "Even if this took place, they were later on submitted to the pressure of some miles of overlying rock until, in some cases, their remains <u>have</u> been pressed out thinner than a sheet of paper, and so thoroughly incorporated into the surrounding stone that it is no easy matter to trace their shadowy outlines.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "were",
+    "being",
+    "are"
+   ],
+   "a": 1,
+   "why": [
+    "“Have been” is present perfect. The sentences around it are in the past.",
+    "Correct. “Their remains” is plural, and the story is in the past (“were small”, “were submitted”): were pressed.",
+    "“Being” is not a main verb.",
+    "“Are” is present. The passage is about animals long dead."
+   ],
+   "hint": "Look at the verbs in the sentence before. What tense are they?",
+   "skill": "verbs"
+  },
+  "verbs-9": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 35",
+   "passage": "But it is enough to have shown the reader that, despite Mill’s claim to the contrary, the calculation is one which is based on the simplest and most indisputable principles, and that not only in a theoretical, but in the most purely practical sense, what great men produce, when they cooperate with average men by directing them, is the amount or degree in which the total result produced exceeds or excels that which was produced by average men when unaided, and would be again produced by them were the great man’s aid <u>withdrew.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "withdraw",
+    "withdrawn",
+    "withdrawing"
+   ],
+   "a": 2,
+   "why": [
+    "“Were the aid withdrew” does not work. After “were” we need a participle.",
+    "“Were … withdraw” does not work either.",
+    "Correct. The aid is taken away by someone, so use the passive participle: were the great man’s aid withdrawn.",
+    "“Withdrawing” would mean the aid is doing the withdrawing itself."
+   ],
+   "hint": "Does the aid do the withdrawing, or does someone withdraw it?",
+   "skill": "verbs"
+  },
+  "verbs-10": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 16",
+   "passage": "Even in babyhood, when his limbs were fat and feeble, and he looked as round as a barrel, he displayed his tendency to wander in ways and under circumstances that other babies never <u>dream</u> of.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "dreams",
+    "dreaming",
+    "dreamt"
+   ],
+   "a": 3,
+   "why": [
+    "“Dream” is present tense. The paragraph is in the past (“displayed”).",
+    "“Dreams” is singular and present. The subject, “babies”, is plural.",
+    "“Dreaming” is not a main verb after “never”.",
+    "Correct. The story is in the past: other babies never dreamt of."
+   ],
+   "hint": "What tense is the sentence in? Find another verb to match.",
+   "skill": "verbs"
+  },
+  "verbs-11": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 7",
+   "passage": "So expressive it was, of a hopeless and lost creature, that a <u>famished traveler,</u> wearied out by lonely wandering in a wilderness, would have remembered home and friends in such a tone before lying down to die.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "famish traveler",
+    "famishing traveler",
+    "famished traveling"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “Famished” (made hungry) describes the traveler: a famished traveler.",
+    "“Famish” is the base verb. It cannot describe a noun.",
+    "“Famishing” would mean the traveler is starving others.",
+    "“Famished traveling” removes the noun “traveler” and breaks the sentence."
+   ],
+   "hint": "You need a word that describes the traveler. Which verb form can do that?",
+   "skill": "verbs"
+  },
+  "verbs-12": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 27",
+   "passage": "Not only in the spiral, and in other forms of nebula we may observe these currents of space, so that we cannot fail to perceive that it exists, and we <u>have even</u> conclude, a priori, that these must exist.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "should have",
+    "should",
+    "were"
+   ],
+   "a": 2,
+   "why": [
+    "“Have even conclude” mixes “have” with a base verb. It should be “have concluded”.",
+    "“Should have conclude” has the same mistake.",
+    "Correct. A helper like “should” is followed by the plain verb: we should conclude.",
+    "“Were conclude” is not grammatical."
+   ],
+   "hint": "After a helper like “should”, which form of the verb follows?",
+   "skill": "verbs"
+  },
+  "boundaries-1": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 6",
+   "passage": "So entirely had it lost the life and resonance of the human voice, and it affected the senses like a once beautiful color faded away into a poor weak stain. <u>So sunken and suppressed it was.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "So sunken and suppressed it was; that it was like a voice underground.",
+    "So sunken and suppressed it was, that it was like a voice underground.",
+    "So sunken, and suppressed it was, that it was like a voice underground."
+   ],
+   "a": 2,
+   "why": [
+    "A period leaves “That it was like a voice underground” as its own sentence. It has no main verb, so it is a fragment.",
+    "A semicolon needs a full sentence on both sides. “That it was like a voice underground” is not one.",
+    "Correct. “So sunken and suppressed it was” leads into “that it was like a voice underground”. One comma joins the two parts into one sentence.",
+    "The comma after “sunken” splits the two describing words “sunken and suppressed”, which belong together."
+   ],
+   "hint": "Can “That it was like a voice underground” stand alone as a sentence?",
+   "skill": "boundaries"
+  },
+  "boundaries-2": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 32",
+   "passage": "After bursting through the terraces of the mountain, it reaches, at the foot, a woody morass, filled with thickets of tamarisks and sycamores, of bamboo and reeds and tall creepers, inhabited by the elephant and rhinoceros, the hippopotamus and the crocodile, the zebra and hyena, by antelopes and snakes <u>;</u> Then the stream passes into broad savannas, covered here and there with tropic forests, and while flowing through a mountainous district of moderate elevation, it unites with the eastern arm, the Blue Nile, Bahr-el-Azrak, which, rising further to the east out of the Abyssinian plateau, brings down a far smaller bulk of water from the Alpine glades of the snowy mountain Samen.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "!",
+    "?",
+    "."
+   ],
+   "a": 3,
+   "why": [
+    "The next word, “Then”, starts with a capital letter. After a semicolon the next word would be lowercase, so a new sentence is starting.",
+    "An exclamation mark shows strong feeling. This is a calm description of a river.",
+    "A question mark is only for a question. This is a statement.",
+    "Correct. The first part is finished, and “Then the stream passes…” is a new sentence. A period ends the first one."
+   ],
+   "hint": "Look at the capital T in “Then”. What does a capital letter after the mark tell you?",
+   "skill": "boundaries"
+  },
+  "boundaries-3": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 22",
+   "passage": "<u>The quality of their mutton was equal; while their aptitude to fatten was decidedly superior to their longer-legged contemporaries.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "The quality of their mutton was equal, while, their aptitude to fatten was decidedly superior to their longer-legged contemporaries.",
+    "The quality of their mutton was equal. While their aptitude to fatten was decidedly superior, to their longer-legged contemporaries.",
+    "The quality of their mutton was equal, while their aptitude to fatten was decidedly superior to their longer-legged contemporaries."
+   ],
+   "a": 3,
+   "why": [
+    "A semicolon joins two full sentences. “while their aptitude to fatten…” begins with a joining word, so it is not a full sentence on its own.",
+    "The comma after “while” separates the joining word from the rest of its clause.",
+    "A period before “While their aptitude…” leaves a fragment, and the comma after “superior” breaks the phrase “superior to their contemporaries”.",
+    "Correct. A comma and the word “while” join the two ideas into one sentence, with no extra marks."
+   ],
+   "hint": "Can “while their aptitude to fatten was decidedly superior…” stand alone as a sentence?",
+   "skill": "boundaries"
+  },
+  "boundaries-4": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 13",
+   "passage": "<u>Strictly speaking, there are no sheep indigenous to North America; except the Ovis Montana, or Rocky Mountain sheep.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "Strictly speaking, there are no sheep indigenous to North America, except the Ovis Montana, or Rocky Mountain sheep.",
+    "Strictly speaking there are no sheep indigenous to North America except the Ovis Montana, or Rocky Mountain sheep.",
+    "Strictly speaking, there are no sheep indigenous to North America, except the Ovis Montana; or Rocky Mountain sheep."
+   ],
+   "a": 1,
+   "why": [
+    "A semicolon needs a full sentence after it. “except the Ovis Montana…” is not one.",
+    "Correct. A comma goes before “except”, and the comma after “Strictly speaking” marks the opening phrase.",
+    "Without the comma after “Strictly speaking”, the opening phrase is not set off.",
+    "The semicolon before “or Rocky Mountain sheep” splits a name from its other name. A comma would be needed."
+   ],
+   "hint": "Does the part after the mark have its own subject and verb?",
+   "skill": "boundaries"
+  },
+  "boundaries-5": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 14",
+   "passage": "<u>He was born with a thirst for adventure that nothing could quench, and with a desire to rove that nothing could subdue.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "He was born with a thirst for adventure that nothing could quench. And with a desire to rove that nothing could subdue.",
+    "He was born, with a thirst for adventure that nothing could quench and with a desire to rove that nothing could subdue.",
+    "He was born with a thirst for adventure, that nothing could quench; and with a desire to rove, that nothing could subdue."
+   ],
+   "a": 0,
+   "why": [
+    "Correct. It is one complete sentence with two matching “with” phrases joined by “and”. Nothing needs to change.",
+    "A period before “And with a desire to rove…” leaves a fragment with no verb.",
+    "The comma after “born” splits the verb from what follows it.",
+    "A comma before “that nothing could quench” is wrong, and the semicolon splits one idea into two."
+   ],
+   "hint": "Is there any mark that is actually needed here?",
+   "skill": "boundaries"
+  },
+  "commas-1": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 33",
+   "passage": "Suppose, now, a sailing vessel lit with incandescent lamps, the electrical currents for the support of which are derived from the chemical action of sea-water on multiple pairs of suitable metallic plates arranged to extend downward as a galvanic battery into the ocean as the ship sails along. <u>These plates, by the chemical action of the sea- water at ordinary temperatures.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "These plates by the chemical action of the sea-water at ordinary temperatures, should furnish a sufficient current to properly light the vessel.",
+    "These plates by the chemical action of the sea-water at ordinary temperatures should furnish a sufficient current to properly light the vessel.",
+    "These plates, by the chemical action of the sea-water at ordinary temperatures, should furnish a sufficient current to properly light the vessel."
+   ],
+   "a": 3,
+   "why": [
+    "This version has no main verb. “These plates, by the chemical action…” never says what the plates do, so it is a fragment.",
+    "The comma before “should furnish” separates the subject (“These plates”) from its verb.",
+    "Without commas around “by the chemical action of the sea-water at ordinary temperatures”, the extra phrase is not set off. Both commas are needed.",
+    "Correct. The phrase in the middle is extra information, so it goes between two commas. Then “should furnish” follows the subject with no comma."
+   ],
+   "hint": "Is the middle phrase needed, or is it extra? Extra phrases take a pair of commas.",
+   "skill": "commas"
+  },
+  "commas-2": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 12",
+   "passage": "One of theirs was established at Newport, from which place two brothers <u>; Benedict Arnold and Oliver</u> Arnold, emigrated to Norwich in Connecticut, the former about the year 1730, or perhaps a little earlier, the latter several years afterwards.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "Benedict Arnold and Oliver Arnold",
+    ", Benedict Arnold and Oliver Arnold,",
+    ", Benedict Arnold and Oliver Arnold;"
+   ],
+   "a": 2,
+   "why": [
+    "A semicolon needs a full sentence on both sides. “Benedict Arnold and Oliver Arnold” is only a pair of names.",
+    "A comma after the names would split the subject (“two brothers…”) from the verb “emigrated”.",
+    "Correct. The names rename “two brothers”, so they are set off by a pair of commas.",
+    "The opening comma is right, but the closing semicolon is wrong. Extra phrases need matching commas on both sides."
+   ],
+   "hint": "The names explain who the “two brothers” are. How do you mark extra information?",
+   "skill": "commas"
+  },
+  "commas-3": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 10",
+   "passage": "The little garden of the schoolmasters’ bride was rather a forlorn place now, and the Lombardies and birches were under bare <u>poles, as Captain Jim said.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "poles; as Captain Jim said.",
+    "poles. As Captain Jim said.",
+    "poles, (as Captain Jim said.)"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “as Captain Jim said” is extra, so it follows a comma.",
+    "A semicolon needs two full sentences. “as Captain Jim said” is not one.",
+    "A period before “As Captain Jim said” leaves a fragment.",
+    "Brackets with a comma inside them do not follow normal punctuation. The sentence needs only a comma."
+   ],
+   "hint": "Can “as Captain Jim said” stand alone as a sentence?",
+   "skill": "commas"
+  },
+  "colons-dashes-1": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 35",
+   "passage": "Through this, the mighty river <u>—at the last cataract it is 3,000 feet in breadth—can flow</u> onward in undisturbed peace to the ocean.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "; at the last cataract it is 3,000 feet in breadth—",
+    "; at the last cataract it is 3,000 feet in breadth;",
+    "—at the last cataract it is 3,000 feet in breadth,"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. The words between the dashes are extra information, and the pair of dashes matches: one before, one after.",
+    "The semicolon opens the phrase but a dash closes it. An opening and closing mark must match.",
+    "Semicolons need full sentences on both sides. “at the last cataract it is 3,000 feet in breadth” works, but “the mighty river” before it does not.",
+    "The phrase opens with a dash but closes with a comma. The marks do not match."
+   ],
+   "hint": "The words in the middle are extra. Which choice opens and closes with the same mark?",
+   "skill": "colons-dashes"
+  },
+  "colons-dashes-2": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 14",
+   "passage": "Because the eastern coast of the United States is deficient in rocks <u>—at least south of Cape Cod,</u> that this is poor in algae, compared with other regions.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    ": at least south of Cape Cod—",
+    ", at least south of Cape Cod;",
+    "—at least south of Cape Cod—"
+   ],
+   "a": 3,
+   "why": [
+    "The phrase opens with a dash but closes with a comma. The marks do not match.",
+    "A colon opens the phrase but a dash closes it. They must match.",
+    "A comma opens it and a semicolon closes it. They do not match, and a semicolon needs full sentences.",
+    "Correct. Dash before, dash after. The extra phrase is set off by a matching pair."
+   ],
+   "hint": "Look at how each choice opens and how it closes. Do they match?",
+   "skill": "colons-dashes"
+  },
+  "colons-dashes-3": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 28",
+   "passage": "The latter <u>, or the majority of</u> them—would have to labor in any case, whether there were any great man to direct their labor or not.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "—or the majority of them—",
+    ": or the majority of them—",
+    "—or the majority of them;"
+   ],
+   "a": 1,
+   "why": [
+    "A comma opens the extra phrase but a dash closes it. The marks do not match.",
+    "Correct. “or the majority of them” is extra, and a pair of dashes sets it off.",
+    "A colon opens it and a dash closes it. They must match.",
+    "A dash opens it and a semicolon closes it. They must match."
+   ],
+   "hint": "Remove “or the majority of them”. Does the sentence still work? Then it needs a matching pair.",
+   "skill": "colons-dashes"
+  },
+  "colons-dashes-4": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 2",
+   "passage": "<u>Among them are the: saber-tooth tiger, gigantic wolves, bears, horses, bison, deer, (an extinct species) of coyote, camels, elephants and giant sloths.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "Among them are the saber-tooth tiger, gigantic wolves bears horses, bison, deer, an extinct species of coyote, camels, elephants, and giant sloths.",
+    "Among them are the saber-tooth tiger, gigantic wolves, bears, horses, bison, deer, an extinct species of coyote, camels, elephants, and giant sloths.",
+    "Among them are the saber-tooth tiger, gigantic wolves, bears, horses, bison, deer; an extinct species of coyote, camels, elephants, and giant sloths."
+   ],
+   "a": 2,
+   "why": [
+    "A colon cannot come right after “the”. A colon must follow a full sentence. The brackets around “an extinct species” are also not needed.",
+    "The list is missing commas between “wolves”, “bears” and “horses”. Items in a list are separated by commas.",
+    "Correct. Every item in the list is separated by a comma, and the last one has a comma before “and”. No colon, no brackets.",
+    "A semicolon in the middle of the list splits it. Semicolons separate big groups only when the items already have commas inside them."
+   ],
+   "hint": "A list needs one thing between items. What is it? Does a colon belong in the middle of a sentence?",
+   "skill": "colons-dashes"
   }
  },
  "lessons": {
@@ -829,6 +1449,669 @@
     "pro-11"
    ],
    "full": 15
+  },
+  "apostrophes": {
+   "unit": 5,
+   "title": "Apostrophes",
+   "skill": "Grammar",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 13 “Apostrophes”, p. 144.",
+   "lead": "An apostrophe question asks: does this word need an apostrophe, and where does it go? There are only three jobs an apostrophe can do. Learn them and these questions become some of the easiest points on the test.",
+   "article": [
+    {
+     "h": "The three jobs",
+     "list": [
+      "<b>Belonging</b> (possession): the <i>dog’s</i> bone.",
+      "<b>Missing letters</b> (contraction): <i>it’s</i> = it is, <i>they’re</i> = they are.",
+      "<b>Nothing.</b> A plain plural never takes an apostrophe: three <i>dogs</i>."
+     ]
+    },
+    {
+     "h": "Where it goes when something belongs",
+     "list": [
+      "One owner: add <b>’s</b>. The <i>student’s</i> book (one student).",
+      "Many owners, plural ends in s: add the apostrophe <b>after the s</b>. The <i>students’</i> books (many students).",
+      "Plural that does not end in s: add <b>’s</b>. The <i>children’s</i> toys, the <i>men’s</i> work."
+     ]
+    },
+    {
+     "h": "The look-alike traps",
+     "list": [
+      "<b>its</b> (belongs to it) and <b>it’s</b> (it is).",
+      "<b>their</b> (belongs to them), <b>there</b> (a place), <b>they’re</b> (they are).",
+      "<b>whose</b> (belongs to) and <b>who’s</b> (who is).",
+      "<b>your</b> (belongs to you) and <b>you’re</b> (you are).",
+      "Test: say the long form. If “it is” fits, use it’s. If not, use its."
+     ]
+    },
+    {
+     "h": "Does anything belong to the word?",
+     "p": [
+      "Before you add an apostrophe, check that something follows that the word owns. “The teachers meeting” needs one (the teachers’ meeting). “The teachers arrived” does not."
+     ]
+    },
+    {
+     "h": "Words that never take one",
+     "p": [
+      "Possessive pronouns already show belonging: <i>his, hers, its, ours, yours, theirs, whose</i>. Never write <i>her’s</i> or <i>their’s</i>. Also watch for double endings like <i>mothers’s</i>: use one ending only."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Ask what the apostrophe would do",
+       "Does something belong to the word, or is it a plain plural, or a shortened word?"
+      ],
+      [
+       "One owner or many?",
+       "Look for clues: <i>a, an, one, each</i> point to one. <i>These, many, several</i> point to more than one."
+      ],
+      [
+       "Put the apostrophe in the right place",
+       "One owner: ’s. Many owners ending in s: s’. Irregular plural (men, children): ’s."
+      ],
+      [
+       "Check",
+       "Say “of the …”: the book <i>of the student</i>. If that makes sense, the word shows belonging."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The teacher collected the <u>students</u> notebooks. There were twenty of them, one from each student.",
+    "q": "Which version is correct?",
+    "c": [
+     "students",
+     "student’s",
+     "students’"
+    ],
+    "a": 2,
+    "why": "The notebooks belong to the students, and there are many students, so the apostrophe goes after the s. “Students” alone is a plain plural. “Student’s” would be one student."
+   },
+   "tips": [
+    "Look for the owner first. If nothing is owned, you probably need no apostrophe.",
+    "Clue words before the blank (<i>a, an, one, each</i> or <i>these, many</i>) tell you one owner or more than one.",
+    "Never use an apostrophe for a plain plural: <i>apples</i>, not <i>apple’s</i>.",
+    "A plural that does not end in s (<i>men, women, children, people</i>) takes ’s.",
+    "Possessive pronouns (<i>its, his, hers, theirs, whose</i>) never have an apostrophe. If “it is” fits, write <i>it’s</i>.",
+    "A double ending (<i>mothers’s</i>, <i>Gordons’s</i>) is always wrong."
+   ],
+   "worked": {
+    "title": "Worked example: one owner or many?",
+    "source": "EST I HS Literacy, March 2026, Module 1, Question 7",
+    "passage": "According to their different social positions they wore tail-coats, overcoats, shooting jackets, cutaway-coats, fine tail-coats, reflective of family respectability, that only came out of the wardrobe on solemn occasions; overcoats with long tails billowing in the wind, round collars, and pockets as wide as sacks; shooting jackets of coarse cloth, generally worn with a cap with a brass-bound peak; very short cutaway-coats with two small buttons in the back, close together like a pair of eyes, and the tails of which seemed cut out of one piece of fabric by a <u>carpenters’</u> hatchet.",
+    "q": "Which option is the most grammatically correct?",
+    "c": [
+     "NO CHANGE",
+     "carpenters",
+     "carpenters’s",
+     "carpenter’s"
+    ],
+    "a": 3,
+    "steps": [
+     "<b>Find the word.</b> The blank is before “hatchet”: <i>carpenters’ / carpenter’s</i>.",
+     "<b>Does something belong?</b> Yes, the hatchet belongs to the carpenter. So an apostrophe is needed. B (no apostrophe) is out.",
+     "<b>One owner or many?</b> The word before it is <b>“a”</b>. “A carpenter” is one carpenter, so the owner is singular.",
+     "<b>Check A and C.</b> “Carpenters’” is for many owners. “Carpenters’s” has two endings. Both are out.",
+     "<b>Answer: D, carpenter’s.</b> Say it: “the hatchet of a carpenter.” It makes sense."
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The <span data-s=\"1\" data-k=\"circle\">childrens</span> toys were all over the floor.</p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">toys belong to the children</span><span data-s=\"3\" data-k=\"show\">children = plural, no s → add <b>’s</b></span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">The <b>children’s</b> toys were all over the floor. ✓ Matches.</p>",
+    "steps": [
+     [
+      "Find the word",
+      "<b>childrens</b> is circled. There is no apostrophe. Does it need one?"
+     ],
+     [
+      "Does something belong to it?",
+      "Yes. The <b>toys</b> belong to the children. So we need an apostrophe."
+     ],
+     [
+      "One owner or many, and does it end in s?",
+      "<b>Children</b> is plural but does not end in s. So the apostrophe goes <b>before</b> an added s: children’s."
+     ],
+     [
+      "Check",
+      "“The toys of the children.” It reads well. Done."
+     ]
+    ]
+   },
+   "bank": [
+    "apostrophes-1",
+    "apostrophes-2",
+    "apostrophes-3",
+    "apostrophes-4",
+    "apostrophes-5",
+    "apostrophes-6",
+    "apostrophes-7"
+   ]
+  },
+  "verbs": {
+   "unit": 5,
+   "title": "Verbs: agreement and tense",
+   "skill": "Grammar",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 15 “Verbs: Agreement and Tense”, p. 170.",
+   "lead": "Verb questions ask you to pick the right form of a verb. Two things decide it: who the subject is, and when the action happens. Check those two and the answer is usually clear.",
+   "article": [
+    {
+     "h": "Rule 1: the verb agrees with its subject",
+     "p": [
+      "A singular subject takes a singular verb (<i>the plain rises</i>). A plural subject takes a plural verb (<i>the movements form</i>). Find the real subject and ignore the words between the subject and the verb."
+     ],
+     "list": [
+      "<i>The dog, along with its puppies, <b>sleeps</b> in the barn.</i> The subject is <i>dog</i>, not <i>puppies</i>."
+     ]
+    },
+    {
+     "h": "Find the subject: skip the extra words",
+     "p": [
+      "Cross out phrases that start with <i>of, in, on, with, along with, as well as</i>. What is left is the subject. <i>One of the boys <b>was</b> late.</i> The subject is <i>one</i>."
+     ]
+    },
+    {
+     "h": "Rule 2: stay in the same time",
+     "p": [
+      "Check the verbs around the blank. A story told in the past stays in the past. A description of how things are stays in the present. Do not jump without a reason."
+     ]
+    },
+    {
+     "h": "Earlier action: past perfect",
+     "p": [
+      "Use <b>had + verb</b> for an action that happened before another past action. <i>She <b>had arranged</b> the fruit before she went out.</i> The arranging came first."
+     ]
+    },
+    {
+     "h": "A real verb needs a form that can stand alone",
+     "p": [
+      "Words like <i>forming, proceeding, being</i> cannot be the main verb alone. The main verb must show tense: <i>forms, proceeded, is</i>. After a helper (<i>should, can, will, must</i>) use the plain verb: <i>we should conclude</i>."
+     ]
+    },
+    {
+     "h": "Words that describe",
+     "p": [
+      "A verb form can also describe a noun: <i>a famished traveler</i>, <i>the withdrawn aid</i>. The <i>-ed</i> form describes something that received the action. The <i>-ing</i> form describes something that does the action."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Find the subject",
+       "Cross out the extra phrases. Is it one or many?"
+      ],
+      [
+       "Find the time",
+       "Look at the other verbs nearby. Past or present?"
+      ],
+      [
+       "Check if something happened earlier",
+       "If yes, use had + verb."
+      ],
+      [
+       "Read it back",
+       "Say the whole sentence. Does it sound right?"
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The boxes on the top shelf <u>is</u> heavy.",
+    "q": "Which word should replace “is”?",
+    "c": [
+     "are",
+     "was being",
+     "be"
+    ],
+    "a": 0,
+    "why": "The subject is “boxes” (many), not “shelf”. “On the top shelf” is an extra phrase. Many boxes take “are”."
+   },
+   "tips": [
+    "Cross out phrases that begin with <i>of, in, on, with</i>. The subject is what remains.",
+    "Look at the nearby verbs. If they are in the past, your answer is probably in the past.",
+    "<i>Had + verb</i> is for something that happened before another past action.",
+    "An <i>-ing</i> word alone is not a main verb.",
+    "After <i>can, will, should, must, may</i> use the plain verb with no -s.",
+    "If two answers look right, check the subject again. One of them will not agree."
+   ],
+   "worked": {
+    "title": "Worked example: the real subject",
+    "source": "EST I HS Literacy, May 2026, Module 1, Question 31",
+    "passage": "These movements <u>forms</u> lines, circles, vortices, ellipses and irregular curvatures, and of all possible varieties of mass and volume.",
+    "q": "Which option is the most grammatically correct?",
+    "c": [
+     "NO CHANGE",
+     "forming",
+     "form",
+     "formed"
+    ],
+    "a": 2,
+    "steps": [
+     "<b>Find the subject.</b> The verb is the blank. The subject is <b>“movements”</b>: “These movements ____ lines, circles, vortices…”",
+     "<b>One or many?</b> “Movements” ends in s and “these” is plural. Many movements.",
+     "<b>Find the time.</b> The paragraph says “there <i>must be</i>”. It is in the present.",
+     "<b>Check the options.</b> A “forms” is singular. B “forming” is not a main verb. D “formed” is past.",
+     "<b>Answer: C, form.</b> Plural subject, present tense: These movements form lines."
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The <span data-s=\"1\" data-k=\"mark\">boxes</span> on the top shelf <span data-s=\"2\" data-k=\"circle\">is</span> heavy.</p><div class=\"ep-qx-tags\"><span data-s=\"3\" data-k=\"show\">boxes = many</span><span data-s=\"4\" data-k=\"show\">many → <b>are</b></span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">The boxes on the top shelf <b>are</b> heavy. ✓ Matches.</p>",
+    "steps": [
+     [
+      "Find the subject",
+      "Look at the highlighted word: <b>boxes</b>. “On the top shelf” is an extra phrase, so ignore it."
+     ],
+     [
+      "Find the verb that is wrong",
+      "<b>is</b> is circled."
+     ],
+     [
+      "One or many?",
+      "<b>Boxes</b> are many. The tag shows it."
+     ],
+     [
+      "Match and read it back",
+      "Many take <b>are</b>. “The boxes on the top shelf are heavy.” It fits."
+     ]
+    ]
+   },
+   "bank": [
+    "verbs-1",
+    "verbs-2",
+    "verbs-3",
+    "verbs-4",
+    "verbs-5",
+    "verbs-6",
+    "verbs-7",
+    "verbs-8",
+    "verbs-9",
+    "verbs-10",
+    "verbs-11",
+    "verbs-12"
+   ]
+  },
+  "boundaries": {
+   "unit": 5,
+   "title": "Sentence boundaries",
+   "skill": "Grammar",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 6–7 “Sentence Boundaries”, p. 71.",
+   "lead": "These questions test how you end one sentence and start the next. The skill is spotting what is a full sentence and what is not. Once you can do that, you know which marks are allowed.",
+   "article": [
+    {
+     "h": "What is a full sentence?",
+     "p": [
+      "A full sentence (an independent clause) has a <b>subject</b> and a <b>verb</b> and makes sense on its own. <i>The river flows.</i> If it cannot stand alone, it is a fragment: <i>Because the river flows.</i>"
+     ]
+    },
+    {
+     "h": "Ways to join two full sentences",
+     "list": [
+      "A <b>period</b>: <i>The river flows. The fields are green.</i>",
+      "A <b>semicolon</b>: <i>The river flows; the fields are green.</i>",
+      "A <b>comma + FANBOYS</b> word (for, and, nor, but, or, yet, so): <i>The river flows, and the fields are green.</i>",
+      "A <b>colon</b> or <b>dash</b> if the second part explains the first."
+     ]
+    },
+    {
+     "h": "The comma splice",
+     "p": [
+      "A comma alone cannot join two full sentences. <i>The river flows, the fields are green.</i> is a comma splice. Fix it with one of the four ways above."
+     ]
+    },
+    {
+     "h": "Fragments",
+     "p": [
+      "A joining word (<i>because, while, although, that, which</i>) makes the clause depend on another one. It cannot stand alone. Do not put a period or a semicolon in front of it."
+     ]
+    },
+    {
+     "h": "Semicolon rule",
+     "p": [
+      "A semicolon works like a period: full sentence on both sides. Test it by replacing the semicolon with a period. If both sides survive, it is fine."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Split at the mark",
+       "Look at what is on each side of the punctuation."
+      ],
+      [
+       "Test each side",
+       "Does it have a subject and a verb and make sense alone?"
+      ],
+      [
+       "Pick the mark that fits",
+       "Two full sentences: period, semicolon, or comma + FANBOYS. One full sentence plus a fragment: a comma, or no mark."
+      ],
+      [
+       "Read it back",
+       "Say it out loud. A natural pause and a clear idea means it is right."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The rain stopped <u>, the children ran outside.</u>",
+    "q": "What is wrong?",
+    "c": [
+     "It is a comma splice: two full sentences joined by a comma only.",
+     "Nothing is wrong.",
+     "A colon is needed."
+    ],
+    "a": 0,
+    "why": "“The rain stopped” and “the children ran outside” are both full sentences. A comma cannot join them. Use a period, a semicolon, or add “and”."
+   },
+   "tips": [
+    "Test each side of the mark. Both sides need a subject and a verb for a period or a semicolon.",
+    "A semicolon is a period in disguise. If you could not put a period there, you cannot use a semicolon.",
+    "A comma alone never joins two full sentences. Look for FANBOYS.",
+    "A joining word like <i>while, although, because, which</i> starts something that cannot stand alone.",
+    "Capital letter after the mark? That is a new sentence. Check that the first part is complete.",
+    "If no mark is needed, “NO CHANGE” is often correct. Do not add punctuation just because you can."
+   ],
+   "worked": {
+    "title": "Worked example: a joining word",
+    "source": "EST I HS Literacy, March 2026, Module 1, Question 22",
+    "passage": "<u>The quality of their mutton was equal; while their aptitude to fatten was decidedly superior to their longer-legged contemporaries.</u>",
+    "q": "Which option is the most grammatically correct?",
+    "c": [
+     "NO CHANGE",
+     "The quality of their mutton was equal, while, their aptitude to fatten was decidedly superior to their longer-legged contemporaries.",
+     "The quality of their mutton was equal. While their aptitude to fatten was decidedly superior, to their longer-legged contemporaries.",
+     "The quality of their mutton was equal, while their aptitude to fatten was decidedly superior to their longer-legged contemporaries."
+    ],
+    "a": 3,
+    "steps": [
+     "<b>Read the mark.</b> “The quality of their mutton was equal ___ while their aptitude to fatten was decidedly superior…”",
+     "<b>Split at the mark.</b> Left: “The quality of their mutton was equal”. Full sentence.",
+     "<b>Test the right side.</b> “While their aptitude to fatten was decidedly superior to their longer-legged contemporaries”. It starts with “while”, so it cannot stand alone.",
+     "<b>Choose the mark.</b> A full sentence plus a joining-word clause takes a comma. A semicolon (A) or a period (C) is out. B puts a comma after “while”, which breaks the clause.",
+     "<b>Answer: D.</b> A comma before “while”, nothing else."
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The rain stopped<span data-s=\"1\" data-k=\"circle\">,</span> the children ran outside.</p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">full sentence ✓</span><span data-s=\"3\" data-k=\"show\">full sentence ✓</span><span data-s=\"4\" data-k=\"show\">comma alone cannot join them</span></div><p class=\"ep-qx-check\" data-s=\"5\" data-k=\"show\">The rain stopped<b>;</b> the children ran outside. ✓ Or: …stopped<b>, and</b> the children…</p>",
+    "steps": [
+     [
+      "Find the mark",
+      "The circled <b>comma</b> is between two parts."
+     ],
+     [
+      "Left side",
+      "“The rain stopped” has a subject and a verb. It is a full sentence."
+     ],
+     [
+      "Right side",
+      "“The children ran outside” is also a full sentence."
+     ],
+     [
+      "Rule",
+      "Two full sentences cannot be joined by a comma alone."
+     ],
+     [
+      "Fix it",
+      "Use a semicolon, or a comma with <b>and</b>."
+     ]
+    ]
+   },
+   "bank": [
+    "boundaries-1",
+    "boundaries-2",
+    "boundaries-3",
+    "boundaries-4",
+    "boundaries-5"
+   ]
+  },
+  "commas": {
+   "unit": 5,
+   "title": "Commas and extra information",
+   "skill": "Grammar",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 9–10 “Commas”, p. 113.",
+   "lead": "Commas cause more mistakes than any other mark. You do not need many rules. You need three: commas around extra information, commas in a list, and no comma between a subject and its verb.",
+   "article": [
+    {
+     "h": "Rule 1: extra information goes between a pair of commas",
+     "p": [
+      "If you can remove a phrase and the sentence still works, the phrase is extra. Mark it with commas on <b>both</b> sides. <i>My brother, who lives in Cairo, called.</i> If you use one comma, use two."
+     ]
+    },
+    {
+     "h": "Rule 2: never split the subject from its verb",
+     "p": [
+      "<i>The man who ran, was tired.</i> is wrong. The comma separates the subject from its verb. No single comma between them. A pair of commas around extra information is fine."
+     ]
+    },
+    {
+     "h": "Rule 3: lists",
+     "p": [
+      "Use commas to separate three or more items: <i>flour, sugar, and eggs.</i> Describing words each need a comma only if you can swap them or put “and” between: <i>a tall, quiet man.</i>"
+     ]
+    },
+    {
+     "h": "Rule 4: introductory phrases",
+     "p": [
+      "A comma follows an opening phrase: <i>After the storm, we left.</i>"
+     ]
+    },
+    {
+     "h": "Do not use a comma before <i>that</i>",
+     "p": [
+      "<i>The book that I borrowed</i> needs no comma. <i>That</i> introduces needed information. <i>Which</i> usually introduces extra information and takes commas."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Spot the phrase",
+       "Is there a phrase in the middle or at the end?"
+      ],
+      [
+       "Extra or needed?",
+       "Remove it. If the sentence still works, it is extra."
+      ],
+      [
+       "Match the commas",
+       "Extra phrase: a comma on each side. Needed: none."
+      ],
+      [
+       "Check the subject and verb",
+       "No comma should sit between them unless it closes an extra phrase."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "My cousin<u>, Ahmed</u> lives in Riyadh.",
+    "q": "What does the sentence need?",
+    "c": [
+     "A comma after “Ahmed”",
+     "No change",
+     "A semicolon after “Ahmed”"
+    ],
+    "a": 0,
+    "why": "“Ahmed” is extra information about “my cousin”, so it needs a comma on both sides: My cousin, Ahmed, lives in Riyadh."
+   },
+   "tips": [
+    "Extra information needs commas on both sides. One comma is never enough.",
+    "Remove the phrase. If the sentence still works, the phrase is extra.",
+    "Never put a single comma between a subject and its verb.",
+    "A semicolon needs a full sentence on each side. A name or a phrase is not one.",
+    "A comma goes after an opening phrase: <i>After the storm,</i>",
+    "If all choices look odd, pick the one with matching commas or no commas."
+   ],
+   "worked": {
+    "title": "Worked example: a pair of commas",
+    "source": "EST I HS Literacy, May 2026, Module 1, Question 33",
+    "passage": "Suppose, now, a sailing vessel lit with incandescent lamps, the electrical currents for the support of which are derived from the chemical action of sea-water on multiple pairs of suitable metallic plates arranged to extend downward as a galvanic battery into the ocean as the ship sails along. <u>These plates, by the chemical action of the sea- water at ordinary temperatures.</u>",
+    "q": "Which option is the most grammatically correct?",
+    "c": [
+     "NO CHANGE",
+     "These plates by the chemical action of the sea-water at ordinary temperatures, should furnish a sufficient current to properly light the vessel.",
+     "These plates by the chemical action of the sea-water at ordinary temperatures should furnish a sufficient current to properly light the vessel.",
+     "These plates, by the chemical action of the sea-water at ordinary temperatures, should furnish a sufficient current to properly light the vessel."
+    ],
+    "a": 3,
+    "steps": [
+     "<b>Find the phrase.</b> “These plates ___ by the chemical action of the sea-water at ordinary temperatures ___ should furnish a sufficient current.”",
+     "<b>Extra or needed?</b> Remove “by the chemical action… temperatures”: “These plates should furnish a sufficient current.” Still works. It is extra.",
+     "<b>Extra means a pair of commas.</b> Look for the choice with a comma before and after. A has no verb. B has only one comma. C has none.",
+     "<b>Check D.</b> “These plates, by the chemical action of the sea-water at ordinary temperatures, should furnish…” Both commas, no comma between plates and should.",
+     "<b>Answer: D.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">My cousin<span data-s=\"1\" data-k=\"circle\">,</span> Ahmed lives in Riyadh.</p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">Ahmed = extra information</span><span data-s=\"3\" data-k=\"show\">extra → comma on both sides</span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">My cousin<b>, Ahmed,</b> lives in Riyadh. ✓</p>",
+    "steps": [
+     [
+      "Find the phrase",
+      "“Ahmed” follows a comma. What is it?"
+     ],
+     [
+      "Extra or needed?",
+      "Remove it: “My cousin lives in Riyadh.” Still works. It is extra."
+     ],
+     [
+      "Match the commas",
+      "Extra information needs a comma on both sides. One comma is missing after “Ahmed”."
+     ],
+     [
+      "Read it back",
+      "My cousin, Ahmed, lives in Riyadh. Both commas."
+     ]
+    ]
+   },
+   "bank": [
+    "commas-1",
+    "commas-2",
+    "commas-3"
+   ]
+  },
+  "colons-dashes": {
+   "unit": 5,
+   "title": "Dashes, colons and lists",
+   "skill": "Grammar",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 11–12 “Colons, Dashes and Other Punctuation”, p. 139.",
+   "lead": "Dashes and colons look scary but follow short rules. The big idea: marks that open and close extra information must match. A colon must follow a full sentence.",
+   "article": [
+    {
+     "h": "Pair rule: dashes and commas come in matching pairs",
+     "p": [
+      "An extra phrase in the middle of a sentence is set off by <b>two commas</b>, <b>two dashes</b>, or <b>two brackets</b>. Never mix them. <i>My uncle—a doctor—arrived.</i> or <i>My uncle, a doctor, arrived.</i> But not <i>My uncle—a doctor, arrived.</i>"
+     ]
+    },
+    {
+     "h": "Colon rule: a full sentence must come first",
+     "p": [
+      "Use a colon after a <b>complete sentence</b> to introduce a list, an explanation or an example. <i>I bought three things: bread, milk, and tea.</i> Never put a colon right after a verb or a word like <i>the</i>, <i>of</i>, <i>such as</i>."
+     ]
+    },
+    {
+     "h": "A single dash",
+     "p": [
+      "One dash can add an extra idea at the end. <i>She had one wish—to travel.</i> The part before it must be a full sentence."
+     ]
+    },
+    {
+     "h": "Lists",
+     "p": [
+      "Separate items in a list with commas, including one before <i>and</i> at the end if you like. Do not put a colon or a semicolon in the middle of a simple list."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Look at the marks",
+       "Which marks open and close the middle phrase?"
+      ],
+      [
+       "Match them",
+       "Dash with dash. Comma with comma. Never a mix."
+      ],
+      [
+       "Check any colon",
+       "Is there a full sentence before it?"
+      ],
+      [
+       "Check lists",
+       "Commas between items. No colon in the middle."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The teacher <u>—a woman from Cairo,</u> taught us English.",
+    "q": "Which fix is right?",
+    "c": [
+     "Close it with a dash: —a woman from Cairo—",
+     "Leave it as it is",
+     "Close it with a colon"
+    ],
+    "a": 0,
+    "why": "The phrase opens with a dash, so it must close with a dash: The teacher—a woman from Cairo—taught us English. A comma does not match a dash."
+   },
+   "tips": [
+    "Opening and closing marks must match: dash with dash, comma with comma.",
+    "Test the middle phrase. Remove it. If the sentence still works, it is extra and needs a pair.",
+    "A colon needs a full sentence before it.",
+    "Never put a colon right after “the”, “of”, “is” or “such as”.",
+    "Simple lists use commas, not colons or semicolons.",
+    "A semicolon needs a full sentence on both sides. A dash or comma pair is for extra information."
+   ],
+   "worked": {
+    "title": "Worked example: matching the pair",
+    "source": "EST I HS Literacy, March 2026, Module 1, Question 28",
+    "passage": "The latter <u>, or the majority of</u> them—would have to labor in any case, whether there were any great man to direct their labor or not.",
+    "q": "Which option is the most grammatically correct?",
+    "c": [
+     "NO CHANGE",
+     "—or the majority of them—",
+     ": or the majority of them—",
+     "—or the majority of them;"
+    ],
+    "a": 1,
+    "steps": [
+     "<b>Find the extra phrase.</b> “The latter ___ or the majority of them ___ would have to labor in any case.”",
+     "<b>Remove it.</b> “The latter would have to labor in any case.” Still works. So it is extra.",
+     "<b>Extra means a matching pair.</b> A: comma + dash. C: colon + dash. D: dash + semicolon. None match.",
+     "<b>Check B.</b> Dash before, dash after. They match.",
+     "<b>Answer: B.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The teacher<span data-s=\"1\" data-k=\"circle\">—a woman from Cairo,</span> taught us English.</p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">extra phrase</span><span data-s=\"3\" data-k=\"show\">opens with a dash</span><span data-s=\"4\" data-k=\"show\">closes with a comma ✗</span></div><p class=\"ep-qx-check\" data-s=\"5\" data-k=\"show\">The teacher<b>—a woman from Cairo—</b>taught us English. ✓</p>",
+    "steps": [
+     [
+      "Find the phrase",
+      "“a woman from Cairo” sits in the middle."
+     ],
+     [
+      "Is it extra?",
+      "Remove it: “The teacher taught us English.” Still works."
+     ],
+     [
+      "How does it open?",
+      "With a dash."
+     ],
+     [
+      "How does it close?",
+      "With a comma. They do not match."
+     ],
+     [
+      "Fix it",
+      "Close it with a dash too."
+     ]
+    ]
+   },
+   "bank": [
+    "colons-dashes-1",
+    "colons-dashes-2",
+    "colons-dashes-3",
+    "colons-dashes-4"
+   ]
   }
  },
  "units": [
@@ -901,23 +2184,28 @@
    "title": "Standard English Conventions",
    "lessons": [
     {
-     "t": "Sentence boundaries"
+     "t": "Sentence boundaries",
+     "id": "boundaries"
     },
     {
-     "t": "Commas and clauses"
+     "t": "Commas and clauses",
+     "id": "commas"
     },
     {
-     "t": "Colons, dashes, question marks"
+     "t": "Colons, dashes, question marks",
+     "id": "colons-dashes"
     },
     {
-     "t": "Apostrophes"
+     "t": "Apostrophes",
+     "id": "apostrophes"
     },
     {
      "id": "pronoun-agreement",
      "t": "Pronoun agreement"
     },
     {
-     "t": "Verbs: agreement and tense"
+     "t": "Verbs: agreement and tense",
+     "id": "verbs"
     },
     {
      "t": "Word pairs, parallel structure, relative pronouns"
@@ -925,6 +2213,48 @@
    ]
   }
  ],
- "quizPerSkill": 3
+ "quizPerSkill": 3,
+ "about": {
+  "title": "How the EST works",
+  "lead": "The EST High School Assessment is a 90 minute test with three timed parts. Every question is multiple choice. Here is what each part checks, so you know what you are practising for.",
+  "sections": [
+   {
+    "h": "The shape of the test",
+    "list": [
+     "<b>90 minutes</b> in total.",
+     "<b>3 modules</b> of 30 minutes each.",
+     "<b>85 questions</b>, all multiple choice with four options."
+    ]
+   },
+   {
+    "h": "Module 1: Writing (35 questions)",
+    "p": [
+     "Two or three passages with underlined parts. You choose the best version. These questions check grammar, punctuation, word choice and how ideas are organised. Units 4 and 5 of this course prepare you for them."
+    ]
+   },
+   {
+    "h": "Module 2: Reading (25 questions)",
+    "p": [
+     "Two passages of about 400 to 800 words. Questions check main ideas, evidence, details, inferences and how the passage is built. Units 2 and 3 prepare you for them."
+    ]
+   },
+   {
+    "h": "Module 3: Reading and Writing (25 questions)",
+    "p": [
+     "Short passages of about 25 to 100 words, each with a Reading or Writing question. This module mixes everything in one part."
+    ]
+   },
+   {
+    "h": "How to use this course",
+    "list": [
+     "Read the lesson, then try Your turn.",
+     "Study the worked example and the quick example.",
+     "Practise with real past-paper questions.",
+     "Take the unit quiz and the unit test when you are ready."
+    ]
+   }
+  ],
+  "credit": "Test facts from the EST High School Assessment Suite Description Document (2026 Specifications), Academic Assessment Ltd."
+ }
 };
 })();
