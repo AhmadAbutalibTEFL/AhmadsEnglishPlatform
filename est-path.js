@@ -232,7 +232,7 @@
         else if (step === 3) h += quickStep(l);
         else h += '<div id="ep-practice"></div>';
         h += "</main>" + footer(step);
-        render(h, id);
+        render(h);
         $("#ep-home").onclick = renderHome;
         $$("[data-step]").forEach(function (b) { b.onclick = function () { openLesson(id, +b.getAttribute("data-step")); }; });
         var n = $("#ep-next"), p = $("#ep-prev"), m = $("#ep-map");
