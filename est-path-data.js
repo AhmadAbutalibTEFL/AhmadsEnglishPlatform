@@ -540,6 +540,68 @@
    "long": true,
    "skill": "inferences"
   },
+  "reasoning-1": {
+   "source": "EST I HS Literacy, May 2026, Module 3, Question 14",
+   "passage": "The beach of Sandy Hook forms the northern extremity of the New Jersey sea-coast. Previous to 1778, it was connected with the base of the Navesink Highlands by a sandy isthmus, the mouths of the Navesink and Shrewsbury Rivers being open to the east; but from that date until about 1830, and from 1848 until 1889, it has been united with the mainland at Monmouth Beach by a narrow strip of sand.",
+   "q": "Which statement best evaluates the author’s reasoning about Sandy Hook’s connection to the mainland?",
+   "c": [
+    "The author uses specific dates and locations to logically explain how Sandy Hook’s connection changed over time.",
+    "The author relies on personal observations to argue that Sandy Hook was usually isolated from the mainland.",
+    "The author compares Sandy Hook to other coastal areas to prove its geographic importance.",
+    "The author emphasizes emotional language to persuade readers of Sandy Hook’s historical value."
+   ],
+   "a": 0,
+   "why": [
+    "Correct. Specific dates and places explain how the connection changed over time.",
+    "The passage does not use personal observation.",
+    "The passage does not compare Sandy Hook with other coasts.",
+    "The passage uses plain facts, not emotional language."
+   ],
+   "hint": "What does the author actually do in the passage: list facts, share opinions, compare, or persuade?",
+   "skill": "reasoning"
+  },
+  "reasoning-2": {
+   "source": "EST I HS Literacy, May 2026, Module 2, Question 19",
+   "passage": "In the happy days of Queen Anne, it is true, there had been a gleam of prosperity. Many authors, Addison, Congreve, Swift, and others of less name, had won by their pens not only temporary profits but permanent places. The class which came into power at the Revolution was willing for a time, to share some of the public patronage with men distinguished for intellectual eminence. Patronage was liberal when the funds came out of other men&#x27;s pockets. But, as the system of party government developed, it soon became evident that this involved a waste of power. There were enough political partisans to absorb all the comfortable sinecures to be had; and such money as was still spent upon literature, was given in return for services equally degrading to giver and receiver. Nor did the patronage of literature reach the poor inhabitants of Grub Street. Addison&#x27;s poetical power might suggest or justify the gift of a place from his elegant friends; but a man like De Foe, who really looked to his pen for great part of his daily subsistence, was below the region of such prizes, and was obliged in later years not only to write inferior books for money, but to sell himself and act as a spy upon his fellows. One great man, it is true, made an independence by literature. Pope received some £8000 for his translation of Homer, by the then popular mode of subscription—a kind of compromise between the systems of patronage and public support. But his success caused little pleasure in Grub Street. No love was lost between the poet and the dwellers in this dismal region. Pope was its deadliest enemy, and carried on an internecine warfare with its inmates, which has enriched our language with a great satire, but which wasted his powers upon low objects, and tempted him into disgraceful artifices. The life of the unfortunate victims, pilloried in the Dunciad and accused of the unpardonable sins of poverty and dependence, was too often one which might have extorted sympathy even from a thin- skinned poet and critic. Illustrations of the manners and customs of that Grub Street of which Johnson was to become an inmate are only too abundant. The best writers of the day could tell of hardships endured in that dismal region. Richardson went on the sound principle of keeping his shop that his shop might keep him. But the other great novelists of the century have painted from life the miseries of an author&#x27;s existence. Fielding, Smollett, and Goldsmith have described the poor wretches with a vivid force which gives sadness to the reflection that each of those great men was drawing upon his own experience, and that they each died in distress. The Case of Authors by Profession to quote the title of a pamphlet by Ralph, was indeed a wretched one, when the greatest of their number had an incessant struggle to keep the wolf from the door. The life of an author resembled the proverbial existence of the flying-fish, chased by enemies in sea and in air; he only escaped from the slavery of the bookseller&#x27;s garret, to fly from the bailiff or rot in the debtor&#x27;s ward or the spunging-house. Many strange half- pathetic and half-ludicrous anecdotes survive to recall the sorrows and the recklessness of the luckless scribblers who, like one of Johnson&#x27;s acquaintance, &quot;lived in London and hung loose upon society.&quot;",
+   "q": "Which statement best evaluates the logic of the author’s evidence regarding Pope’s success?",
+   "c": [
+    "The author provides evidence of Pope’s success but also shows it did not benefit other struggling writers.",
+    "The author claims that Pope’s financial independence proves all literary patrons favored wealthy authors.",
+    "The author argues that Pope’s wealth made him unpopular because he wrote inferior works.",
+    "The author suggests that subscription-based funding was entirely ineffective for literary achievement."
+   ],
+   "a": 0,
+   "why": [
+    "Correct. Pope earned about £8000 by subscription, but “his success caused little pleasure in Grub Street”, where other writers still struggled.",
+    "The passage does not say Pope’s income proves that all patrons favoured wealthy authors.",
+    "Pope was disliked in Grub Street because he attacked its writers, not because he wrote inferior works.",
+    "Pope earned a large sum from subscription, so the passage does not call it ineffective."
+   ],
+   "hint": "What does the author show about Pope, and what about the other writers?",
+   "long": true,
+   "skill": "reasoning"
+  },
+  "reasoning-3": {
+   "source": "EST I HS Literacy, May 2026, Module 2, Question 22",
+   "passage": "In the happy days of Queen Anne, it is true, there had been a gleam of prosperity. Many authors, Addison, Congreve, Swift, and others of less name, had won by their pens not only temporary profits but permanent places. The class which came into power at the Revolution was willing for a time, to share some of the public patronage with men distinguished for intellectual eminence. Patronage was liberal when the funds came out of other men&#x27;s pockets. But, as the system of party government developed, it soon became evident that this involved a waste of power. There were enough political partisans to absorb all the comfortable sinecures to be had; and such money as was still spent upon literature, was given in return for services equally degrading to giver and receiver. Nor did the patronage of literature reach the poor inhabitants of Grub Street. Addison&#x27;s poetical power might suggest or justify the gift of a place from his elegant friends; but a man like De Foe, who really looked to his pen for great part of his daily subsistence, was below the region of such prizes, and was obliged in later years not only to write inferior books for money, but to sell himself and act as a spy upon his fellows. One great man, it is true, made an independence by literature. Pope received some £8000 for his translation of Homer, by the then popular mode of subscription—a kind of compromise between the systems of patronage and public support. But his success caused little pleasure in Grub Street. No love was lost between the poet and the dwellers in this dismal region. Pope was its deadliest enemy, and carried on an internecine warfare with its inmates, which has enriched our language with a great satire, but which wasted his powers upon low objects, and tempted him into disgraceful artifices. The life of the unfortunate victims, pilloried in the Dunciad and accused of the unpardonable sins of poverty and dependence, was too often one which might have extorted sympathy even from a thin- skinned poet and critic. Illustrations of the manners and customs of that Grub Street of which Johnson was to become an inmate are only too abundant. The best writers of the day could tell of hardships endured in that dismal region. Richardson went on the sound principle of keeping his shop that his shop might keep him. But the other great novelists of the century have painted from life the miseries of an author&#x27;s existence. Fielding, Smollett, and Goldsmith have described the poor wretches with a vivid force which gives sadness to the reflection that each of those great men was drawing upon his own experience, and that they each died in distress. The Case of Authors by Profession to quote the title of a pamphlet by Ralph, was indeed a wretched one, when the greatest of their number had an incessant struggle to keep the wolf from the door. The life of an author resembled the proverbial existence of the flying-fish, chased by enemies in sea and in air; he only escaped from the slavery of the bookseller&#x27;s garret, to fly from the bailiff or rot in the debtor&#x27;s ward or the spunging-house. Many strange half- pathetic and half-ludicrous anecdotes survive to recall the sorrows and the recklessness of the luckless scribblers who, like one of Johnson&#x27;s acquaintance, &quot;lived in London and hung loose upon society.&quot;",
+   "q": "Which statement best evaluates the author’s reasoning about the hardships of writers on Grub Street?",
+   "c": [
+    "The vivid depictions of suffering in novels are credible because the writers experienced those hardships themselves.",
+    "Only famous authors faced hardships, ignoring less well- known writers.",
+    "All writers on Grub Street achieved financial independence through their work.",
+    "Richardson’s approach to his shop was ineffective compared with other novelists."
+   ],
+   "a": 0,
+   "why": [
+    "Correct. Fielding, Smollett and Goldsmith were “drawing upon [their] own experience”, so their pictures of hardship are believable.",
+    "The passage says the poor inhabitants of Grub Street suffered too, not only famous authors.",
+    "The passage says only “one great man”, Pope, made an independence from writing.",
+    "The passage says Richardson went on “the sound principle” of keeping his shop. It does not call it ineffective."
+   ],
+   "hint": "Why does the author trust the novelists’ descriptions of suffering?",
+   "long": true,
+   "skill": "reasoning"
+  },
   "words-1": {
    "source": "EST I HS Literacy, May 2026, Module 3, Question 9",
    "passage": "“Mark Twain” became a lecturer in California in 1869, after he had returned to San Francisco from the Sandwich Islands. He had written from there a series of picturesque and humorous letters for the Sacramento Union, a California journal, and was asked to lecture about the islands. He tells of his first experience with great glee. He had written the lecture and committed it to memory, and was satisfied with it. Still, he dreaded a failure on the first night, as he had had no experience in addressing audiences.",
@@ -2594,6 +2656,123 @@
    ],
    "full": 15
   },
+  "reasoning": {
+   "unit": 2,
+   "title": "Evaluating reasoning",
+   "skill": "Reading",
+   "credit": "Topic follows Erica Meltzer, The Complete Guide to SAT Reading (3rd ed.), Chapter 7 “Evaluating Reasoning”, p. 189.",
+   "lead": "These questions ask whether an author’s argument works. Check what the author claims, what proof is given, and whether the proof really supports the claim.",
+   "article": [
+    {
+     "h": "What to look for",
+     "list": [
+      "The <b>claim</b>: what the author wants you to believe.",
+      "The <b>evidence</b>: facts, dates, examples, comparisons.",
+      "The <b>link</b>: does the evidence actually prove the claim?"
+     ]
+    },
+    {
+     "h": "Strong versus weak support",
+     "p": [
+      "Facts, dates, places and numbers are strong. Feelings, guesses and one example are weak. A comparison is only good if the two things are really alike."
+     ]
+    },
+    {
+     "h": "Wrong-answer types",
+     "list": [
+      "Describes a technique the author does not use.",
+      "Says the author proves something the passage only suggests.",
+      "Uses extreme words: <i>always, proves, all</i>."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Find the claim",
+       "What is the author saying?"
+      ],
+      [
+       "List what supports it",
+       "Dates? Examples? Comparisons?"
+      ],
+      [
+       "Judge the support",
+       "Does it prove the claim fully?"
+      ],
+      [
+       "Pick the choice that describes it accurately",
+       "Match what is in the passage, nothing more."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The author says the town grew fast. She gives the population in 1900, 1920, and 1940.",
+    "q": "How does the author support the claim?",
+    "c": [
+     "With numbers from different years",
+     "With personal feelings",
+     "With a comparison to another town"
+    ],
+    "a": 0,
+    "why": "The only support is population numbers. The passage gives no feelings and no other town."
+   },
+   "tips": [
+    "Find the claim first, then the support.",
+    "Name the support in your own words: dates, examples, comparisons.",
+    "If a choice names something the passage does not do, cross it out.",
+    "Extreme words (<i>always, proves</i>) are a warning.",
+    "Strong support is facts and numbers. Weak support is opinion.",
+    "The correct choice describes what is on the page, nothing more."
+   ],
+   "worked": {
+    "title": "Worked example: what does the author do?",
+    "source": "EST I HS Literacy, May 2026, Module 3, Question 14",
+    "passage": "The beach of Sandy Hook forms the northern extremity of the New Jersey sea-coast. Previous to 1778, it was connected with the base of the Navesink Highlands by a sandy isthmus, the mouths of the Navesink and Shrewsbury Rivers being open to the east; but from that date until about 1830, and from 1848 until 1889, it has been united with the mainland at Monmouth Beach by a narrow strip of sand.",
+    "q": "Which statement best evaluates the author’s reasoning about Sandy Hook’s connection to the mainland?",
+    "c": [
+     "The author uses specific dates and locations to logically explain how Sandy Hook’s connection changed over time.",
+     "The author relies on personal observations to argue that Sandy Hook was usually isolated from the mainland.",
+     "The author compares Sandy Hook to other coastal areas to prove its geographic importance.",
+     "The author emphasizes emotional language to persuade readers of Sandy Hook’s historical value."
+    ],
+    "a": 0,
+    "steps": [
+     "<b>Find the claim.</b> Sandy Hook was joined to the mainland at different times.",
+     "<b>Find the support.</b> Dates (1778, 1830, 1848, 1889) and places (Navesink Highlands, Monmouth Beach).",
+     "<b>Name the method.</b> Specific facts that show change over time.",
+     "<b>Check B, C, D.</b> No personal observation, no comparison, no emotional language.",
+     "<b>Answer: A.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The town <span data-s=\"1\" data-k=\"mark\">grew fast</span>. <span data-s=\"2\" data-k=\"mark\">In 1900: 500. In 1920: 2,000. In 1940: 8,000.</span></p><div class=\"ep-qx-tags\"><span data-s=\"1\" data-k=\"show\">claim: grew fast</span><span data-s=\"2\" data-k=\"show\">support: numbers</span><span data-s=\"3\" data-k=\"show\">numbers prove growth</span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">The author supports the claim <b>with numbers from different years</b>. ✓</p>",
+    "steps": [
+     [
+      "Find the claim",
+      "The town grew fast."
+     ],
+     [
+      "Find the support",
+      "Three populations: 500, 2,000, 8,000."
+     ],
+     [
+      "Does it prove it?",
+      "Yes. The numbers rise quickly."
+     ],
+     [
+      "Name it",
+      "The author uses numbers from different years."
+     ]
+    ]
+   },
+   "bank": [
+    "reasoning-1",
+    "reasoning-2",
+    "reasoning-3"
+   ]
+  },
   "words": {
    "unit": 3,
    "title": "Words in context",
@@ -4567,7 +4746,8 @@
      "t": "Inferences"
     },
     {
-     "t": "Evaluating reasoning"
+     "t": "Evaluating reasoning",
+     "id": "reasoning"
     }
    ]
   },
