@@ -920,6 +920,130 @@
    "hint": "Which detail shows the country was calm and settled?",
    "skill": "evidence"
   },
+  "literal-1": {
+   "source": "EST I HS Literacy, January 2026, Module 2, Question 1",
+   "passage": "The city of Epidamnus stands on the right of the entrance of the Ionic Gulf. Its vicinity is inhabited by the Taulantians, an Illyrian people. The place is a colony from Corcyra, founded by Phalius, son of Eratocleides, of the family of the Heraclids, who had according to ancient usage been summoned for the purpose from Corinth, the mother country. The colonists were joined by some Corinthians, and others of the Dorian race. Now, as time went on, the city of Epidamnus became great and populous; but falling a prey to factions arising, it is said, from a war with her neighbors the barbarians, she became much enfeebled, and lost a considerable amount of her power. The last act before the war was the expulsion of the nobles by the people. The exiled party joined the barbarians, and proceeded to plunder those in the city by sea and land; and the Epidamnians, finding themselves hard pressed, sent ambassadors to Corcyra beseeching their mother country not to allow them to perish, but to make up matters between them and the exiles, and to rid them of the war with the barbarians. The ambassadors seated themselves in the temple of Hera as suppliants, and made the above requests to the Corcyraeans. But the Corcyraeans refused to accept their supplication, and they were dismissed without having effected anything. When the Epidamnians found that no help could be expected from Corcyra, they were in a strait what to do next. So they sent to Delphi and inquired of the God whether they should deliver their city to the Corinthians and endeavor to obtain some assistance from their founders. The answer he gave them was to deliver the city and place themselves under Corinthian protection. So the Epidamnians went to Corinth and delivered over the colony in obedience to the commands of the oracle. They showed that their founder came from Corinth, and revealed the answer of the god; and they begged them not to allow them to perish, but to assist them. This the Corinthians consented to do. Believing the colony to belong as much to themselves as to the Corcyraeans, they felt it to be a kind of duty to undertake their protection. Besides, they hated the Corcyraeans for their contempt of the mother country. Instead of meeting with the usual honors accorded to the parent city by every other colony at public assemblies, such as precedence at sacrifices, Corinth found herself treated with contempt by a power which, in point of wealth, could stand comparison with any, even of the richest, communities in Hellas, which possessed great military strength, and which sometimes could not repress a pride in the high naval position of an island whose nautical renown dated from the days of its old inhabitants, the Phaeacians. This was one reason of the care that they lavished on their fleet, which became very efficient; indeed, they began the war with a force of a hundred and twenty galleys.",
+   "q": "Which statement best describes Epidamnus’ relationship with its neighbors?",
+   "c": [
+    "Epidamnus had a peaceful and cooperative relationship with its Illyrian neighbors.",
+    "Conflict with neighboring barbarian groups contributed to the city’s internal strife and decline.",
+    "Epidamnus was isolated and had no interaction with surrounding communities.",
+    "The Taulantians helped protect Epidamnus from other barbarian groups."
+   ],
+   "a": 1,
+   "why": [
+    "The passage says the city fell into conflict with its barbarian neighbours. It was not peaceful.",
+    "Correct. “Falling a prey to factions arising from a war with her neighbors the barbarians” weakened the city.",
+    "The passage names the Taulantians living nearby and a war with neighbours. The city was not isolated.",
+    "Nothing says the Taulantians protected Epidamnus."
+   ],
+   "hint": "Find the sentence about the “neighbors the barbarians”. What happened?",
+   "long": true,
+   "skill": "literal"
+  },
+  "literal-2": {
+   "source": "EST I HS Literacy, January 2026, Module 2, Question 16",
+   "passage": "Good articulation is of prime importance. Nothing will contribute more to secure this valuable quality than the separation of words into their elements of sound and continued practice on each element as thus isolated. Phonetic shorthand affords a good means for making such analysis, or the same purpose may be accomplished by means of the marks of pronunciation found in any dictionary. As we practice these elements of sound we will discover the exact nature of any defect of articulation we may suffer from, and can drill upon the sounds that are difficult until they become easy. When we have thus learned to pronounce these few elements—not much above forty in number—and can follow them into all their combinations, we have mastered the alphabet of utterance. It will also contribute greatly to strengthen the voice and make it pliable, if we continue the same practice on these elements at different degrees of elevation on the musical scale until we can utter each one in full, round distinctness, at any pitch from the deepest bass to the shrillest note ever used in speech. This will bring all varieties of modulation within easy reach. Practice on these elements is also a very effective mode of strengthening weak voices. By pronouncing them one by one, with gradually increasing force, the degree of loudness we can attain at any pitch, will be greatly extended. The amount of improvement that may be made would be incredible if it were not so often exemplified. Every teacher of elocution can testify of students, the power of whose voices has thus been multiplied many fold; and almost equal advantages may be reaped in persevering private practice. Following on the same line, we may learn to enunciate the elements, and especially the short vowels, in a quick, sharp tone, more rapidly than the ticking of a watch, and with the clearness of a bell. This will enable the speaker to avoid drawling, and be very fast when desirable, without falling into indistinctness. Then, by an opposite process, other sounds, especially the long vowels, may be prolonged with every degree of force from the faintest to the fullest. Perseverance in these two exercises will so improve the voice that no hall will be too large for its compass. The differing extension of sounds, as well as their pitch and variations in force, constitute the perspective of speech and give it an agreeable variety, like the mingling of light and shade in a well-executed picture. The opposite of this, a dull, dead uniformity, with each word uttered in the same key, with the same force, and at the same degree of speed, becomes nearly unbearable; while perpetual modulation, reflecting in each rise and fall, each storm and calm of sound, the living thought within, is the perfection of nature, which the best art can only copy. All vocal exercises are of an essentially preparatory character. In the moment of speech details may safely be left to the impulse of nature. Supply the capability by previous discipline, and then allow passion to clothe itself in the most natural forms. There is such a vital connection between emotion and the tones of voice, that emphasis and inflection will be as spontaneous, on the part of the disciplined speaker, as breathing. Rules remembered in the act of speaking tend to destroy all life and freshness of utterance. When bad habits have been corrected, the voice made supple and strong, confidence attained, and deep feeling evoked in the speaker’s breast, there will be little need to care for the minutiæ of elocution. The child that is burnt needs no instruction in the mode of crying out. Let nature have her way, untrammeled by art, and all feelings will dominate the voice and cause every hearer to recognize their nature and participate in them. In this way we may not attain the brilliancy of theatric clap-trap, but we will be able to give “the touch of nature that makes the whole world kin.”",
+   "q": "According to the passage, which statement best describes the effect of practicing vocal elements?",
+   "c": [
+    "Practicing vocal elements is useful only for professional singers.",
+    "Practicing vocal elements is a guaranteed way to perfect pronunciation.",
+    "Practicing vocal elements is an effective method for developing vocal strength.",
+    "Practicing vocal elements is unnecessary for people with strong voices."
+   ],
+   "a": 2,
+   "why": [
+    "The passage is about public speakers and weak voices, not only singers.",
+    "“Very effective” is not the same as “guaranteed”, and the passage is about strengthening voices more than pronunciation.",
+    "Correct. “Practice on these elements is also a very effective mode of strengthening weak voices.”",
+    "The passage says practice helps weak voices. It does not say strong voices do not need it."
+   ],
+   "hint": "Find the sentence that says what practice does for the voice.",
+   "long": true,
+   "skill": "literal"
+  },
+  "literal-3": {
+   "source": "EST I HS Literacy, January 2026, Module 2, Question 25",
+   "passage": "Good articulation is of prime importance. Nothing will contribute more to secure this valuable quality than the separation of words into their elements of sound and continued practice on each element as thus isolated. Phonetic shorthand affords a good means for making such analysis, or the same purpose may be accomplished by means of the marks of pronunciation found in any dictionary. As we practice these elements of sound we will discover the exact nature of any defect of articulation we may suffer from, and can drill upon the sounds that are difficult until they become easy. When we have thus learned to pronounce these few elements—not much above forty in number—and can follow them into all their combinations, we have mastered the alphabet of utterance. It will also contribute greatly to strengthen the voice and make it pliable, if we continue the same practice on these elements at different degrees of elevation on the musical scale until we can utter each one in full, round distinctness, at any pitch from the deepest bass to the shrillest note ever used in speech. This will bring all varieties of modulation within easy reach. Practice on these elements is also a very effective mode of strengthening weak voices. By pronouncing them one by one, with gradually increasing force, the degree of loudness we can attain at any pitch, will be greatly extended. The amount of improvement that may be made would be incredible if it were not so often exemplified. Every teacher of elocution can testify of students, the power of whose voices has thus been multiplied many fold; and almost equal advantages may be reaped in persevering private practice. Following on the same line, we may learn to enunciate the elements, and especially the short vowels, in a quick, sharp tone, more rapidly than the ticking of a watch, and with the clearness of a bell. This will enable the speaker to avoid drawling, and be very fast when desirable, without falling into indistinctness. Then, by an opposite process, other sounds, especially the long vowels, may be prolonged with every degree of force from the faintest to the fullest. Perseverance in these two exercises will so improve the voice that no hall will be too large for its compass. The differing extension of sounds, as well as their pitch and variations in force, constitute the perspective of speech and give it an agreeable variety, like the mingling of light and shade in a well-executed picture. The opposite of this, a dull, dead uniformity, with each word uttered in the same key, with the same force, and at the same degree of speed, becomes nearly unbearable; while perpetual modulation, reflecting in each rise and fall, each storm and calm of sound, the living thought within, is the perfection of nature, which the best art can only copy. All vocal exercises are of an essentially preparatory character. In the moment of speech details may safely be left to the impulse of nature. Supply the capability by previous discipline, and then allow passion to clothe itself in the most natural forms. There is such a vital connection between emotion and the tones of voice, that emphasis and inflection will be as spontaneous, on the part of the disciplined speaker, as breathing. Rules remembered in the act of speaking tend to destroy all life and freshness of utterance. When bad habits have been corrected, the voice made supple and strong, confidence attained, and deep feeling evoked in the speaker’s breast, there will be little need to care for the minutiæ of elocution. The child that is burnt needs no instruction in the mode of crying out. Let nature have her way, untrammeled by art, and all feelings will dominate the voice and cause every hearer to recognize their nature and participate in them. In this way we may not attain the brilliancy of theatric clap-trap, but we will be able to give “the touch of nature that makes the whole world kin.”",
+   "q": "According to the passage, what must happen before a speaker can stop focusing on small details of speaking?",
+   "c": [
+    "The speaker must memorize the speech word for word.",
+    "The speaker must improve vocal habits and gain confidence.",
+    "The speaker must commit to strict lifelong practice.",
+    "The speaker must avoid showing too much emotion."
+   ],
+   "a": 1,
+   "why": [
+    "The passage says rules remembered while speaking “destroy all life and freshness”. It does not ask for memorising.",
+    "Correct. “When bad habits have been corrected, the voice made supple and strong, confidence attained… there will be little need to care for the minutiae.”",
+    "The passage never asks for lifelong strict practice.",
+    "The passage asks for deep feeling in the speaker, not hiding emotion."
+   ],
+   "hint": "Find the sentence that begins “When bad habits have been corrected…”. What comes next?",
+   "long": true,
+   "skill": "literal"
+  },
+  "literal-4": {
+   "source": "EST I HS Literacy, May 2026, Module 2, Question 15",
+   "passage": "In the happy days of Queen Anne, it is true, there had been a gleam of prosperity. Many authors, Addison, Congreve, Swift, and others of less name, had won by their pens not only temporary profits but permanent places. The class which came into power at the Revolution was willing for a time, to share some of the public patronage with men distinguished for intellectual eminence. Patronage was liberal when the funds came out of other men&#x27;s pockets. But, as the system of party government developed, it soon became evident that this involved a waste of power. There were enough political partisans to absorb all the comfortable sinecures to be had; and such money as was still spent upon literature, was given in return for services equally degrading to giver and receiver. Nor did the patronage of literature reach the poor inhabitants of Grub Street. Addison&#x27;s poetical power might suggest or justify the gift of a place from his elegant friends; but a man like De Foe, who really looked to his pen for great part of his daily subsistence, was below the region of such prizes, and was obliged in later years not only to write inferior books for money, but to sell himself and act as a spy upon his fellows. One great man, it is true, made an independence by literature. Pope received some £8000 for his translation of Homer, by the then popular mode of subscription—a kind of compromise between the systems of patronage and public support. But his success caused little pleasure in Grub Street. No love was lost between the poet and the dwellers in this dismal region. Pope was its deadliest enemy, and carried on an internecine warfare with its inmates, which has enriched our language with a great satire, but which wasted his powers upon low objects, and tempted him into disgraceful artifices. The life of the unfortunate victims, pilloried in the Dunciad and accused of the unpardonable sins of poverty and dependence, was too often one which might have extorted sympathy even from a thin- skinned poet and critic. Illustrations of the manners and customs of that Grub Street of which Johnson was to become an inmate are only too abundant. The best writers of the day could tell of hardships endured in that dismal region. Richardson went on the sound principle of keeping his shop that his shop might keep him. But the other great novelists of the century have painted from life the miseries of an author&#x27;s existence. Fielding, Smollett, and Goldsmith have described the poor wretches with a vivid force which gives sadness to the reflection that each of those great men was drawing upon his own experience, and that they each died in distress. The Case of Authors by Profession to quote the title of a pamphlet by Ralph, was indeed a wretched one, when the greatest of their number had an incessant struggle to keep the wolf from the door. The life of an author resembled the proverbial existence of the flying-fish, chased by enemies in sea and in air; he only escaped from the slavery of the bookseller&#x27;s garret, to fly from the bailiff or rot in the debtor&#x27;s ward or the spunging-house. Many strange half- pathetic and half-ludicrous anecdotes survive to recall the sorrows and the recklessness of the luckless scribblers who, like one of Johnson&#x27;s acquaintance, &quot;lived in London and hung loose upon society.&quot;",
+   "q": "What was the relationship between the “gleam of prosperity” and public patronage during Queen Anne’s reign?",
+   "c": [
+    "The prosperity of authors depended largely on their personal talent rather than on public patronage.",
+    "Public patronage allowed talented authors to gain both temporary financial rewards and lasting recognition.",
+    "The class that came into power at the Revolution was unwilling to support intellectuals, leading to temporary gains only.",
+    "Authors like Addison, Congreve, and Swift gained wealth and recognition solely because of political connections."
+   ],
+   "a": 1,
+   "why": [
+    "The passage credits public patronage: authors won “permanent places”.",
+    "Correct. Authors “won by their pens not only temporary profits but permanent places” because of patronage.",
+    "The passage says the new class was “willing for a time” to share patronage.",
+    "The passage says authors won “by their pens”. It does not say “solely because of political connections”."
+   ],
+   "hint": "Find the sentence about the “gleam of prosperity”. What did patronage allow?",
+   "long": true,
+   "skill": "literal"
+  },
+  "literal-5": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 12",
+   "passage": "It was a heavy disappointment to Maggie that she was not allowed to go with her father in the gig when he went to fetch Tom home from the academy. The morning was too wet, Mrs. Tulliver said, for a little girl to go out in her best bonnet. Maggie took the opposite view very strongly. It was a direct consequence of this difference of opinion that, when her mother was in the act of brushing out the reluctant black crop, Maggie suddenly rushed from under her hands and dipped her head in a basin of water standing near.",
+   "q": "What is the “black crop” the author refers to?",
+   "c": [
+    "A field of grain near the house",
+    "The hair on Maggie’s head",
+    "A piece of black cloth used in sewing",
+    "A kind of bonnet for young girls"
+   ],
+   "a": 1,
+   "why": [
+    "No field is mentioned near the house.",
+    "Correct. The mother is “brushing out the reluctant black crop” and Maggie then dips “her head” in water, so the crop is her hair.",
+    "No cloth for sewing appears in the passage.",
+    "The bonnet is mentioned earlier, but the mother brushes the “crop”, not the bonnet."
+   ],
+   "hint": "What is Mrs. Tulliver brushing? What does Maggie dip in water?",
+   "skill": "literal"
+  },
+  "literal-6": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 20",
+   "passage": "These early vertebrates were not only small, but they were cartilaginous, so that it was essential for their preservation that they should be buried in soft mud as soon as possible after death. Even if this took place, they were later on submitted to the pressure of some miles of overlying rock until, in some cases, their remains have been pressed out thinner than a sheet of paper, and so thoroughly incorporated into the surrounding stone that it is no easy matter to trace their shadowy outlines.",
+   "q": "How were early vertebrates preserved?",
+   "c": [
+    "By their excess cartilage",
+    "By the overlying rock pressure",
+    "By being pressed into thin sheets",
+    "In soft mud immediately after death"
+   ],
+   "a": 3,
+   "why": [
+    "Cartilage is mentioned as their body type, not as how they were preserved.",
+    "The rock pressure came later and thinned them. It is not what preserved them.",
+    "Being pressed into thin sheets is what happened later to the remains.",
+    "Correct. “It was essential for their preservation that they should be buried in soft mud as soon as possible after death.”"
+   ],
+   "hint": "Find the sentence that uses the word “preservation”.",
+   "skill": "literal"
+  },
   "concise-1": {
    "source": "EST I HS Literacy, May 2026, Module 1, Question 1",
    "passage": "Ever since the days of the Tertiary Age, the quaking, sticky surface of these beds has acted as a “death trap” for unwary animals, and the remains of the unfortunate creatures have been securely preserved down to our times, <u>furnishing indisputable evidence of the strange life that once existed on our shores.</u>",
@@ -3094,6 +3218,125 @@
     "evidence-4"
    ]
   },
+  "literal": {
+   "unit": 2,
+   "title": "Literal detail",
+   "skill": "Reading",
+   "credit": "Topic follows Erica Meltzer, The Complete Guide to SAT Reading (3rd ed.), Chapter 5 “Literal Comprehension”, p. 131.",
+   "lead": "Literal questions ask what the passage actually says. The answer is stated in the text. Find the sentence, then match it. Do not guess from what sounds right.",
+   "article": [
+    {
+     "h": "Find it, do not remember it",
+     "p": [
+      "The answer is in the passage. Use the question’s key words to find the right sentence. Go back and read it."
+     ]
+    },
+    {
+     "h": "Match the meaning, not the exact words",
+     "p": [
+      "The correct choice usually rephrases the sentence: <i>strengthening weak voices</i> becomes <i>developing vocal strength</i>."
+     ]
+    },
+    {
+     "h": "Wrong-answer types",
+     "list": [
+      "<b>Opposite:</b> says the reverse of the passage.",
+      "<b>Not in the passage:</b> sounds sensible but is never said.",
+      "<b>Too extreme:</b> <i>only, always, guaranteed, solely</i>.",
+      "<b>True but wrong place:</b> correct fact but not the one asked."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Find the key words",
+       "Names, places and unusual words in the question."
+      ],
+      [
+       "Read that sentence and the one around it",
+       "The answer is nearby."
+      ],
+      [
+       "Say it in your own words",
+       "Then look for the choice that matches."
+      ],
+      [
+       "Cross out opposites and extremes",
+       "Check any word like only or always."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The library opens at nine and closes at five on weekdays. On Saturdays, it opens at ten and closes at one.",
+    "q": "When does the library close on Saturday?",
+    "c": [
+     "At one",
+     "At five",
+     "At nine"
+    ],
+    "a": 0,
+    "why": "The passage says on Saturdays it closes at one. Five is the weekday closing time."
+   },
+   "tips": [
+    "The answer is in the passage. Go back and find the sentence.",
+    "Use key words from the question to find the right place.",
+    "The choice may rephrase the passage in different words.",
+    "Opposite, not in the passage, and too extreme are the three wrong types.",
+    "Words like <i>only, always, solely</i> are warning signs.",
+    "A true statement is wrong if it answers a different question."
+   ],
+   "worked": {
+    "title": "Worked example: finding the sentence",
+    "source": "EST I HS Literacy, January 2026, Module 3, Question 12",
+    "passage": "It was a heavy disappointment to Maggie that she was not allowed to go with her father in the gig when he went to fetch Tom home from the academy. The morning was too wet, Mrs. Tulliver said, for a little girl to go out in her best bonnet. Maggie took the opposite view very strongly. It was a direct consequence of this difference of opinion that, when her mother was in the act of brushing out the reluctant black crop, Maggie suddenly rushed from under her hands and dipped her head in a basin of water standing near.",
+    "q": "What is the “black crop” the author refers to?",
+    "c": [
+     "A field of grain near the house",
+     "The hair on Maggie’s head",
+     "A piece of black cloth used in sewing",
+     "A kind of bonnet for young girls"
+    ],
+    "a": 1,
+    "steps": [
+     "<b>Read the question.</b> What is the “black crop”?",
+     "<b>Find the words.</b> “Brushing out the reluctant black crop.”",
+     "<b>Read around it.</b> Next: Maggie “dipped her head in a basin of water”.",
+     "<b>Say it.</b> Mother brushes something on Maggie’s head. It is her hair.",
+     "<b>Answer: B, the hair on Maggie’s head.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The library opens at nine and closes at five on weekdays. <span data-s=\"1\" data-k=\"mark\">On Saturdays, it opens at ten and closes at one.</span></p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">question: Saturday</span><span data-s=\"3\" data-k=\"show\">Saturday closes at one</span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">Answer: <b>At one</b>. ✓</p>",
+    "steps": [
+     [
+      "Find the key word",
+      "The question says <b>Saturday</b>."
+     ],
+     [
+      "Find the sentence",
+      "Look for “On Saturdays”. It is highlighted."
+     ],
+     [
+      "Read it",
+      "It opens at ten and closes at <b>one</b>."
+     ],
+     [
+      "Match",
+      "“At one.”"
+     ]
+    ]
+   },
+   "bank": [
+    "literal-1",
+    "literal-2",
+    "literal-3",
+    "literal-4",
+    "literal-5",
+    "literal-6"
+   ]
+  },
   "concise": {
    "unit": 4,
    "title": "Concise and precise",
@@ -4316,7 +4559,8 @@
      "id": "evidence"
     },
     {
-     "t": "Literal detail"
+     "t": "Literal detail",
+     "id": "literal"
     },
     {
      "id": "inferences",
