@@ -1629,6 +1629,146 @@
    "hint": "The sentence describes a place on a map. Which word describes its size in plain terms?",
    "skill": "diction"
   },
+  "relevance-1": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 21",
+   "passage": "…to which the name of Vancouver’s Island has since been given, which it now retains. <u>Vancouver was a British commander who followed in the footsteps of the Americans a year later.</u> The injustice done to Kendrick by thus robbing him of the credit of his discovery is but one of many similar instances, the greatest of all being that by which our continent itself bears the name, not of Columbus, but of a subsequent navigator.",
+   "q": "The author is considering deleting the underlined sentence. Should it be kept or deleted?",
+   "c": [
+    "Kept, the sentence defines a term frequently used in the paragraph.",
+    "Kept, the sentence provides a key detail in the paragraph.",
+    "Deleted, the sentence is redundant.",
+    "Deleted, the sentence adds new information that is not relevant to the paragraph."
+   ],
+   "a": 1,
+   "why": [
+    "Not a definition. The sentence tells who Vancouver was. It does not explain a term used often in the paragraph.",
+    "Correct. It tells who Vancouver was, which the next sentence needs to explain how Kendrick lost the credit.",
+    "Not redundant. No other sentence says who Vancouver was.",
+    "It is relevant. It links Vancouver to the credit that Kendrick lost."
+   ],
+   "hint": "Does the next sentence need this one to make sense?",
+   "skill": "relevance"
+  },
+  "relevance-2": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 17",
+   "passage": "…being thin in the breast and back, light quartered, and slow in coming to maturity, they yet possessed some good qualities. <u>They were prolific, excellent nurses, tallowed well, and yielded good mutton.</u> There were, occasionally, some smutty-nosed or brockle-faced sheep among them, distinguished by their additional size, superior merits, and courage.",
+   "q": "The author is considering deleting the underlined sentence. Should it be kept or deleted?",
+   "c": [
+    "Kept, it provides elaboration to the previous sentence.",
+    "Kept, it defines a key term in the paragraph.",
+    "Deleted, it is not relevant to the paragraph.",
+    "Deleted, it introduces a new idea in the paragraph."
+   ],
+   "a": 0,
+   "why": [
+    "Correct. It lists the “good qualities” the previous sentence promised: prolific, good nurses, tallowed well, good mutton.",
+    "It does not define a key term.",
+    "It is relevant. It gives the good qualities.",
+    "It does not add a new idea. It explains the one before it."
+   ],
+   "hint": "The sentence before says the sheep “possessed some good qualities”. What does this sentence do?",
+   "skill": "relevance"
+  },
+  "relevance-3": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 34",
+   "passage": "…and how much the great men, by directing the average men, add to this. <u>To calculate these amounts with any approach to exactness will, no doubt, be more difficult in some cases than others, just as is the case with book-keeping in various businesses.</u> But it is enough to have shown the reader that, despite Mill’s claim to the contrary, the calculation is one which is based on the simplest and most indisputable principles…",
+   "q": "The author is considering removing the underlined sentence. Should it be kept or deleted?",
+   "c": [
+    "Kept, the sentence is a key detail in the paragraph.",
+    "Kept, the sentence provides context for the following sentence.",
+    "Deleted, the sentence is redundant.",
+    "Deleted, the sentence is not relevant to the paragraph."
+   ],
+   "a": 1,
+   "why": [
+    "It is not the key detail. The key point comes in the next sentence.",
+    "Correct. It admits the calculation can be hard, which sets up the next sentence that begins “But it is enough”.",
+    "Nothing else in the paragraph says this, so it is not redundant.",
+    "It is relevant. It prepares the “But” in the next sentence."
+   ],
+   "hint": "What does the next sentence begin with? What does that need before it?",
+   "skill": "relevance"
+  },
+  "relevance-4": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 30",
+   "passage": "…these must extend without limit until deflected or neutralized by other conditions. Throughout all space, <u>just as in our own atmosphere, but vastly more slowly,</u> there must be an infinitude of movements in every direction.",
+   "q": "The author is considering deleting the underlined phrase. Should it be kept or deleted?",
+   "c": [
+    "Kept, it offers evidence about what is in space.",
+    "Kept, it provides a concrete model to compare to.",
+    "Deleted, it does not discuss the kind of movement.",
+    "Deleted, it introduces a new topic in the paragraph."
+   ],
+   "a": 1,
+   "why": [
+    "It is not evidence about what is in space. It is a comparison.",
+    "Correct. “Just as in our own atmosphere” gives a familiar example (movements of air) to compare with movements in space.",
+    "It does discuss movement. The sentence is about “movements” being slow.",
+    "It does not start a new topic. It stays on movements in space."
+   ],
+   "hint": "Is this phrase an example, a comparison, or a new topic?",
+   "skill": "relevance"
+  },
+  "relevance-5": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 3",
+   "passage": "<u>Among the most remarkable of these fossils are the saber-tooth tiger and the great wolf.</u> Specimens of the wolf have been found which are among the largest known in either living or extinct species. This wolf differs from existing species in having a larger and heavier skull and jaws…",
+   "q": "Which of the following best introduces the paragraph?",
+   "c": [
+    "NO CHANGE",
+    "The great wolf has more fossils compared to the saber-tooth tiger.",
+    "Fossils are used to determine the size and shape of each animal.",
+    "Many animals existed in the wild, including the saber-tooth tiger and the great wolf."
+   ],
+   "a": 0,
+   "why": [
+    "Correct. It names the two animals the rest of the paragraph describes: the saber-tooth tiger and the great wolf.",
+    "It says the wolf has more fossils. The paragraph never compares fossil counts.",
+    "It is about how fossils are used. The paragraph is about two animals, not methods.",
+    "Too general. The paragraph focuses on the tiger and the wolf, not on many animals."
+   ],
+   "hint": "What is the rest of the paragraph about? Which choice leads into it?",
+   "skill": "relevance"
+  },
+  "relevance-6": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 3",
+   "passage": "<u>There was something endearing about the innocence of the voice.</u> It was not the faintness of physical weakness, though confinement and hard fare no doubt had their part in it. Its deplorable peculiarity was that it was the faintness of solitude and disuse.",
+   "q": "Which option provides the most logical introduction?",
+   "c": [
+    "NO CHANGE",
+    "The silence, rather than the voice, was alarming.",
+    "The faintness of the voice was pitiable and dreadful.",
+    "The cheerfulness in the loud voice made it oddly charming."
+   ],
+   "a": 2,
+   "why": [
+    "It does not mention the faintness. The next sentence starts “It was not the faintness”, so the opening must mention it.",
+    "It talks about silence. The next sentence refers to the faintness of the voice.",
+    "Correct. It introduces the faintness, which the next sentence picks up with “the faintness of physical weakness”.",
+    "“Cheerfulness in the loud voice” contradicts the faintness in the next sentence."
+   ],
+   "hint": "The next sentence says “It was not the faintness…”. What must come before it?",
+   "skill": "relevance"
+  },
+  "relevance-7": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 15",
+   "passage": "But she escaped without further injury, and, on the 17th of September, reached Nootka Sound, which had been agreed upon as the port of reunion in case of separation. <u>The “Columbia” did not enter the sound until some days afterward.</u>",
+   "q": "Which of the following best concludes the paragraph?",
+   "c": [
+    "NO CHANGE",
+    "The vessel was set to sail the following week.",
+    "Capt. Gray had steered the ship to safety.",
+    "It was unknown the exact timing the “Columbia” had docked."
+   ],
+   "a": 0,
+   "why": [
+    "Correct. It states when the ship entered the sound and fits the sentence before it (she reached Nootka Sound).",
+    "The vessel setting sail next week is not in the passage and does not follow from the paragraph.",
+    "Gray had already escaped. Steering to safety is not what the paragraph ends on.",
+    "Ungrammatical, and it does not match “some days afterward”."
+   ],
+   "hint": "Which choice ends the paragraph logically and fits the sentence before?",
+   "skill": "relevance"
+  },
   "apostrophes-1": {
    "source": "EST I HS Literacy, May 2026, Module 1, Question 20",
    "passage": "To him belongs the credit of ascertaining that Nootka and the parts adjacent are an island, to which the name of <u>Vancouver&#x27;s’ Island</u> has since been given, which it now retains.",
@@ -4115,6 +4255,136 @@
     "diction-7"
    ]
   },
+  "relevance": {
+   "unit": 4,
+   "title": "Relevance and sentence order",
+   "skill": "Grammar",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 1–2 “Relevance and Organization”, p. 16.",
+   "lead": "These questions ask whether a sentence belongs, and which one fits best at the start, middle or end of a paragraph. The key idea is simple: every sentence must connect to the sentences around it.",
+   "article": [
+    {
+     "h": "Does it belong?",
+     "p": [
+      "Ask: does this sentence help the paragraph’s main idea? If it adds a detail the next sentence uses, keep it. If it drifts to another topic, delete it."
+     ]
+    },
+    {
+     "h": "Keep or delete: the two reasons",
+     "list": [
+      "<b>Keep</b> when it explains, gives a detail, sets up the next sentence or gives an example.",
+      "<b>Delete</b> when it repeats an earlier sentence or moves to a new topic."
+     ]
+    },
+    {
+     "h": "Introductions and conclusions",
+     "p": [
+      "An introduction must name what the paragraph is about, and lead into the next sentence. Check the first words after the blank: words like <i>it</i>, <i>this</i> and <i>the faintness</i> need something earlier to point to."
+     ]
+    },
+    {
+     "h": "Support",
+     "p": [
+      "The best supporting sentence adds a specific detail that matches the main idea, not a general remark."
+     ]
+    },
+    {
+     "h": "Sentence order",
+     "p": [
+      "Look for clues: <i>first, then, finally</i>, a pronoun that needs its noun first (<i>he</i> after <i>Mr. Smith</i>), or a sentence that answers the one before. The sentence with the broader idea usually comes first."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Find the main idea of the paragraph",
+       "What is it mostly about?"
+      ],
+      [
+       "Look at the sentences before and after",
+       "What does the next sentence need?"
+      ],
+      [
+       "Test each choice",
+       "Does it connect to both sides?"
+      ],
+      [
+       "Pick the one that fits",
+       "It should flow naturally."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "Nadia loves painting. She paints every weekend. <u>The train to the city runs hourly.</u> Her paintings hang in her room.",
+    "q": "Should the underlined sentence be kept or deleted?",
+    "c": [
+     "Deleted, it is not related to painting",
+     "Kept, it explains her paintings",
+     "Kept, it gives a detail about painting"
+    ],
+    "a": 0,
+    "why": "The paragraph is about painting. A sentence about trains drifts to a different topic."
+   },
+   "tips": [
+    "Find the main idea of the paragraph first.",
+    "Keep a sentence if it adds a detail the next sentence needs.",
+    "Delete a sentence that repeats or drifts to a new topic.",
+    "The words right after the blank tell you what the introduction must contain.",
+    "Pronouns need something earlier to point to.",
+    "A specific detail beats a general remark."
+   ],
+   "worked": {
+    "title": "Worked example: set up the next sentence",
+    "source": "EST I HS Literacy, March 2026, Module 1, Question 34",
+    "passage": "…and how much the great men, by directing the average men, add to this. <u>To calculate these amounts with any approach to exactness will, no doubt, be more difficult in some cases than others, just as is the case with book-keeping in various businesses.</u> But it is enough to have shown the reader that, despite Mill’s claim to the contrary, the calculation is one which is based on the simplest and most indisputable principles…",
+    "q": "The author is considering removing the underlined sentence. Should it be kept or deleted?",
+    "c": [
+     "Kept, the sentence is a key detail in the paragraph.",
+     "Kept, the sentence provides context for the following sentence.",
+     "Deleted, the sentence is redundant.",
+     "Deleted, the sentence is not relevant to the paragraph."
+    ],
+    "a": 1,
+    "steps": [
+     "<b>Read the underlined sentence.</b> It says the calculation is hard in some cases.",
+     "<b>Read the next sentence.</b> “But it is enough to have shown the reader…”",
+     "<b>What does “But” need?</b> A difficulty to push against.",
+     "<b>Check the options.</b> The sentence is not redundant, and it is relevant. It is not the key detail either.",
+     "<b>Answer: B.</b> Kept, it gives context for the next sentence."
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">Nadia loves painting. She paints every weekend. <span data-s=\"1\" data-k=\"circle\">The train to the city runs hourly.</span> Her paintings hang in her room.</p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">paragraph: painting</span><span data-s=\"3\" data-k=\"show\">trains = new topic</span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">Delete it. ✓ It is not about painting.</p>",
+    "steps": [
+     [
+      "Find the underlined sentence",
+      "The sentence about trains is circled."
+     ],
+     [
+      "Find the main idea",
+      "The paragraph is about Nadia’s painting."
+     ],
+     [
+      "Does it connect?",
+      "No. Trains are a new topic."
+     ],
+     [
+      "Decide",
+      "Delete it."
+     ]
+    ]
+   },
+   "bank": [
+    "relevance-1",
+    "relevance-2",
+    "relevance-3",
+    "relevance-4",
+    "relevance-5",
+    "relevance-6",
+    "relevance-7"
+   ]
+  },
   "apostrophes": {
    "unit": 5,
    "title": "Apostrophes",
@@ -4988,7 +5258,8 @@
    "title": "Expression of Ideas",
    "lessons": [
     {
-     "t": "Relevance and sentence order"
+     "t": "Relevance and sentence order",
+     "id": "relevance"
     },
     {
      "t": "Concise and precise",
