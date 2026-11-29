@@ -1,0 +1,56 @@
+/* EST COURSE (PILOT): lesson-based course screens. Scoped to #est-path-screen and .ep-entry. */
+.ep-entry{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;margin:4px 0 18px;padding:16px;border:2px solid #1d4ed8;border-radius:14px;background:#eff6ff}
+.ep-entry strong{font-size:18px;color:#1e3a8a}.ep-entry span{font-size:15px;line-height:1.5;color:#334155}
+#est-path-screen{text-align:left}
+#est-path-screen .course-header{text-align:left}
+.ep-how{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.ep-how ol{margin:6px 0 0 18px;padding:0;line-height:1.7}
+.ep-unit{margin:0 0 18px}.ep-unit h3{font-size:19px;margin:0 0 8px}
+.ep-note{color:#64748b;font-size:14px;margin:0 0 6px}
+.ep-lessons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ep-lesson{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;box-sizing:border-box;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;font:inherit;color:inherit}
+.ep-live{cursor:pointer;border-color:#93c5fd;background:#fff}.ep-live:hover{background:#eff6ff}
+.ep-soon{opacity:.55;background:#f8fafc}
+.ep-ltitle{font-weight:700;flex:1 1 100%;font-size:16px}.ep-lmeta{font-size:13px;color:#64748b;flex:1}
+.ep-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:#94a3b8}
+.ep-l1{background:#60a5fa}.ep-l2{background:#2563eb}.ep-l3{background:#059669}.ep-l4{background:#b45309}
+.ep-credit,.ep-src{font-size:13px;color:#64748b;line-height:1.5}
+.ep-head h2{margin:2px 0 10px}
+.ep-steps{display:flex;gap:4px;list-style:none;padding:0;margin:0 0 14px;overflow-x:auto}
+.ep-steps li{display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 8px;border-radius:999px;background:#f1f5f9;color:#475569;white-space:nowrap}
+.ep-steps li span{display:inline-flex;width:20px;height:20px;border-radius:50%;background:#cbd5e1;color:#fff;align-items:center;justify-content:center;font-weight:700}
+.ep-steps li.on{background:#1d4ed8;color:#fff}.ep-steps li.on span{background:#fff;color:#1d4ed8}
+.ep-steps li.done span{background:#059669}
+.ep-lead{font-size:17px;line-height:1.6}
+.ep-sec{margin:0 0 18px;padding:14px 16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff}
+.ep-sec h3{margin:0 0 8px;font-size:19px}.ep-sec p,.ep-sec li{line-height:1.6;font-size:16px}
+.ep-method{padding-left:20px}.ep-method li{margin:6px 0}
+.ep-tips li{margin:8px 0}
+.ep-passage{background:#f8fafc;border-left:4px solid #94a3b8;padding:10px 12px;margin:8px 0;line-height:1.65;font-size:16px;border-radius:6px}
+.ep-passage u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:700}
+.ep-q{font-weight:700;margin:10px 0 6px}
+.ep-choices{list-style:none;padding:0;margin:6px 0}.ep-choices li{padding:8px 10px;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0}
+.ep-choices li.right{border-color:#059669;background:#ecfdf5}
+.ep-opts,.ep-yt-choices{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.ep-choice{display:block;width:100%;box-sizing:border-box;text-align:left;padding:11px 12px;border:2px solid #e5e7eb;border-radius:12px;background:#fff;font:inherit;font-size:16px;line-height:1.5;color:inherit;cursor:pointer}
+.ep-choice:hover:not(:disabled){border-color:#93c5fd}
+.ep-choice.sel{border-color:#1d4ed8;background:#eff6ff}
+.ep-choice.wrong{border-color:#dc2626;background:#fef2f2;opacity:.8}
+.ep-choice.right{border-color:#059669;background:#ecfdf5}
+.ep-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ep-fb{margin:10px 0;padding:12px 14px;border-radius:12px;line-height:1.55}
+.ep-fb.ok{background:#ecfdf5;border:1px solid #059669}.ep-fb.no{background:#fef2f2;border:1px solid #dc2626}.ep-fb.show{background:#fffbeb;border:1px solid #d97706}
+.ep-hint{background:#fff;border:1px dashed #94a3b8;border-radius:8px;padding:8px 10px;margin:8px 0 0}
+.ep-why{list-style:none;padding:0;margin:8px 0}.ep-why li{padding:8px 10px;border-radius:8px;margin:6px 0;background:#fff;border:1px solid #e5e7eb;font-size:15px}
+.ep-why li.right{border-color:#059669;background:#f0fdf4}.ep-why li.wrongpick{border-color:#dc2626;background:#fef2f2}
+.ep-why li span{color:#475569}
+.ep-dots{display:flex;gap:8px;margin:2px 0 6px}
+.ep-dots span{width:14px;height:14px;border-radius:50%;border:2px solid #cbd5e1;background:#fff}
+.ep-dots span.cur{border-color:#1d4ed8}.ep-dots span.ok{background:#059669;border-color:#059669}.ep-dots span.miss{background:#f59e0b;border-color:#f59e0b}
+.ep-count{font-size:14px;color:#64748b;margin:0 0 6px}
+.ep-wstep{display:flex;gap:10px;margin:10px 0;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e5e7eb}
+.ep-wn{flex:none;width:26px;height:26px;border-radius:50%;background:#1d4ed8;color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.ep-nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin:14px 0}
+.ep-score{font-size:22px;font-weight:700}
+.ep-review.ok{border-color:#059669}.ep-review.no{border-color:#dc2626}
+@media (max-width:520px){.ep-sec{padding:12px}.ep-choice{font-size:15.5px}}
