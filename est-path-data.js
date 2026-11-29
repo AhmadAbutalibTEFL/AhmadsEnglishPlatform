@@ -822,6 +822,89 @@
    "hint": "What does “absently” tell you about his mind?",
    "skill": "tone"
   },
+  "structure-1": {
+   "source": "EST I HS Literacy, March 2026, Module 3, Question 11",
+   "passage": "R. L. Stevenson was born on 13th November 1850, the very year of the death of his grandfather, Robert Stevenson, whom he has so finely celebrated. As a mere child he gave token of his character. As soon as he could read, he was keen for books, and, before very long, had read all the story-books he could lay hands on; and, when the stock ran out, he would go and look in at all the shop windows within reach, and try to piece out the stories from the bits exposed in open pages and the woodcuts.",
+   "q": "Which of the following best describes the point of view in the passage?",
+   "c": [
+    "First-person, based on personal memories of Stevenson",
+    "Second-person, addressing Stevenson directly",
+    "Third-person, with admiration for Stevenson’s childhood character",
+    "Third-person, offering a neutral and detached account of facts"
+   ],
+   "a": 2,
+   "why": [
+    "There is no “I” or “my”. The author is not telling personal memories.",
+    "There is no “you” speaking to Stevenson. It is not second-person.",
+    "Correct. It is told about “he” (third-person), and phrases such as “so finely celebrated” and “keen for books” show admiration.",
+    "It is third-person, but the warm wording is not neutral or detached."
+   ],
+   "hint": "Who is speaking: “I”, “you” or “he”? Is the author neutral or warm?",
+   "skill": "structure"
+  },
+  "structure-2": {
+   "source": "EST I HS Literacy, January 2026, Module 2, Question 10",
+   "passage": "The city of Epidamnus stands on the right of the entrance of the Ionic Gulf. Its vicinity is inhabited by the Taulantians, an Illyrian people. The place is a colony from Corcyra, founded by Phalius, son of Eratocleides, of the family of the Heraclids, who had according to ancient usage been summoned for the purpose from Corinth, the mother country. The colonists were joined by some Corinthians, and others of the Dorian race. Now, as time went on, the city of Epidamnus became great and populous; but falling a prey to factions arising, it is said, from a war with her neighbors the barbarians, she became much enfeebled, and lost a considerable amount of her power. The last act before the war was the expulsion of the nobles by the people. The exiled party joined the barbarians, and proceeded to plunder those in the city by sea and land; and the Epidamnians, finding themselves hard pressed, sent ambassadors to Corcyra beseeching their mother country not to allow them to perish, but to make up matters between them and the exiles, and to rid them of the war with the barbarians. The ambassadors seated themselves in the temple of Hera as suppliants, and made the above requests to the Corcyraeans. But the Corcyraeans refused to accept their supplication, and they were dismissed without having effected anything. When the Epidamnians found that no help could be expected from Corcyra, they were in a strait what to do next. So they sent to Delphi and inquired of the God whether they should deliver their city to the Corinthians and endeavor to obtain some assistance from their founders. The answer he gave them was to deliver the city and place themselves under Corinthian protection. So the Epidamnians went to Corinth and delivered over the colony in obedience to the commands of the oracle. They showed that their founder came from Corinth, and revealed the answer of the god; and they begged them not to allow them to perish, but to assist them. This the Corinthians consented to do. Believing the colony to belong as much to themselves as to the Corcyraeans, they felt it to be a kind of duty to undertake their protection. Besides, they hated the Corcyraeans for their contempt of the mother country. Instead of meeting with the usual honors accorded to the parent city by every other colony at public assemblies, such as precedence at sacrifices, Corinth found herself treated with contempt by a power which, in point of wealth, could stand comparison with any, even of the richest, communities in Hellas, which possessed great military strength, and which sometimes could not repress a pride in the high naval position of an island whose nautical renown dated from the days of its old inhabitants, the Phaeacians. This was one reason of the care that they lavished on their fleet, which became very efficient; indeed, they began the war with a force of a hundred and twenty galleys.",
+   "q": "Whose perspective are the events in the passage told from?",
+   "c": [
+    "The narrator",
+    "Epidamnians",
+    "Corinthians",
+    "Epidamnians and Corinthians"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. A narrator tells the events and reports what each side did. The story is not told by the Epidamnians or the Corinthians.",
+    "The passage describes what the Epidamnians did from outside. It does not speak as them.",
+    "The passage describes the Corinthians from outside. It does not speak as them.",
+    "The narrator reports both sides. He is not either side."
+   ],
+   "hint": "Does anyone in the passage say “I” or “we”, or does someone outside tell the story?",
+   "long": true,
+   "skill": "structure"
+  },
+  "structure-3": {
+   "source": "EST I HS Literacy, January 2026, Module 2, Question 15",
+   "passage": "Good articulation is of prime importance. Nothing will contribute more to secure this valuable quality than the separation of words into their elements of sound and continued practice on each element as thus isolated. Phonetic shorthand affords a good means for making such analysis, or the same purpose may be accomplished by means of the marks of pronunciation found in any dictionary. As we practice these elements of sound we will discover the exact nature of any defect of articulation we may suffer from, and can drill upon the sounds that are difficult until they become easy. When we have thus learned to pronounce these few elements—not much above forty in number—and can follow them into all their combinations, we have mastered the alphabet of utterance. It will also contribute greatly to strengthen the voice and make it pliable, if we continue the same practice on these elements at different degrees of elevation on the musical scale until we can utter each one in full, round distinctness, at any pitch from the deepest bass to the shrillest note ever used in speech. This will bring all varieties of modulation within easy reach. Practice on these elements is also a very effective mode of strengthening weak voices. By pronouncing them one by one, with gradually increasing force, the degree of loudness we can attain at any pitch, will be greatly extended. The amount of improvement that may be made would be incredible if it were not so often exemplified. Every teacher of elocution can testify of students, the power of whose voices has thus been multiplied many fold; and almost equal advantages may be reaped in persevering private practice. Following on the same line, we may learn to enunciate the elements, and especially the short vowels, in a quick, sharp tone, more rapidly than the ticking of a watch, and with the clearness of a bell. This will enable the speaker to avoid drawling, and be very fast when desirable, without falling into indistinctness. Then, by an opposite process, other sounds, especially the long vowels, may be prolonged with every degree of force from the faintest to the fullest. Perseverance in these two exercises will so improve the voice that no hall will be too large for its compass. The differing extension of sounds, as well as their pitch and variations in force, constitute the perspective of speech and give it an agreeable variety, like the mingling of light and shade in a well-executed picture. The opposite of this, a dull, dead uniformity, with each word uttered in the same key, with the same force, and at the same degree of speed, becomes nearly unbearable; while perpetual modulation, reflecting in each rise and fall, each storm and calm of sound, the living thought within, is the perfection of nature, which the best art can only copy. All vocal exercises are of an essentially preparatory character. In the moment of speech details may safely be left to the impulse of nature. Supply the capability by previous discipline, and then allow passion to clothe itself in the most natural forms. There is such a vital connection between emotion and the tones of voice, that emphasis and inflection will be as spontaneous, on the part of the disciplined speaker, as breathing. Rules remembered in the act of speaking tend to destroy all life and freshness of utterance. When bad habits have been corrected, the voice made supple and strong, confidence attained, and deep feeling evoked in the speaker’s breast, there will be little need to care for the minutiæ of elocution. The child that is burnt needs no instruction in the mode of crying out. Let nature have her way, untrammeled by art, and all feelings will dominate the voice and cause every hearer to recognize their nature and participate in them. In this way we may not attain the brilliancy of theatric clap-trap, but we will be able to give “the touch of nature that makes the whole world kin.”",
+   "q": "Which structure best describes the passage?",
+   "c": [
+    "Chronological, tracing the history of elocution through time",
+    "Problem-solution, showing how emotional expression can compensate for vocal weakness",
+    "Narrative, recounting personal anecdotes of public speaking",
+    "Cause-and-effect, showing how practice on elements leads to vocal strength and flexibility"
+   ],
+   "a": 3,
+   "why": [
+    "The passage is not a history of elocution over time.",
+    "The passage is about practice for the voice. Emotional expression is not offered as a way to make up for a weak voice.",
+    "The passage gives no personal stories.",
+    "Correct. Practising the sounds (cause) leads to a stronger, more flexible voice (effect)."
+   ],
+   "hint": "What does the passage say practice leads to?",
+   "long": true,
+   "skill": "structure"
+  },
+  "structure-4": {
+   "source": "EST I HS Literacy, January 2026, Module 2, Question 17",
+   "passage": "Good articulation is of prime importance. Nothing will contribute more to secure this valuable quality than the separation of words into their elements of sound and continued practice on each element as thus isolated. Phonetic shorthand affords a good means for making such analysis, or the same purpose may be accomplished by means of the marks of pronunciation found in any dictionary. As we practice these elements of sound we will discover the exact nature of any defect of articulation we may suffer from, and can drill upon the sounds that are difficult until they become easy. When we have thus learned to pronounce these few elements—not much above forty in number—and can follow them into all their combinations, we have mastered the alphabet of utterance. It will also contribute greatly to strengthen the voice and make it pliable, if we continue the same practice on these elements at different degrees of elevation on the musical scale until we can utter each one in full, round distinctness, at any pitch from the deepest bass to the shrillest note ever used in speech. This will bring all varieties of modulation within easy reach. Practice on these elements is also a very effective mode of strengthening weak voices. By pronouncing them one by one, with gradually increasing force, the degree of loudness we can attain at any pitch, will be greatly extended. The amount of improvement that may be made would be incredible if it were not so often exemplified. Every teacher of elocution can testify of students, the power of whose voices has thus been multiplied many fold; and almost equal advantages may be reaped in persevering private practice. Following on the same line, we may learn to enunciate the elements, and especially the short vowels, in a quick, sharp tone, more rapidly than the ticking of a watch, and with the clearness of a bell. This will enable the speaker to avoid drawling, and be very fast when desirable, without falling into indistinctness. Then, by an opposite process, other sounds, especially the long vowels, may be prolonged with every degree of force from the faintest to the fullest. Perseverance in these two exercises will so improve the voice that no hall will be too large for its compass. The differing extension of sounds, as well as their pitch and variations in force, constitute the perspective of speech and give it an agreeable variety, like the mingling of light and shade in a well-executed picture. The opposite of this, a dull, dead uniformity, with each word uttered in the same key, with the same force, and at the same degree of speed, becomes nearly unbearable; while perpetual modulation, reflecting in each rise and fall, each storm and calm of sound, the living thought within, is the perfection of nature, which the best art can only copy. All vocal exercises are of an essentially preparatory character. In the moment of speech details may safely be left to the impulse of nature. Supply the capability by previous discipline, and then allow passion to clothe itself in the most natural forms. There is such a vital connection between emotion and the tones of voice, that emphasis and inflection will be as spontaneous, on the part of the disciplined speaker, as breathing. Rules remembered in the act of speaking tend to destroy all life and freshness of utterance. When bad habits have been corrected, the voice made supple and strong, confidence attained, and deep feeling evoked in the speaker’s breast, there will be little need to care for the minutiæ of elocution. The child that is burnt needs no instruction in the mode of crying out. Let nature have her way, untrammeled by art, and all feelings will dominate the voice and cause every hearer to recognize their nature and participate in them. In this way we may not attain the brilliancy of theatric clap-trap, but we will be able to give “the touch of nature that makes the whole world kin.”",
+   "q": "How does the author support the claim that vocal improvement through practice is significant?",
+   "c": [
+    "By providing scientific research to support the argument",
+    "By referencing commonly known public speakers",
+    "By referring to testimonies from experienced elocution teachers",
+    "By explaining the anatomy of the vocal cords"
+   ],
+   "a": 2,
+   "why": [
+    "The passage gives no scientific research.",
+    "The passage does not name any well-known speakers.",
+    "Correct. “Every teacher of elocution can testify of students, the power of whose voices has thus been multiplied many fold.”",
+    "The passage does not explain the anatomy of the vocal cords."
+   ],
+   "hint": "Look for who “can testify” in the passage.",
+   "long": true,
+   "skill": "structure"
+  },
   "central-1": {
    "source": "EST I HS Literacy, May 2026, Module 3, Question 20",
    "passage": "As an equestrian, none approached him. Not only was he a graceful rider, but his marvelous superiority in all those feats of horsemanship which require the nicest eye, the steadiest hand, and the greatest efforts of muscular power, was the theme of all who knew him. Touching his horse’s shoulder with his chest, he would place one hand on its back, and vault over to the other side.",
@@ -3147,6 +3230,133 @@
     "tone-3"
    ]
   },
+  "structure": {
+   "unit": 3,
+   "title": "Structure and point of view",
+   "skill": "Reading",
+   "credit": "Topic follows Erica Meltzer, The Complete Guide to SAT Reading (3rd ed.), Chapter 10 “Structure and Point of View”, p. 255.",
+   "lead": "These questions ask who is telling the story, and how the passage is built. Notice “I”, “you” or “he”, and notice the order of ideas: time, cause and effect, claim and proof.",
+   "article": [
+    {
+     "h": "Point of view: who is speaking?",
+     "list": [
+      "<b>First-person</b>: <i>I, we, my</i>. The speaker is in the story.",
+      "<b>Second-person</b>: <i>you</i>. The writer speaks to the reader.",
+      "<b>Third-person</b>: <i>he, she, they</i>. Someone outside tells it."
+     ]
+    },
+    {
+     "h": "Attitude of the writer",
+     "p": [
+      "A third-person writer can still show feeling. Words like <i>finely</i> or <i>dreadful</i> show opinion. Plain facts show a neutral view."
+     ]
+    },
+    {
+     "h": "Common structures",
+     "list": [
+      "<b>Chronological</b>: events in time order.",
+      "<b>Cause and effect</b>: this leads to that.",
+      "<b>Problem and solution</b>: a difficulty, then an answer.",
+      "<b>Compare and contrast</b>: two things side by side.",
+      "<b>Claim and support</b>: a point, then proof."
+     ]
+    },
+    {
+     "h": "How the author supports a claim",
+     "p": [
+      "Look for the kind of support: numbers, a quotation, an expert, an example. The answer names what is actually in the passage."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Find the pronouns",
+       "I, you, or he/she/they?"
+      ],
+      [
+       "Find the pattern of ideas",
+       "Time, cause and effect, problem and solution?"
+      ],
+      [
+       "Match the name",
+       "Choose the choice that fits what is on the page."
+      ],
+      [
+       "Reject what is missing",
+       "If a choice names research, anecdotes or experts that are not there, cross it out."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "I got up early. I walked to the station and bought a ticket. Then I waited for the train.",
+    "q": "What is the point of view?",
+    "c": [
+     "First-person",
+     "Second-person",
+     "Third-person"
+    ],
+    "a": 0,
+    "why": "The writer says “I” about their own actions."
+   },
+   "tips": [
+    "Find the pronouns: I or we is first-person, you is second-person, he, she or they is third-person.",
+    "Third-person writing can still show feeling through word choice.",
+    "Time words (<i>then, next, later</i>) mean chronological.",
+    "Words like <i>because, so, leads to</i> mean cause and effect.",
+    "Cross out choices that name support that is not in the passage.",
+    "If two answers look right, check which one the passage actually does."
+   ],
+   "worked": {
+    "title": "Worked example: cause and effect",
+    "source": "EST I HS Literacy, January 2026, Module 2, Question 15",
+    "passage": "Good articulation is of prime importance. Nothing will contribute more to secure this valuable quality than the separation of words into their elements of sound and continued practice on each element as thus isolated. Phonetic shorthand affords a good means for making such analysis, or the same purpose may be accomplished by means of the marks of pronunciation found in any dictionary. As we practice these elements of sound we will discover the exact nature of any defect of articulation we may suffer from, and can drill upon the sounds that are difficult until they become easy. When we have thus learned to pronounce these few elements—not much above forty in number—and can follow them into all their combinations, we have mastered the alphabet of utterance. It will also contribute greatly to strengthen the voice and make it pliable, if we continue the same practice on these elements at different degrees of elevation on the musical scale until we can utter each one in full, round distinctness, at any pitch from the deepest bass to the shrillest note ever used in speech. This will bring all varieties of modulation within easy reach. Practice on these elements is also a very effective mode of strengthening weak voices. By pronouncing them one by one, with gradually increasing force, the degree of loudness we can attain at any pitch, will be greatly extended. The amount of improvement that may be made would be incredible if it were not so often exemplified. Every teacher of elocution can testify of students, the power of whose voices has thus been multiplied many fold; and almost equal advantages may be reaped in persevering private practice. Following on the same line, we may learn to enunciate the elements, and especially the short vowels, in a quick, sharp tone, more rapidly than the ticking of a watch, and with the clearness of a bell. This will enable the speaker to avoid drawling, and be very fast when desirable, without falling into indistinctness. Then, by an opposite process, other sounds, especially the long vowels, may be prolonged with every degree of force from the faintest to the fullest. Perseverance in these two exercises will so improve the voice that no hall will be too large for its compass. The differing extension of sounds, as well as their pitch and variations in force, constitute the perspective of speech and give it an agreeable variety, like the mingling of light and shade in a well-executed picture. The opposite of this, a dull, dead uniformity, with each word uttered in the same key, with the same force, and at the same degree of speed, becomes nearly unbearable; while perpetual modulation, reflecting in each rise and fall, each storm and calm of sound, the living thought within, is the perfection of nature, which the best art can only copy. All vocal exercises are of an essentially preparatory character. In the moment of speech details may safely be left to the impulse of nature. Supply the capability by previous discipline, and then allow passion to clothe itself in the most natural forms. There is such a vital connection between emotion and the tones of voice, that emphasis and inflection will be as spontaneous, on the part of the disciplined speaker, as breathing. Rules remembered in the act of speaking tend to destroy all life and freshness of utterance. When bad habits have been corrected, the voice made supple and strong, confidence attained, and deep feeling evoked in the speaker’s breast, there will be little need to care for the minutiæ of elocution. The child that is burnt needs no instruction in the mode of crying out. Let nature have her way, untrammeled by art, and all feelings will dominate the voice and cause every hearer to recognize their nature and participate in them. In this way we may not attain the brilliancy of theatric clap-trap, but we will be able to give “the touch of nature that makes the whole world kin.”",
+    "q": "Which structure best describes the passage?",
+    "c": [
+     "Chronological, tracing the history of elocution through time",
+     "Problem-solution, showing how emotional expression can compensate for vocal weakness",
+     "Narrative, recounting personal anecdotes of public speaking",
+     "Cause-and-effect, showing how practice on elements leads to vocal strength and flexibility"
+    ],
+    "a": 3,
+    "steps": [
+     "<b>Read the passage idea.</b> Practising the sounds of speech makes the voice stronger and more flexible.",
+     "<b>Look for the pattern.</b> Practice is the cause. A better voice is the effect.",
+     "<b>Check A.</b> No history. <b>B.</b> Emotional expression is not offered as a fix. <b>C.</b> No personal stories.",
+     "<b>Check D.</b> Cause and effect.",
+     "<b>Answer: D.</b>"
+    ],
+    "long": true
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\"><span data-s=\"1\" data-k=\"mark\">I</span> got up early. <span data-s=\"1\" data-k=\"mark\">I</span> walked to the station and bought a ticket.</p><div class=\"ep-qx-tags\"><span data-s=\"2\" data-k=\"show\">I = the speaker is in the story</span><span data-s=\"3\" data-k=\"show\">first-person</span></div><p class=\"ep-qx-check\" data-s=\"4\" data-k=\"show\">Point of view: <b>first-person</b>. ✓</p>",
+    "steps": [
+     [
+      "Find the pronoun",
+      "<b>I</b> is highlighted."
+     ],
+     [
+      "Who is speaking?",
+      "The writer, about their own actions."
+     ],
+     [
+      "Name it",
+      "I means first-person."
+     ],
+     [
+      "Check",
+      "No “you”, no “he”. First-person."
+     ]
+    ]
+   },
+   "bank": [
+    "structure-1",
+    "structure-2",
+    "structure-3",
+    "structure-4"
+   ]
+  },
   "central": {
    "unit": 2,
    "title": "Central ideas and summary",
@@ -4768,7 +4978,8 @@
      "id": "tone"
     },
     {
-     "t": "Structure and point of view"
+     "t": "Structure and point of view",
+     "id": "structure"
     }
    ]
   },
