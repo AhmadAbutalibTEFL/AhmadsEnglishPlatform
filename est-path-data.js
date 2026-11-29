@@ -1159,6 +1159,206 @@
    ],
    "hint": "A list needs one thing between items. What is it? Does a colon belong in the middle of a sentence?",
    "skill": "colons-dashes"
+  },
+  "parallel-1": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 14",
+   "passage": "Gray thought he perceived indications of the mouth of a river, but he was unable to ascertain the fact, in consequence of his vessel having grounded and been attacked, <u>kill one of his men and wounding the mate.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "killed one of his men and wounding the mate",
+    "killing one of his men and wounding the mate",
+    "killing one of his men and wounded the mate"
+   ],
+   "a": 2,
+   "why": [
+    "“Kill” is the base verb. The list needs the same form as “wounding”.",
+    "“Killed” and “wounding” are different forms. A list must match.",
+    "Correct. “Killing one of his men and wounding the mate”: both items end in -ing.",
+    "“Killing” and “wounded” are different forms. They must match."
+   ],
+   "hint": "Two actions are joined by “and”. Do their endings match?",
+   "skill": "parallel"
+  },
+  "parallel-2": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 29",
+   "passage": "Beyond the limits of every vortex extend radial or tangential, polar or equatorial, streams of space; these must extend without limit until <u>deflected or neutralize</u> by other conditions.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "deflecting and neutralizing",
+    "deflected and neutral",
+    "deflected or neutralized"
+   ],
+   "a": 3,
+   "why": [
+    "“Neutralize” does not match “deflected”. After “until” both verbs need the same form.",
+    "“Until deflecting” does not fit the sentence. The streams are acted on, so past participles are needed.",
+    "“Neutral” is an adjective, not a verb. It cannot match “deflected”.",
+    "Correct. “Deflected or neutralized”: two matching past participles."
+   ],
+   "hint": "The two words are joined by “or”. Which choice gives both the same form?",
+   "skill": "parallel"
+  },
+  "parallel-3": {
+   "source": "EST I HS Literacy, January 2026, Module 1, Question 31",
+   "passage": "From the north-east spur of the table-land, out of vast lakes (Ukerewe), fed from the glaciers and snows of huge mountains <u>lying under the equator and passing through the lower lake Mwutan,</u> flows the western arm of the Nile, the White Nile, Bahr-el-Abiad.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "lying under the equator and passed through the lower lake Mwutan",
+    "lying under the equator and pass through the lower lake Mwutan",
+    "lies under the equator and passing through the lower lake Mwutan"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “Lying” and “passing” are both -ing words joined by “and”.",
+    "“Lying” and “passed” do not match.",
+    "“Lying” and “pass” do not match.",
+    "“Lies” and “passing” do not match, and “mountains lies” does not agree."
+   ],
+   "hint": "Two describing actions are joined by “and”. Which choice gives both the same form?",
+   "skill": "parallel"
+  },
+  "parallel-4": {
+   "source": "EST I HS Literacy, January 2026, Module 3, Question 1",
+   "passage": "We whizzed up Fifth Avenue for several &quot;blocks&quot; (as she called them), <u>turns into an expensive-looking side street, and stopping before one of the most enormous buildings I ever saw in my life.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "turned into an expensive-looking side street, and stops before one of the most enormous buildings I ever saw in my life",
+    "turning into an expensive-looking side street, and stopped before one of the most enormous buildings I ever saw in my life",
+    "turned into an expensive-looking side street, and stopped before one of the most enormous buildings I ever saw in my life"
+   ],
+   "a": 3,
+   "why": [
+    "“Turns” and “stopping” do not match, and neither matches “whizzed”.",
+    "“Turned” is right, but “stops” does not match it.",
+    "“Turning” and “stopped” do not match each other.",
+    "Correct. “We whizzed…, turned… and stopped…”: three past tense actions in a row."
+   ],
+   "hint": "The sentence starts with “whizzed”. The other actions should match its tense.",
+   "skill": "parallel"
+  },
+  "parallel-5": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 4",
+   "passage": "They got down from all sides, <u>rubbed knees and stretch arms.</u>",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "rubbing knees and stretching arms",
+    "rub knees and stretching arms",
+    "rubbing knees and stretched arms"
+   ],
+   "a": 1,
+   "why": [
+    "“Rubbed” and “stretch” do not match.",
+    "Correct. “Rubbing knees and stretching arms”: both end in -ing.",
+    "“Rub” and “stretching” do not match.",
+    "“Rubbing” and “stretched” do not match."
+   ],
+   "hint": "Two actions are joined by “and”. Do they have the same ending?",
+   "skill": "parallel"
+  },
+  "parallel-6": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 20",
+   "passage": "When these sheep were <u>well selected and properly bred,</u> there was rapid and satisfactory improvement, and from such flocks, mixed with some of the more recently improved varieties, have sprung many valuable animals.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "well select and properly bred",
+    "well selecting and properly breed",
+    "well selected and properly breeding"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “Well selected and properly bred”: both are past participles.",
+    "“Select” and “bred” do not match.",
+    "“Selecting” and “breed” do not match.",
+    "“Selected” and “breeding” do not match."
+   ],
+   "hint": "The two words after “were” are joined by “and”. Which choice matches both?",
+   "skill": "parallel"
+  },
+  "parallel-7": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 25",
+   "passage": "Populations which have <u>developed and submit</u> themselves to no great men, not only can exist, but have existed, so do exist today.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "developed and submitted",
+    "develop and submitting",
+    "developing and submit"
+   ],
+   "a": 1,
+   "why": [
+    "“Developed” and “submit” do not match.",
+    "Correct. “Have developed and submitted”: both follow “have” in the same form.",
+    "“Develop” and “submitting” do not match, and neither works after “have”.",
+    "“Developing” and “submit” do not match."
+   ],
+   "hint": "After “have”, which form do both verbs need?",
+   "skill": "parallel"
+  },
+  "parallel-8": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 26",
+   "passage": "Populations which have developed and submit themselves to no great men, <u>not only can exist,</u> but have existed, so do exist today.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "can only not exist",
+    "not can exist only",
+    "only not can exist"
+   ],
+   "a": 0,
+   "why": [
+    "Correct. “Not only can exist, but have existed”: the pair “not only… but” is complete and in the right order.",
+    "“Can only not exist” scrambles the words and changes the meaning.",
+    "“Not can exist only” is not a real order of words.",
+    "“Only not can exist” is not a real order of words either."
+   ],
+   "hint": "Which choice keeps the pair “not only … but” in a natural order?",
+   "skill": "parallel"
+  },
+  "parallel-9": {
+   "source": "EST I HS Literacy, May 2026, Module 1, Question 23",
+   "passage": "Kendrick engaged in various speculations, one of which was the collection and transportation to China, of the odoriferous wood called &quot;sandal,&quot; <u>when</u> grows in many of the tropical islands of the Pacific and is in great demand throughout the Celestial Empire.",
+   "q": "Which option is the most grammatically correct?",
+   "c": [
+    "NO CHANGE",
+    "whose",
+    "which",
+    "where"
+   ],
+   "a": 2,
+   "why": [
+    "“When” is for time. The sentence is about a kind of wood, not a time.",
+    "“Whose” shows belonging. Nothing here belongs to the wood.",
+    "Correct. “Which” refers to a thing, the wood called “sandal”.",
+    "“Where” is for places. The sentence is about a wood, not a place."
+   ],
+   "hint": "What does the word refer to: a person, a place, a time or a thing?",
+   "skill": "parallel"
+  },
+  "parallel-10": {
+   "source": "EST I HS Literacy, March 2026, Module 1, Question 14",
+   "passage": "Before the introduction of the improved European breeds, during the present century, our sheep were generally a hardy, long-legged, coarse, open-fleeced animal, which yielded, according to attention and feed, from 1½ to 4 lbs. of indifferent wool. We have seen numerous flocks within the last 20 years of the pure- bred native, <u>where</u> bellies were entirely destitute of wool, and sometimes the whole carcass was bare, except a mere strip or ridge like a mane reaching from the head to the tail.",
+   "q": "Which word works best in this context?",
+   "c": [
+    "NO CHANGE",
+    "what",
+    "who’s",
+    "whose"
+   ],
+   "a": 3,
+   "why": [
+    "“Where” is for places. The sheep are not a place.",
+    "“What” does not link a describing part to “native” sheep.",
+    "“Who’s” means “who is”. “Who is bellies” makes no sense.",
+    "Correct. The bellies belong to the sheep, and “whose” shows belonging."
+   ],
+   "hint": "Whose bellies? Does the belly belong to the sheep?",
+   "skill": "parallel"
   }
  },
  "lessons": {
@@ -2112,6 +2312,155 @@
     "colons-dashes-3",
     "colons-dashes-4"
    ]
+  },
+  "parallel": {
+   "unit": 5,
+   "title": "Parallel structure and who/which/whose",
+   "skill": "Grammar",
+   "credit": "Topic follows Erica Meltzer, The Ultimate Guide to SAT Grammar, Chapter 16–19 “Parallel Structure, Word Pairs and Relative Pronouns”, p. 193.",
+   "lead": "Two big ideas fit in this lesson. First, items in a list must have the same form. Second, the little words who, which, whose and where have clear jobs. Both are quick points once you know the pattern.",
+   "article": [
+    {
+     "h": "Parallel structure: matching forms",
+     "p": [
+      "When you join items with <b>and</b>, <b>or</b> or <b>but</b>, or put them in a list, give them the same grammar form."
+     ],
+     "list": [
+      "Wrong: <i>She likes swimming, to read, and dances.</i>",
+      "Right: <i>She likes swimming, reading, and dancing.</i>"
+     ]
+    },
+    {
+     "h": "How to find the pattern",
+     "p": [
+      "Find the joining word (<i>and, or, but</i>). Look at the item next to it. Make the item you are testing look like it: same ending (<i>-ing</i>, <i>-ed</i>) or same form."
+     ]
+    },
+    {
+     "h": "Word pairs",
+     "list": [
+      "<b>not only … but also</b>",
+      "<b>either … or</b>, <b>neither … nor</b>",
+      "<b>both … and</b>"
+     ],
+     "p": [
+      "Use the pair exactly. Do not mix them (<i>either … nor</i> is wrong). What follows each half must match."
+     ]
+    },
+    {
+     "h": "Who, whom, which, whose, where",
+     "list": [
+      "<b>who</b>: people (<i>the teacher who helped me</i>)",
+      "<b>which</b>: things (<i>the book, which was old</i>)",
+      "<b>whose</b>: belonging (<i>the child whose book</i>)",
+      "<b>where</b>: places (<i>the town where I live</i>)",
+      "<b>when</b>: times (<i>the day when we met</i>)"
+     ]
+    },
+    {
+     "h": "Whose or who’s?",
+     "p": [
+      "<i>Who’s</i> means “who is”. <i>Whose</i> shows belonging. Say “who is” in the sentence. If it does not fit, use <i>whose</i>."
+     ]
+    },
+    {
+     "h": "The method",
+     "steps": [
+      [
+       "Find the joining word",
+       "<i>and, or, but</i>, or a pair like <i>not only … but</i>."
+      ],
+      [
+       "Look at the matching item",
+       "What form does it have?"
+      ],
+      [
+       "Match the form",
+       "Same ending, same type of word."
+      ],
+      [
+       "For who/which/whose, ask: what does it refer to?",
+       "Person, thing, belonging, place or time."
+      ]
+     ]
+    }
+   ],
+   "yourTurn": {
+    "passage": "The students enjoyed <u>reading, to write,</u> and drawing.",
+    "q": "Which choice keeps the list parallel?",
+    "c": [
+     "reading, writing,",
+     "reading, to write,",
+     "read, writing,"
+    ],
+    "a": 0,
+    "why": "“Drawing” ends in -ing, so the other items should too: reading, writing, and drawing."
+   },
+   "tips": [
+    "Find the joining word (<i>and, or, but</i>) and match the form on the other side.",
+    "Same ending: <i>-ing</i> with <i>-ing</i>, <i>-ed</i> with <i>-ed</i>.",
+    "Word pairs must be complete and in order: <i>not only … but also</i>.",
+    "<i>Who</i> is for people. <i>Which</i> is for things. <i>Whose</i> is for belonging.",
+    "<i>Where</i> is for places. <i>When</i> is for times.",
+    "<i>Who’s</i> = who is. If “who is” does not fit, you need <i>whose</i>."
+   ],
+   "worked": {
+    "title": "Worked example: matching the list",
+    "source": "EST I HS Literacy, March 2026, Module 1, Question 4",
+    "passage": "They got down from all sides, <u>rubbed knees and stretch arms.</u>",
+    "q": "Which option is the most grammatically correct?",
+    "c": [
+     "NO CHANGE",
+     "rubbing knees and stretching arms",
+     "rub knees and stretching arms",
+     "rubbing knees and stretched arms"
+    ],
+    "a": 1,
+    "steps": [
+     "<b>Find the joining word.</b> “They rubbed knees ___ and ___ arms.” The joining word is <b>and</b>.",
+     "<b>Look at the choices.</b> Both items in the pair must have the same ending, so compare each pair.",
+     "<b>Match endings.</b> B: rubbing / stretching. Both -ing. A: rubbed / stretch. C: rub / stretching. D: rubbing / stretched. All are mixed.",
+     "<b>Check the sentence.</b> “They got down from all sides, rubbing knees and stretching arms.” It reads smoothly.",
+     "<b>Answer: B.</b>"
+    ]
+   },
+   "quick": {
+    "html": "<p class=\"ep-qx-p ep-qx-big\">The students enjoyed <span data-s=\"1\" data-k=\"mark\">reading</span>, <span data-s=\"2\" data-k=\"circle\">to write</span>, and <span data-s=\"1\" data-k=\"mark\">drawing</span>.</p><div class=\"ep-qx-tags\"><span data-s=\"3\" data-k=\"show\">reading, drawing end in -ing</span><span data-s=\"4\" data-k=\"show\">to write does not match</span></div><p class=\"ep-qx-check\" data-s=\"5\" data-k=\"show\">The students enjoyed reading, <b>writing</b>, and drawing. ✓</p>",
+    "steps": [
+     [
+      "Find the list",
+      "<b>reading</b>, <b>to write</b>, and <b>drawing</b> are joined as a list."
+     ],
+     [
+      "Spot the odd one",
+      "<b>to write</b> is circled."
+     ],
+     [
+      "Look at the matching items",
+      "<b>Reading</b> and <b>drawing</b> end in -ing."
+     ],
+     [
+      "It does not match",
+      "<b>to write</b> breaks the pattern."
+     ],
+     [
+      "Fix it",
+      "<b>writing</b>. Now all three match."
+     ]
+    ]
+   },
+   "bank": [
+    "parallel-1",
+    "parallel-2",
+    "parallel-3",
+    "parallel-4",
+    "parallel-5",
+    "parallel-6",
+    "parallel-7",
+    "parallel-8",
+    "parallel-9",
+    "parallel-10"
+   ]
   }
  },
  "units": [
@@ -2208,7 +2557,8 @@
      "id": "verbs"
     },
     {
-     "t": "Word pairs, parallel structure, relative pronouns"
+     "t": "Word pairs, parallel structure, relative pronouns",
+     "id": "parallel"
     }
    ]
   }
