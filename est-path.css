@@ -282,6 +282,11 @@
 #est-path-screen .ep-dots{max-width:520px}
 
 }
+#est-path-screen .ep-dl h3{margin:0 0 4px;font-size:15px}
+#est-path-screen .ep-dl p{margin:0 0 10px;font-size:13px;color:var(--mu)}
+#est-path-screen .ep-dl-row{display:flex;gap:8px;flex-wrap:wrap}
+#est-path-screen .ep-dl-btn{display:inline-block;padding:10px 14px;border-radius:12px;background:var(--pr,#2563eb);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+#est-path-screen .ep-dl-key{background:#fff;color:var(--pr,#2563eb);border:2px solid var(--pr,#2563eb)}
 
 
 section#est-path-screen.hero{background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important}

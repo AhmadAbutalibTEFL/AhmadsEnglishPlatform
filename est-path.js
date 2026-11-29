@@ -226,7 +226,7 @@
     function openLesson(id, step) {
         var l = D.lessons[id];
         var h = top(l.title, "Unit " + l.unit + " \u00b7 " + l.skill, "ep-home") + stepper(id, step) + '<main class="ep-main ep-in" id="ep-main">';
-        if (step === 0) h += lessonStep(l);
+        if (step === 0) h += lessonStep(l, id);
         else if (step === 1) h += tipsStep(id, l);
         else if (step === 2) h += workedStep(l);
         else if (step === 3) h += quickStep(l);
@@ -247,7 +247,7 @@
     }
 
     /* ---------- Step 1: Lesson (collapsible sections) ---------- */
-    function lessonStep(l) {
+    function lessonStep(l, id) {
         var h = '<div class="ep-two"><div class="ep-cA"><p class="ep-lead">' + l.lead + "</p>";
         h += '<div class="ep-tools"><button type="button" class="ep-link" id="ep-expand">Expand all</button><button type="button" class="ep-link" id="ep-collapse">Collapse all</button></div>';
         l.article.forEach(function (s, i) {
@@ -262,6 +262,11 @@
         h += '<section class="ep-card ep-your"><h3>Your turn</h3><div class="ep-passage">' + (/<u>/.test(yt.passage) ? yt.passage : esc(yt.passage)) + '</div><p class="ep-q">' + esc(yt.q) + '</p><div class="ep-opts">';
         yt.c.forEach(function (c, i) { h += '<button type="button" class="ep-choice" data-yt="' + i + '"><b>' + L4(i) + "</b><span>" + esc(c) + "</span></button>"; });
         h += '</div><div class="ep-fb" id="ep-yt-fb" hidden></div></section>';
+        if (id && l.bank && l.bank.length) {
+            h += '<section class="ep-card ep-dl"><h3>Homework PDFs</h3><p>All ' + l.bank.length + ' real EST questions for this lesson, ready to print.</p><div class="ep-dl-row">' +
+                '<a class="ep-dl-btn" href="pdfs/est-' + esc(id) + '-student.pdf" download>Student sheet (PDF)</a>' +
+                '<a class="ep-dl-btn ep-dl-key" href="pdfs/est-' + esc(id) + '-key.pdf" download>Teacher key (PDF)</a></div></section>';
+        }
         h += '<p class="ep-credit">' + esc(l.credit) + " Lesson text is original to this course.</p></aside></div>";
         return h;
     }
