@@ -1631,7 +1631,7 @@
   },
   "relevance-1": {
    "source": "EST I HS Literacy, May 2026, Module 1, Question 21",
-   "passage": "…to which the name of Vancouver’s Island has since been given, which it now retains. <u>Vancouver was a British commander who followed in the footsteps of the Americans a year later.</u> The injustice done to Kendrick by thus robbing him of the credit of his discovery is but one of many similar instances, the greatest of all being that by which our continent itself bears the name, not of Columbus, but of a subsequent navigator.",
+   "passage": "…to which the name of Vancouver's’ Island has since been given, which it now retains. <u>Vancouver was a British commander who followed in the footsteps of the Americans a year later.</u> The injustice done to Kendrick by thus robbing him of the credit of his discovery is but one of many similar instances, the greatest of all being that by which our continent itself bears the name, not of Columbus, but of a subsequent navigator.",
    "q": "The author is considering deleting the underlined sentence. Should it be kept or deleted?",
    "c": [
     "Kept, the sentence defines a term frequently used in the paragraph.",
@@ -1691,7 +1691,7 @@
   },
   "relevance-4": {
    "source": "EST I HS Literacy, May 2026, Module 1, Question 30",
-   "passage": "…these must extend without limit until deflected or neutralized by other conditions. Throughout all space, <u>just as in our own atmosphere, but vastly more slowly,</u> there must be an infinitude of movements in every direction.",
+   "passage": "…these must extend without limit until deflected or neutralize by other conditions. Throughout all space, <u>just as in our own atmosphere, but vastly more slowly,</u> there must be an infinitude of movements in every direction.",
    "q": "The author is considering deleting the underlined phrase. Should it be kept or deleted?",
    "c": [
     "Kept, it offers evidence about what is in space.",
@@ -1711,7 +1711,7 @@
   },
   "relevance-5": {
    "source": "EST I HS Literacy, May 2026, Module 1, Question 3",
-   "passage": "<u>Among the most remarkable of these fossils are the saber-tooth tiger and the great wolf.</u> Specimens of the wolf have been found which are among the largest known in either living or extinct species. This wolf differs from existing species in having a larger and heavier skull and jaws…",
+   "passage": "<u>Among the most remarkable of these fossils are the saber-tooth tiger and the great wolf.</u> Specimens of the wolf have been found which are among the largest known in either living or dying species. This wolf differs from existing species in having a larger and heavier skull and jaws…",
    "q": "Which of the following best introduces the paragraph?",
    "c": [
     "NO CHANGE",
