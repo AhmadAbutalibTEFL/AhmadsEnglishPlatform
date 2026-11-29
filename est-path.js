@@ -1,262 +1,433 @@
 /* =========================================================
-   EST COURSE (PILOT) ENGINE
+   EST COURSE (PILOT) ENGINE, version 2
    Lessons in Khan Academy order: Lesson, Top tips, Worked example,
-   Quick example, Practice. Practice is "Do 4 problems" with Check,
-   Hints, Try again, per-choice explanations. A quiz of 5 closes the pilot.
+   Quick example, Practice. Practice and the quiz draw at random from a
+   bank of past-paper questions, prefer questions not seen before, and
+   shuffle the answer choices (NO CHANGE stays first).
    Progress is saved on this device (localStorage), no login.
-   Content: est-path-data.js
+   Content: est-path-data.js   Styles: est-path.css
    ========================================================= */
 (function () {
     "use strict";
 
     var D = window.estPath;
-    var KEY = "pme-est-path-v1";
-    var STEPS = ["Lesson", "Top tips", "Worked example", "Quick example", "Practice"];
+    var KEY = "pme-est-path-v2";
+    var STEPS = ["Lesson", "Tips", "Example", "Quick", "Practice"];
+    var STEP_FULL = ["Lesson", "Top tips", "Worked example", "Quick example", "Practice"];
     var LEVELS = ["Not started", "Attempted", "Familiar", "Proficient", "Mastered"];
+    var CHEERS = ["Nice!", "Sharp eye!", "Exactly!", "You got it!", "Clean!"];
+    var NC = "NO CHANGE";
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var rnd = function () { return (window.__epRand || Math.random)(); };
 
     function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
     function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode */ } }
     function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
     function L4(i) { return "ABCD".charAt(i); }
     function body() { return document.getElementById("est-path-body"); }
+    function $(s, r) { return (r || body()).querySelector(s); }
+    function $$(s, r) { return Array.prototype.slice.call((r || body()).querySelectorAll(s)); }
+    function buzz(n) { try { if (navigator.vibrate) navigator.vibrate(n); } catch (e) { /* ignore */ } }
+    function shuffle(a) {
+        a = a.slice();
+        for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+    }
 
-    /* Level rule (our own, to be approved): best practice result. 0-2 right first try = Attempted;
-       3 = Familiar; 4 = Proficient; 4 and the lesson's quiz questions all right = Mastered. */
+    /* ---------- Question bank: pick, shuffle ---------- */
+    function bankOf(skill) { return D.lessons[skill].bank; }
+    /* Prefer questions not seen before. When the bank runs out, start a new cycle. */
+    function pickFrom(skill, n) {
+        var st = load(); st.seen = st.seen || {};
+        var bank = bankOf(skill), seen = st.seen[skill] || [];
+        var fresh = shuffle(bank.filter(function (id) { return seen.indexOf(id) < 0; }));
+        var chosen = fresh.slice(0, n);
+        if (chosen.length < n) {
+            var extra = shuffle(bank.filter(function (id) { return chosen.indexOf(id) < 0; })).slice(0, n - chosen.length);
+            seen = extra.slice();
+            chosen = chosen.concat(extra);
+        } else {
+            seen = seen.concat(chosen);
+        }
+        st.seen[skill] = seen; save(st);
+        return shuffle(chosen);
+    }
+    function unseenCount(skill) {
+        var seen = (load().seen || {})[skill] || [];
+        return bankOf(skill).filter(function (id) { return seen.indexOf(id) < 0; }).length;
+    }
+    /* Shuffle answer choices. NO CHANGE keeps its natural first place. Returns display data. */
+    function view(id) {
+        var q = D.questions[id], idx = [0, 1, 2, 3], head = [];
+        if (q.c[0] === NC) { head = [0]; idx = [1, 2, 3]; }
+        var order = head.concat(shuffle(idx));
+        return {
+            id: id, q: q, order: order,
+            c: order.map(function (o) { return q.c[o]; }),
+            why: order.map(function (o) { return q.why[o]; }),
+            a: order.indexOf(q.a)
+        };
+    }
+
+    /* ---------- Levels ---------- */
     function levelFor(id) {
-        var st = load(), p = st[id];
+        var p = (load().lessons || {})[id];
         if (!p || p.best === undefined) return 0;
         if (p.best >= 4) return p.quizOk ? 4 : 3;
         if (p.best === 3) return 2;
         return 1;
     }
     function pill(l) { return '<span class="ep-pill ep-l' + l + '">' + LEVELS[l] + "</span>"; }
+    function ring(l) { return '<span class="ep-ring" style="--p:' + (l * 25) + '"><i>' + (l ? l : "") + "</i></span>"; }
+    function setLesson(id, patch) {
+        var st = load(); st.lessons = st.lessons || {};
+        var p = st.lessons[id] || {};
+        Object.keys(patch).forEach(function (k) { p[k] = patch[k]; });
+        st.lessons[id] = p; save(st);
+    }
+
+    /* ---------- Little bits of life ---------- */
+    function burst(n) {
+        if (reduce) return;
+        var host = document.createElement("div"); host.className = "ep-confetti";
+        var colors = ["#1865f2", "#12a150", "#f5a623", "#e5484d", "#8e4ec6", "#00a2c7"];
+        for (var i = 0; i < (n || 22); i++) {
+            var s = document.createElement("i");
+            var ang = rnd() * Math.PI * 2, dist = 60 + rnd() * 120;
+            s.style.setProperty("--x", Math.round(Math.cos(ang) * dist) + "px");
+            s.style.setProperty("--y", Math.round(Math.sin(ang) * dist - 40) + "px");
+            s.style.setProperty("--r", Math.round(rnd() * 540 - 270) + "deg");
+            s.style.background = colors[i % colors.length];
+            s.style.animationDelay = Math.round(rnd() * 80) + "ms";
+            host.appendChild(s);
+        }
+        document.body.appendChild(host);
+        setTimeout(function () { if (host.parentNode) host.parentNode.removeChild(host); }, 1100);
+    }
+    function countUp(el, to) {
+        if (reduce || !to) { el.textContent = to; return; }
+        var n = 0; el.textContent = 0;
+        var t = setInterval(function () { n++; el.textContent = n; if (n >= to) clearInterval(t); }, 110);
+    }
+    function render(html) {
+        var b = body(); b.innerHTML = '<div class="ep-app">' + html + "</div>";
+        window.scrollTo(0, 0);
+    }
+    function top(title, sub, backId) {
+        return '<header class="ep-top"><button type="button" class="ep-ic" id="' + backId + '" aria-label="Back">\u2039</button>' +
+            '<div class="ep-tt"><b>' + esc(title) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div></header>";
+    }
+    function passageHtml(q, open) {
+        var inner = /<u>|<span|<b>/.test(q.passage) ? q.passage : esc(q.passage);
+        if (q.long) {
+            return '<details class="ep-pass"' + (open ? " open" : "") + "><summary>Passage <em>tap to show or hide</em></summary><div class=\"ep-passage\">" + inner + "</div></details>";
+        }
+        return '<div class="ep-passage">' + inner + "</div>";
+    }
 
     /* ---------- Course map ---------- */
     function renderHome() {
-        var h = '<div class="course-header"><p class="course-label">COURSE (PILOT)</p><h2>EST Course: lessons</h2>' +
-            "<p>Same steps as Khan Academy: learn the skill, see it solved, then practise with past-paper EST questions. " +
-            "This is a pilot with 2 live lessons and 1 quiz. The other lessons are on the way.</p></div>";
-        h += '<div class="ep-how"><strong>Every lesson has 5 steps</strong><ol><li>Lesson</li><li>Top tips</li><li>Worked example</li><li>Quick example</li><li>Practice: 4 problems</li></ol></div>';
+        var st = load(), les = st.lessons || {}, done = 0, live = 0;
+        D.units.forEach(function (u) { u.lessons.forEach(function (l) { if (l.id) { live++; if (levelFor(l.id) > 0) done++; } }); });
+        var h = '<div class="ep-hero"><div><p class="ep-kicker">PILOT</p><h2>EST Course</h2><p class="ep-sub">Learn the skill, see it solved, then practise with real EST questions.</p></div>' +
+            '<div class="ep-hero-stat"><b>' + done + "/" + live + '</b><small>started</small></div></div>';
+        h += '<div class="ep-bar"><i style="width:' + Math.round(100 * done / live) + '%"></i></div>';
         D.units.forEach(function (u) {
-            h += '<section class="ep-unit"><h3>Unit ' + u.n + ". " + esc(u.title) + "</h3>";
+            var hasLive = u.lessons.some(function (l) { return l.id; });
+            h += '<details class="ep-unit"' + (hasLive ? " open" : "") + "><summary><span>Unit " + u.n + "</span> " + esc(u.title) + "</summary>";
             if (u.note) h += '<p class="ep-note">' + esc(u.note) + "</p>";
-            h += '<ul class="ep-lessons">';
             u.lessons.forEach(function (l) {
                 if (l.id) {
-                    var lesson = D.lessons[l.id];
-                    h += '<li><button type="button" class="ep-lesson ep-live" data-lesson="' + l.id + '"><span class="ep-ltitle">' + esc(l.t) +
-                        '</span><span class="ep-lmeta">' + lesson.qtotal + " past-paper questions in the full course</span>" + pill(levelFor(l.id)) + "</button></li>";
+                    var lv = levelFor(l.id), b = D.lessons[l.id].bank.length;
+                    h += '<button type="button" class="ep-row ep-live" data-lesson="' + l.id + '">' + ring(lv) +
+                        '<span class="ep-rt"><b>' + esc(l.t) + "</b><small>" + b + " real EST questions in the bank</small></span>" + pill(lv) + "</button>";
                 } else {
-                    h += '<li><div class="ep-lesson ep-soon"><span class="ep-ltitle">' + esc(l.t) + '</span><span class="ep-lmeta">Coming soon</span></div></li>';
+                    h += '<div class="ep-row ep-soon"><span class="ep-ring ep-lock" style="--p:0"><i>\u2022</i></span><span class="ep-rt"><b>' + esc(l.t) + "</b><small>Coming soon</small></span></div>";
                 }
             });
-            h += "</ul></section>";
+            h += "</details>";
         });
-        h += '<section class="ep-unit"><h3>Pilot quiz</h3><ul class="ep-lessons"><li><button type="button" class="ep-lesson ep-live" id="ep-quiz-start"><span class="ep-ltitle">Quiz: 5 questions</span>' +
-            '<span class="ep-lmeta">Mixed Inferences and Pronoun agreement, about 5 to 10 minutes</span></button></li></ul></section>';
-        h += '<p class="ep-credit">Questions are past-paper items from the EST I HS Literacy 2026 tests (EST, Academic Assessment Ltd). Teaching points are explained in our own words, based on Erica Meltzer\u2019s books, credited on each lesson. Progress is saved on this device only.</p>';
-        h += '<button type="button" class="secondary-button" id="ep-back-est">\u2190 Back to EST</button>';
-        body().innerHTML = h;
-        Array.prototype.forEach.call(body().querySelectorAll("[data-lesson]"), function (b) { b.onclick = function () { openLesson(b.getAttribute("data-lesson"), 0); }; });
-        document.getElementById("ep-quiz-start").onclick = startQuiz;
-        document.getElementById("ep-back-est").onclick = function () { window.showESTCourse(); };
+        var qb = (st.quiz && st.quiz.best != null) ? "Best: " + st.quiz.best + " of " + (D.quizPerSkill * 2) : "6 mixed questions, new ones each time";
+        h += '<button type="button" class="ep-row ep-live ep-quizrow" id="ep-quiz-start"><span class="ep-ring" style="--p:0"><i>?</i></span><span class="ep-rt"><b>Quiz</b><small>' + qb + "</small></span></button>";
+        h += '<p class="ep-credit">Questions are past-paper items from the EST I HS Literacy 2026 tests, with the source on each. Teaching points are in our own words, based on Erica Meltzer\u2019s books.</p>';
+        h += '<button type="button" class="ep-btn ep-ghost" id="ep-back-est">\u2039 Back to EST</button>';
+        render(h);
+        $$("[data-lesson]").forEach(function (b) { b.onclick = function () { buzz(6); openLesson(b.getAttribute("data-lesson"), 0); }; });
+        $("#ep-quiz-start").onclick = startQuiz;
+        $("#ep-back-est").onclick = function () { window.showESTCourse(); };
     }
 
-    /* ---------- Lesson ---------- */
-    function stepper(step) {
-        var h = '<ol class="ep-steps">';
-        STEPS.forEach(function (s, i) { h += '<li class="' + (i === step ? "on" : i < step ? "done" : "") + '"><span>' + (i + 1) + "</span>" + s + "</li>"; });
-        return h + "</ol>";
+    /* ---------- Lesson shell ---------- */
+    function stepper(id, step) {
+        var h = '<nav class="ep-steps" aria-label="Lesson steps">';
+        STEPS.forEach(function (s, i) {
+            h += '<button type="button" data-step="' + i + '" class="' + (i === step ? "on" : i < step ? "done" : "") + '"><span>' + (i < step ? "\u2713" : i + 1) + "</span><em>" + s + "</em></button>";
+        });
+        return h + '<i class="ep-steps-fill" style="width:' + (100 * (step + 1) / STEPS.length) + '%"></i></nav>';
     }
-    function nav(id, step) {
-        var h = '<div class="ep-nav">';
-        h += step > 0 ? '<button type="button" class="secondary-button" id="ep-prev">\u2190 ' + STEPS[step - 1] + "</button>" : '<button type="button" class="secondary-button" id="ep-map">\u2190 All lessons</button>';
-        if (step < STEPS.length - 1) h += '<button type="button" class="start-button" id="ep-next">Up next: ' + STEPS[step + 1] + " \u2192</button>";
-        h += "</div>";
-        return h;
-    }
-    function qBlock(q) {
-        return '<div class="ep-passage">' + (/<u>/.test(q.passage) ? q.passage : esc(q.passage)) + '</div><p class="ep-q">' + esc(q.q) + "</p>";
-    }
-    function choicesStatic(q, mark) {
-        var h = '<ul class="ep-choices">';
-        q.c.forEach(function (c, i) { h += '<li class="' + (mark && i === q.a ? "right" : "") + '"><b>' + L4(i) + ".</b> " + esc(c) + "</li>"; });
-        return h + "</ul>";
+    function footer(step) {
+        var h = '<footer class="ep-foot">';
+        h += step > 0 ? '<button type="button" class="ep-btn ep-ghost" id="ep-prev">\u2039 ' + STEPS[step - 1] + "</button>" : '<button type="button" class="ep-btn ep-ghost" id="ep-map">\u2039 Lessons</button>';
+        if (step < STEPS.length - 1) h += '<button type="button" class="ep-btn ep-primary" id="ep-next">' + STEP_FULL[step + 1] + " \u203a</button>";
+        return h + "</footer>";
     }
     function openLesson(id, step) {
         var l = D.lessons[id];
-        var h = '<div class="ep-head"><p class="course-label">UNIT ' + l.unit + " \u00b7 " + l.skill.toUpperCase() + "</p><h2>" + esc(l.title) + "</h2>" + stepper(step) + "</div>";
-        if (step === 0) {
-            h += '<p class="ep-lead">' + l.lead + "</p>";
-            l.article.forEach(function (s) {
-                h += '<section class="ep-sec"><h3>' + esc(s.h) + "</h3>";
-                (s.p || []).forEach(function (p) { h += "<p>" + p + "</p>"; });
-                if (s.list) h += "<ul>" + s.list.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
-                if (s.steps) h += '<ol class="ep-method">' + s.steps.map(function (x) { return "<li><strong>" + esc(x[0]) + "</strong> " + esc(x[1]) + "</li>"; }).join("") + "</ol>";
-                h += "</section>";
-            });
-            var yt = l.yourTurn;
-            h += '<section class="ep-sec ep-your"><h3>Your turn!</h3><div class="ep-passage">' + (/<u>/.test(yt.passage) ? yt.passage : esc(yt.passage)) + '</div><p class="ep-q">' + esc(yt.q) + '</p><div class="ep-yt-choices">';
-            yt.c.forEach(function (c, i) { h += '<button type="button" class="ep-choice" data-yt="' + i + '"><b>' + L4(i) + ".</b> " + esc(c) + "</button>"; });
-            h += '</div><div class="ep-fb" id="ep-yt-fb" hidden></div></section>';
-            h += '<p class="ep-credit">' + esc(l.credit) + " Explained in our own words.</p>";
-        } else if (step === 1) {
-            h += '<section class="ep-sec"><h3>Top tips</h3><ul class="ep-tips">' + l.tips.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul></section>";
-        } else if (step === 2) {
-            var w = l.worked;
-            h += '<section class="ep-sec"><h3>' + esc(w.title) + "</h3>" + qBlock(w) + choicesStatic(w, false) +
-                '<p class="ep-src">Source: ' + esc(w.source) + '</p><div id="ep-w-steps"></div><button type="button" class="start-button" id="ep-w-next">Show step 1</button></section>';
-        } else if (step === 3) {
-            h += '<section class="ep-sec"><h3>Quick example</h3>' + l.quick + "</section>";
-        } else if (step === 4) {
-            h += '<div id="ep-practice"></div>';
-        }
-        h += nav(id, step);
-        body().innerHTML = h;
-        window.scrollTo(0, 0);
-        wireNav(id, step);
-        if (step === 0) wireYourTurn(l);
-        if (step === 2) wireWorked(l);
-        if (step === 4) startPractice(id);
-    }
-    function wireNav(id, step) {
-        var n = document.getElementById("ep-next"), p = document.getElementById("ep-prev"), m = document.getElementById("ep-map");
+        var h = top(l.title, "Unit " + l.unit + " \u00b7 " + l.skill, "ep-home") + stepper(id, step) + '<main class="ep-main ep-in" id="ep-main">';
+        if (step === 0) h += lessonStep(l);
+        else if (step === 1) h += tipsStep(id, l);
+        else if (step === 2) h += workedStep(l);
+        else if (step === 3) h += quickStep(l);
+        else h += '<div id="ep-practice"></div>';
+        h += "</main>" + footer(step);
+        render(h);
+        $("#ep-home").onclick = renderHome;
+        $$("[data-step]").forEach(function (b) { b.onclick = function () { openLesson(id, +b.getAttribute("data-step")); }; });
+        var n = $("#ep-next"), p = $("#ep-prev"), m = $("#ep-map");
         if (n) n.onclick = function () { openLesson(id, step + 1); };
         if (p) p.onclick = function () { openLesson(id, step - 1); };
         if (m) m.onclick = renderHome;
+        if (step === 0) wireLesson(l);
+        if (step === 1) wireTips(id, l);
+        if (step === 2) wireWorked(l);
+        if (step === 3) wireQuick(l);
+        if (step === 4) startPractice(id);
     }
-    function wireYourTurn(l) {
-        var yt = l.yourTurn, fb = document.getElementById("ep-yt-fb");
-        Array.prototype.forEach.call(body().querySelectorAll("[data-yt]"), function (b) {
+
+    /* ---------- Step 1: Lesson (collapsible sections) ---------- */
+    function lessonStep(l) {
+        var h = '<p class="ep-lead">' + l.lead + "</p>";
+        h += '<div class="ep-tools"><button type="button" class="ep-link" id="ep-expand">Expand all</button><button type="button" class="ep-link" id="ep-collapse">Collapse all</button></div>';
+        l.article.forEach(function (s, i) {
+            h += '<details class="ep-acc"' + (i < 2 ? " open" : "") + "><summary>" + esc(s.h) + "</summary><div class=\"ep-acc-b\">";
+            (s.p || []).forEach(function (p) { h += "<p>" + p + "</p>"; });
+            if (s.list) h += "<ul>" + s.list.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
+            if (s.steps) h += '<ol class="ep-method">' + s.steps.map(function (x) { return "<li><b>" + esc(x[0]) + ".</b> " + esc(x[1]) + "</li>"; }).join("") + "</ol>";
+            h += "</div></details>";
+        });
+        var yt = l.yourTurn;
+        h += '<section class="ep-card ep-your"><h3>Your turn</h3><div class="ep-passage">' + (/<u>/.test(yt.passage) ? yt.passage : esc(yt.passage)) + '</div><p class="ep-q">' + esc(yt.q) + '</p><div class="ep-opts">';
+        yt.c.forEach(function (c, i) { h += '<button type="button" class="ep-choice" data-yt="' + i + '"><b>' + L4(i) + "</b><span>" + esc(c) + "</span></button>"; });
+        h += '</div><div class="ep-fb" id="ep-yt-fb" hidden></div></section>';
+        h += '<p class="ep-credit">' + esc(l.credit) + " Explained in our own words.</p>";
+        return h;
+    }
+    function wireLesson(l) {
+        $("#ep-expand").onclick = function () { $$(".ep-acc").forEach(function (d) { d.open = true; }); };
+        $("#ep-collapse").onclick = function () { $$(".ep-acc").forEach(function (d) { d.open = false; }); };
+        var yt = l.yourTurn, fb = $("#ep-yt-fb");
+        $$("[data-yt]").forEach(function (b) {
             b.onclick = function () {
-                var i = +b.getAttribute("data-yt");
-                fb.hidden = false;
-                fb.className = "ep-fb " + (i === yt.a ? "ok" : "no");
-                fb.innerHTML = "<strong>" + (i === yt.a ? "Correct!" : "Not quite yet.") + "</strong> " + esc(yt.why);
+                var i = +b.getAttribute("data-yt"), ok = i === yt.a;
+                $$("[data-yt]").forEach(function (x) { x.classList.remove("sel", "wrong"); });
+                b.classList.add(ok ? "right" : "wrong");
+                fb.hidden = false; fb.className = "ep-fb ep-pop " + (ok ? "ok" : "no");
+                fb.innerHTML = "<strong>" + (ok ? "Correct!" : "Not quite yet.") + "</strong> " + esc(yt.why);
+                if (ok) { buzz(10); burst(14); }
             };
         });
     }
+
+    /* ---------- Step 2: Top tips (tap to tick) ---------- */
+    function tipsStep(id, l) {
+        var read = ((load().tips || {})[id]) || [];
+        var h = '<div class="ep-tipshead"><b>Top tips</b><span id="ep-tipcount"></span></div><div class="ep-bar ep-thin"><i id="ep-tipbar"></i></div><ul class="ep-tips">';
+        l.tips.forEach(function (t, i) {
+            h += '<li><button type="button" class="ep-tip' + (read.indexOf(i) >= 0 ? " on" : "") + '" data-eptip="' + i + '"><span class="ep-tick">\u2713</span><span>' + t + "</span></button></li>";
+        });
+        return h + '</ul><p class="ep-hintline">Tap a tip when you have read it.</p>';
+    }
+    function wireTips(id, l) {
+        function upd() {
+            var n = $$(".ep-tip.on").length;
+            $("#ep-tipcount").textContent = n + " of " + l.tips.length;
+            $("#ep-tipbar").style.width = (100 * n / l.tips.length) + "%";
+        }
+        upd();
+        $$("[data-eptip]").forEach(function (b) {
+            b.onclick = function () {
+                b.classList.toggle("on"); buzz(6);
+                var st = load(); st.tips = st.tips || {};
+                st.tips[id] = $$(".ep-tip.on").map(function (x) { return +x.getAttribute("data-eptip"); });
+                save(st); upd();
+                if ($$(".ep-tip.on").length === l.tips.length) burst(14);
+            };
+        });
+    }
+
+    /* ---------- Step 3: Worked example ---------- */
+    function workedStep(l) {
+        var w = l.worked;
+        var h = '<div class="ep-tipshead"><b>' + esc(w.title) + "</b></div>" + passageHtml(w, true) + '<p class="ep-q">' + esc(w.q) + "</p>";
+        h += '<ul class="ep-ch" id="ep-wch">';
+        w.c.forEach(function (c, i) { h += '<li data-i="' + i + '"><b>' + L4(i) + "</b><span>" + esc(c) + "</span></li>"; });
+        h += '</ul><p class="ep-src">Source: ' + esc(w.source) + '</p><div id="ep-w-steps"></div><button type="button" class="ep-btn ep-tonal ep-wide" id="ep-w-next">Show step 1 of ' + w.steps.length + "</button>";
+        return h;
+    }
     function wireWorked(l) {
-        var w = l.worked, i = 0, box = document.getElementById("ep-w-steps"), b = document.getElementById("ep-w-next");
+        var w = l.worked, i = 0, box = $("#ep-w-steps"), b = $("#ep-w-next");
         b.onclick = function () {
-            var d = document.createElement("div"); d.className = "ep-wstep"; d.innerHTML = '<span class="ep-wn">' + (i + 1) + "</span><div>" + w.steps[i] + "</div>";
-            box.appendChild(d); i++;
-            if (i >= w.steps.length) { b.style.display = "none"; Array.prototype.forEach.call(body().querySelectorAll(".ep-choices li"), function (li, k) { if (k === w.a) li.className = "right"; }); }
-            else b.textContent = "Show step " + (i + 1);
+            var d = document.createElement("div"); d.className = "ep-wstep ep-pop"; d.innerHTML = '<span class="ep-wn">' + (i + 1) + "</span><div>" + w.steps[i] + "</div>";
+            box.appendChild(d); i++; buzz(5);
+            if (i >= w.steps.length) {
+                b.style.display = "none";
+                $$("#ep-wch li").forEach(function (li, k) { if (k === w.a) li.classList.add("right"); });
+                burst(12);
+            } else { b.textContent = "Show step " + (i + 1) + " of " + w.steps.length; }
+            d.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
         };
     }
 
-    /* ---------- Practice: Do 4 problems ---------- */
+    /* ---------- Step 4: Quick example (steps shown on the same example) ---------- */
+    function quickStep(l) {
+        var qx = l.quick, n = qx.steps.length;
+        var h = '<div class="ep-tipshead"><b>Quick example</b><span id="ep-qxcount">Step 0 of ' + n + "</span></div>";
+        h += '<div class="ep-qx" id="ep-qx">' + qx.html + "</div>";
+        h += '<ol class="ep-qxsteps" id="ep-qxsteps">';
+        qx.steps.forEach(function (s, i) { h += '<li data-at="' + (i + 1) + '"><span class="ep-wn">' + (i + 1) + "</span><div><b>" + esc(s[0]) + "</b><p>" + s[1] + "</p></div></li>"; });
+        h += '</ol><div class="ep-actions"><button type="button" class="ep-btn ep-tonal ep-wide" id="ep-qxnext">Show step 1 of ' + n + '</button></div>';
+        return h;
+    }
+    function wireQuick(l) {
+        var qx = l.quick, n = qx.steps.length, k = 0, box = $("#ep-qx"), b = $("#ep-qxnext");
+        function apply() {
+            $$("[data-s]", box).forEach(function (e) { e.classList.toggle("on", k >= +e.getAttribute("data-s")); });
+            $$("#ep-qxsteps li").forEach(function (li) { li.classList.toggle("on", k >= +li.getAttribute("data-at")); });
+            $("#ep-qxcount").textContent = "Step " + k + " of " + n;
+            if (k >= n) { b.textContent = "Replay"; b.className = "ep-btn ep-ghost ep-wide"; }
+            else { b.textContent = "Show step " + (k + 1) + " of " + n; b.className = "ep-btn ep-tonal ep-wide"; }
+        }
+        b.onclick = function () {
+            if (k >= n) { k = 0; } else { k++; buzz(5); if (k === n) burst(12); }
+            apply();
+            var li = $$("#ep-qxsteps li")[k - 1]; if (li) li.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+        };
+        apply();
+    }
+
+    /* ---------- Practice: Do 4 problems from the bank ---------- */
     function startPractice(id) {
-        var l = D.lessons[id], ids = l.practice, idx = 0, firstTry = 0, results = [];
-        var root = document.getElementById("ep-practice");
-        function dots() {
+        var l = D.lessons[id], N = 4, ids = pickFrom(id, N), idx = 0, firstTry = 0, results = [];
+        var root = $("#ep-practice");
+        function bar() {
             var h = '<div class="ep-dots" aria-label="Progress">';
             ids.forEach(function (_, i) { h += '<span class="' + (i < results.length ? (results[i] ? "ok" : "miss") : i === idx ? "cur" : "") + '"></span>'; });
             return h + "</div>";
         }
         function show() {
-            var q = D.questions[ids[idx]], tries = 0, picked = -1, solved = false;
-            root.innerHTML = '<section class="ep-sec"><h3>Do ' + ids.length + " problems</h3>" + dots() +
-                '<p class="ep-count">Question ' + (idx + 1) + " of " + ids.length + "</p>" + qBlock(q) +
-                '<div class="ep-opts" id="ep-opts"></div><div class="ep-actions"><button type="button" class="start-button" id="ep-check" disabled>Check</button>' +
-                '<button type="button" class="secondary-button" id="ep-skip">Skip</button></div><div class="ep-fb" id="ep-fb" hidden></div>' +
-                '<p class="ep-src">Source: ' + esc(q.source) + "</p></section>";
-            var opts = document.getElementById("ep-opts"), chk = document.getElementById("ep-check"), fb = document.getElementById("ep-fb");
-            function drawOpts(locked, wrong) {
+            var v = view(ids[idx]), q = v.q, tries = 0, picked = -1, wrongs = [];
+            root.innerHTML = '<div class="ep-in"><div class="ep-chip">\u21c4 Shuffled from ' + l.bank.length + " real EST questions \u00b7 " + unseenCount(id) + " not seen yet</div>" + bar() +
+                '<p class="ep-count">Question ' + (idx + 1) + " of " + N + "</p>" + passageHtml(q, idx === 0) + '<p class="ep-q">' + esc(q.q) + "</p>" +
+                '<div class="ep-opts" id="ep-opts"></div><div class="ep-actions"><button type="button" class="ep-btn ep-primary" id="ep-check" disabled>Check</button>' +
+                '<button type="button" class="ep-btn ep-ghost" id="ep-skip">Skip</button></div><div class="ep-fb" id="ep-fb" hidden></div>' +
+                '<p class="ep-src">Source: ' + esc(q.source) + "</p></div>";
+            var opts = $("#ep-opts"), chk = $("#ep-check"), fb = $("#ep-fb");
+            function drawOpts(locked) {
                 var h = "";
-                q.c.forEach(function (c, i) {
-                    var cls = "ep-choice" + (i === picked ? " sel" : "") + (wrong && wrong.indexOf(i) >= 0 ? " wrong" : "") + (locked && i === q.a ? " right" : "");
-                    h += '<button type="button" class="' + cls + '" data-i="' + i + '"' + (locked || (wrong && wrong.indexOf(i) >= 0) ? " disabled" : "") + "><b>" + L4(i) + ".</b> " + esc(c) + "</button>";
+                v.c.forEach(function (c, i) {
+                    var cls = "ep-choice" + (i === picked ? " sel" : "") + (wrongs.indexOf(i) >= 0 ? " wrong" : "") + (locked && i === v.a ? " right" : "");
+                    h += '<button type="button" class="' + cls + '" data-i="' + i + '"' + (locked || wrongs.indexOf(i) >= 0 ? " disabled" : "") + "><b>" + L4(i) + "</b><span>" + esc(c) + "</span></button>";
                 });
                 opts.innerHTML = h;
-                Array.prototype.forEach.call(opts.querySelectorAll("[data-i]"), function (b) { b.onclick = function () { picked = +b.getAttribute("data-i"); drawOpts(locked, wrong); chk.disabled = false; }; });
+                $$("[data-i]", opts).forEach(function (b) { b.onclick = function () { picked = +b.getAttribute("data-i"); buzz(4); drawOpts(locked); chk.disabled = false; }; });
             }
-            var wrongs = [];
-            drawOpts(false, wrongs);
-            function explainAll() {
-                var h = '<ul class="ep-why">';
-                q.c.forEach(function (c, i) { h += '<li class="' + (i === q.a ? "right" : "") + '"><b>' + L4(i) + ".</b> " + esc(q.why[i]) + "</li>"; });
-                return h + "</ul>";
+            drawOpts(false);
+            function explain() {
+                var h = '<div class="ep-why1"><b>' + L4(v.a) + ".</b> " + esc(v.why[v.a]) + "</div><details class=\"ep-more\"><summary>Why the other choices are not right</summary><ul class=\"ep-why\">";
+                v.c.forEach(function (c, i) { if (i !== v.a) h += "<li><b>" + L4(i) + ".</b> " + esc(v.why[i]) + "</li>"; });
+                return h + "</ul></details>";
             }
-            function finish(correct, byUser) {
-                solved = true;
-                if (tries === 0 && correct) firstTry++;
-                results.push(tries === 0 && correct);
-                drawOpts(true, wrongs);
-                chk.style.display = "none"; document.getElementById("ep-skip").style.display = "none";
-                var last = idx === ids.length - 1;
-                fb.hidden = false; fb.className = "ep-fb " + (correct ? "ok" : "show");
-                fb.innerHTML = "<strong>" + (correct ? "Correct!" : "Here is the solution.") + "</strong>" + explainAll() +
-                    '<button type="button" class="start-button" id="ep-nextq">' + (last ? "Finish" : "Next question") + "</button>";
-                document.getElementById("ep-nextq").onclick = function () { if (last) summary(); else { idx++; show(); } };
-                root.querySelector(".ep-dots").outerHTML = dots();
+            function finish(correct) {
+                var firstOk = tries === 0 && correct;
+                if (firstOk) firstTry++;
+                results.push(firstOk);
+                drawOpts(true);
+                chk.style.display = "none"; $("#ep-skip").style.display = "none";
+                var last = idx === N - 1;
+                fb.hidden = false; fb.className = "ep-fb ep-pop " + (correct ? "ok" : "show");
+                fb.innerHTML = "<strong>" + (correct ? CHEERS[Math.floor(rnd() * CHEERS.length)] : "Here is the solution.") + "</strong>" + explain() +
+                    '<button type="button" class="ep-btn ep-primary ep-wide" id="ep-nextq">' + (last ? "Finish" : "Next question") + "</button>";
+                $("#ep-nextq").onclick = function () { if (last) summary(); else { idx++; show(); window.scrollTo(0, 0); } };
+                $(".ep-dots", root).outerHTML = bar();
+                if (firstOk) { buzz(10); burst(14); }
+                fb.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
             }
             chk.onclick = function () {
                 if (picked < 0) return;
-                if (picked === q.a) { finish(true); return; }
-                tries++; wrongs.push(picked); picked = -1; chk.disabled = true; drawOpts(false, wrongs);
-                fb.hidden = false; fb.className = "ep-fb no";
-                fb.innerHTML = "<strong>Not quite yet.</strong> Give it another try!<div class=\"ep-actions\"><button type=\"button\" class=\"secondary-button\" id=\"ep-hint\">Hints</button>" +
-                    '<button type="button" class="secondary-button" id="ep-solution">Show solution and move on</button></div><p class="ep-hint" id="ep-hinttext" hidden></p>';
-                document.getElementById("ep-hint").onclick = function () { var t = document.getElementById("ep-hinttext"); t.hidden = false; t.textContent = q.hint; };
-                document.getElementById("ep-solution").onclick = function () { finish(false); };
+                if (picked === v.a) { finish(true); return; }
+                tries++; wrongs.push(picked); picked = -1; chk.disabled = true; drawOpts(false);
+                var bad = $$(".ep-choice.wrong", opts); bad.forEach(function (x) { x.classList.add("ep-shake"); });
+                fb.hidden = false; fb.className = "ep-fb ep-pop no";
+                fb.innerHTML = '<strong>Not quite yet.</strong> Try another choice.<div class="ep-actions"><button type="button" class="ep-btn ep-tonal" id="ep-hint">Hint</button>' +
+                    '<button type="button" class="ep-btn ep-ghost" id="ep-solution">Show solution</button></div><p class="ep-hint" id="ep-hinttext" hidden></p>';
+                $("#ep-hint").onclick = function () { var t = $("#ep-hinttext"); t.hidden = false; t.textContent = q.hint; };
+                $("#ep-solution").onclick = function () { finish(false); };
             };
-            document.getElementById("ep-skip").onclick = function () { tries = 1; finish(false); };
+            $("#ep-skip").onclick = function () { tries = 1; finish(false); };
         }
         function summary() {
-            var st = load(), p = st[id] || {};
-            p.best = Math.max(p.best || 0, firstTry); p.last = firstTry; st[id] = p; save(st);
+            var st = load(), p = (st.lessons || {})[id] || {};
+            setLesson(id, { best: Math.max(p.best || 0, firstTry), last: firstTry });
             var lv = levelFor(id);
-            var h = '<section class="ep-sec ep-summary"><h3>Practice complete</h3><p class="ep-score">' + firstTry + " of " + ids.length + " right on the first try</p><p>Your level: " + pill(lv) + "</p>";
-            h += firstTry >= 4 ? "<p>Great work. Take the quiz to reach Mastered.</p>" : "<p>Go back over the Lesson and Top tips, then try the problems again.</p>";
-            h += '<div class="ep-actions"><button type="button" class="start-button" id="ep-again">Try again</button><button type="button" class="secondary-button" id="ep-tomap">All lessons</button><button type="button" class="secondary-button" id="ep-toquiz">Take the quiz</button></div></section>';
+            var h = '<div class="ep-in ep-summary"><div class="ep-bigring" style="--p:' + (100 * firstTry / N) + '"><b id="ep-sc">0</b><small>of ' + N + "</small></div>" +
+                "<h3>" + (firstTry >= 3 ? "Great work" : "Good start") + "</h3><p>" + firstTry + " of " + N + " right on the first try.</p><p>Your level: " + pill(lv) + "</p>";
+            h += firstTry >= 4 ? "<p>Take the quiz to reach Mastered.</p>" : "<p>Look over the Lesson and Tips, then try a new set.</p>";
+            h += '<div class="ep-actions ep-col"><button type="button" class="ep-btn ep-primary" id="ep-again">New set of 4</button><button type="button" class="ep-btn ep-tonal" id="ep-toquiz">Take the quiz</button><button type="button" class="ep-btn ep-ghost" id="ep-tomap">All lessons</button></div></div>';
             root.innerHTML = h;
-            document.getElementById("ep-again").onclick = function () { startPractice(id); };
-            document.getElementById("ep-tomap").onclick = renderHome;
-            document.getElementById("ep-toquiz").onclick = startQuiz;
+            countUp($("#ep-sc"), firstTry);
+            if (firstTry >= 3) burst(30);
+            $("#ep-again").onclick = function () { startPractice(id); };
+            $("#ep-tomap").onclick = renderHome;
+            $("#ep-toquiz").onclick = startQuiz;
         }
         show();
     }
 
-    /* ---------- Quiz: 5 questions, answers checked at the end ---------- */
+    /* ---------- Quiz: new random questions every time ---------- */
     function startQuiz() {
-        var ids = D.quiz.ids, ans = [], idx = 0;
+        var per = D.quizPerSkill, skills = ["inferences", "pronoun-agreement"], items = [];
+        skills.forEach(function (s) { pickFrom(s, per).forEach(function (id) { items.push(view(id)); }); });
+        items = shuffle(items);
+        var ans = [], idx = 0, N = items.length;
         function draw() {
-            var q = D.questions[ids[idx]];
-            var h = '<div class="ep-head"><p class="course-label">QUIZ</p><h2>' + esc(D.quiz.title) + "</h2></div><section class=\"ep-sec\"><div class=\"ep-dots\">";
-            ids.forEach(function (_, i) { h += '<span class="' + (ans[i] != null ? "ok" : i === idx ? "cur" : "") + '"></span>'; });
-            h += '</div><p class="ep-count">Question ' + (idx + 1) + " of " + ids.length + "</p>" + qBlock(q) + '<div class="ep-opts">';
-            q.c.forEach(function (c, i) { h += '<button type="button" class="ep-choice' + (ans[idx] === i ? " sel" : "") + '" data-i="' + i + '"><b>' + L4(i) + ".</b> " + esc(c) + "</button>"; });
-            h += '</div><div class="ep-actions">';
-            if (idx > 0) h += '<button type="button" class="secondary-button" id="ep-qprev">Previous</button>';
-            h += '<button type="button" class="start-button" id="ep-qnext"' + (ans[idx] == null ? " disabled" : "") + ">" + (idx === ids.length - 1 ? "Submit quiz" : "Next") + "</button></div>" +
-                '<p class="ep-src">Source: ' + esc(q.source) + "</p></section>";
-            body().innerHTML = h; window.scrollTo(0, 0);
-            Array.prototype.forEach.call(body().querySelectorAll("[data-i]"), function (b) { b.onclick = function () { ans[idx] = +b.getAttribute("data-i"); draw(); }; });
-            var nx = document.getElementById("ep-qnext"), pv = document.getElementById("ep-qprev");
-            nx.onclick = function () { if (idx === ids.length - 1) result(); else { idx++; draw(); } };
+            var v = items[idx], q = v.q;
+            var h = top("Quiz", "Question " + (idx + 1) + " of " + N, "ep-qhome") + '<div class="ep-bar ep-thin"><i style="width:' + (100 * idx / N) + '%"></i></div><main class="ep-main ep-in">';
+            h += '<div class="ep-chip">\u21c4 New questions every time</div>' + passageHtml(q, true) + '<p class="ep-q">' + esc(q.q) + '</p><div class="ep-opts">';
+            v.c.forEach(function (c, i) { h += '<button type="button" class="ep-choice' + (ans[idx] === i ? " sel" : "") + '" data-i="' + i + '"><b>' + L4(i) + "</b><span>" + esc(c) + "</span></button>"; });
+            h += '</div><p class="ep-src">Source: ' + esc(q.source) + "</p></main>";
+            h += '<footer class="ep-foot">' + (idx > 0 ? '<button type="button" class="ep-btn ep-ghost" id="ep-qprev">\u2039 Back</button>' : "<span></span>") +
+                '<button type="button" class="ep-btn ep-primary" id="ep-qnext"' + (ans[idx] == null ? " disabled" : "") + ">" + (idx === N - 1 ? "Submit" : "Next \u203a") + "</button></footer>";
+            render(h);
+            $("#ep-qhome").onclick = renderHome;
+            $$("[data-i]").forEach(function (b) { b.onclick = function () { ans[idx] = +b.getAttribute("data-i"); buzz(4); $$("[data-i]").forEach(function (x) { x.classList.remove("sel"); }); b.classList.add("sel"); $("#ep-qnext").disabled = false; }; });
+            var nx = $("#ep-qnext"), pv = $("#ep-qprev");
+            nx.onclick = function () { if (idx === N - 1) result(); else { idx++; draw(); } };
             if (pv) pv.onclick = function () { idx--; draw(); };
         }
         function result() {
-            var score = 0, h = "";
-            ids.forEach(function (id, i) { if (ans[i] === D.questions[id].a) score++; });
-            var st = load();
-            var inf = ans[1] === D.questions["qz-2"].a && ans[3] === D.questions["qz-4"].a;
-            var pro = ans[0] === D.questions["qz-1"].a && ans[2] === D.questions["qz-3"].a && ans[4] === D.questions["qz-5"].a;
-            st["inferences"] = st["inferences"] || {}; st["pronoun-agreement"] = st["pronoun-agreement"] || {};
-            if (inf) st["inferences"].quizOk = true; if (pro) st["pronoun-agreement"].quizOk = true;
-            st.quiz = { last: score, best: Math.max((st.quiz && st.quiz.best) || 0, score) }; save(st);
-            h += '<div class="ep-head"><p class="course-label">QUIZ RESULT</p><h2>' + score + " out of " + ids.length + "</h2></div>";
-            ids.forEach(function (id, i) {
-                var q = D.questions[id], ok = ans[i] === q.a;
-                h += '<section class="ep-sec ep-review ' + (ok ? "ok" : "no") + '"><h3>Question ' + (i + 1) + (ok ? " \u2713" : " \u2717") + "</h3>" + qBlock(q) + '<ul class="ep-why">';
-                q.c.forEach(function (c, k) { h += '<li class="' + (k === q.a ? "right" : k === ans[i] ? "wrongpick" : "") + '"><b>' + L4(k) + ".</b> " + esc(c) + (k === ans[i] ? " <em>(your answer)</em>" : "") + "<br><span>" + esc(q.why[k]) + "</span></li>"; });
-                h += '</ul><p class="ep-src">Source: ' + esc(q.source) + "</p></section>";
+            var score = 0, bySkill = {};
+            items.forEach(function (v, i) {
+                var ok = ans[i] === v.a; if (ok) score++;
+                var s = v.q.skill; bySkill[s] = bySkill[s] === undefined ? ok : (bySkill[s] && ok);
             });
-            h += '<div class="ep-nav"><button type="button" class="secondary-button" id="ep-qmap">All lessons</button><button type="button" class="start-button" id="ep-qagain">Retake quiz</button></div>';
-            body().innerHTML = h; window.scrollTo(0, 0);
-            document.getElementById("ep-qmap").onclick = renderHome; document.getElementById("ep-qagain").onclick = startQuiz;
+            Object.keys(bySkill).forEach(function (s) { if (bySkill[s]) setLesson(s, { quizOk: true }); });
+            var st = load(); st.quiz = { last: score, best: Math.max((st.quiz && st.quiz.best) || 0, score) }; save(st);
+            var h = top("Quiz result", "", "ep-qhome") + '<main class="ep-main ep-in"><div class="ep-summary"><div class="ep-bigring" style="--p:' + (100 * score / N) + '"><b id="ep-sc">0</b><small>of ' + N + "</small></div>" +
+                "<h3>" + (score >= 5 ? "Excellent" : score >= 3 ? "Good effort" : "Keep going") + "</h3></div>";
+            items.forEach(function (v, i) {
+                var ok = ans[i] === v.a;
+                h += '<details class="ep-acc ep-rev ' + (ok ? "ok" : "no") + '"><summary>' + (ok ? "\u2713" : "\u2717") + " Question " + (i + 1) + " \u00b7 " + (v.q.skill === "inferences" ? "Inferences" : "Pronoun agreement") + '</summary><div class="ep-acc-b">' + passageHtml(v.q, true) +
+                    '<p class="ep-q">' + esc(v.q.q) + '</p><ul class="ep-why">';
+                v.c.forEach(function (c, k) {
+                    h += '<li class="' + (k === v.a ? "right" : k === ans[i] ? "wrongpick" : "") + '"><b>' + L4(k) + ".</b> " + esc(c) + (k === ans[i] ? " <em>(your answer)</em>" : "") + "<br><span>" + esc(v.why[k]) + "</span></li>";
+                });
+                h += '</ul><p class="ep-src">Source: ' + esc(v.q.source) + "</p></div></details>";
+            });
+            h += '</main><footer class="ep-foot"><button type="button" class="ep-btn ep-ghost" id="ep-qmap">All lessons</button><button type="button" class="ep-btn ep-primary" id="ep-qagain">New quiz</button></footer>';
+            render(h);
+            countUp($("#ep-sc"), score);
+            if (score >= 4) burst(30);
+            $("#ep-qhome").onclick = renderHome; $("#ep-qmap").onclick = renderHome; $("#ep-qagain").onclick = startQuiz;
         }
         draw();
     }
