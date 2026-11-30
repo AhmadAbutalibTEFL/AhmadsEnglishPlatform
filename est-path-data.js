@@ -1,5 +1,5 @@
 /* =========================================================
-   EST COURSE (PILOT): lesson content and the past-paper question bank.
+   EST COURSE: lesson content and the past-paper question bank.
 
    Lessons follow the order used by Khan Academy's "Get ready for SAT prep:
    Reading and Writing": Lesson, Top tips, Worked example, Quick example, Practice.
