@@ -78,6 +78,11 @@
         if (!p.length) return { kind: "hub" };
         if (p[0] === "est") {
             if (p.length === 1) return { kind: "est" };
+            if (p[1] === "path") {
+                var sub = p.slice(2).join("/");
+                if (sub === "" || sub === "about" || /^lesson\/[a-z-]+\/[0-4]$/.test(sub) || /^quiz\/(u[2-5][qt]|course)$/.test(sub)) return { kind: "estpath", sub: sub };
+                return { kind: "est" };
+            }
             var m = /^session-(\d+)$/.exec(p[1] || "");
             var num = m ? parseInt(m[1], 10) : 0;
             if (num >= 1 && num <= 22 && (num !== 2 || p[2] === "lesson")) {
@@ -116,6 +121,7 @@
         switch (k.kind) {
             case "hub": return 0;
             case "est": case "toefl": return 1;
+            case "estpath": return k.sub === "" ? 2 : 3;
             case "ielts": return k.view ? (k.sub ? 3 : 2) : 1;
             case "est2": case "estn": case "section": return 2;
             case "estlesson": case "esttest": return 3;
@@ -138,6 +144,7 @@
                 var ir = "ielts" + (k.view ? "/" + k.view : "");
                 if (k.view && k.sub) ir += k.sub.type === "quiz" ? "/quiz" : "/" + k.sub.type + "/" + encodeURIComponent(k.sub.id);
                 return ir + (k.track ? "?track=" + k.track : "");
+            case "estpath": return "est/path" + (k.sub ? "/" + k.sub : "");
             case "est2": return "est/session-2";
             case "estn": return "est/session-" + k.n;
             case "estlesson": return "est/session-" + k.n + "/lesson/" + k.id;
@@ -278,6 +285,7 @@
         switch (k.kind) {
             case "hub":   call("showCourseHub"); return "";
             case "est":   call("showESTCourse"); return "est";
+            case "estpath": call("estPathRestore", k.sub); return canonical(route);
             case "est2":  call("showESTSession2"); return "est/session-2";
             case "estn":  call("showESTSession", k.n); return "est/session-" + k.n;
             case "estlesson": call("showESTLesson", k.id); return canonical(route);
@@ -397,6 +405,24 @@
             wrap(S.set,      function (t, s) { return build(base().concat(["practice", t, s])); });
         });
     }
+
+    /* The EST course (est-path.js) reports each of its screens and lesson steps here.
+       isBack = the person tapped one of its own "back" buttons: step back in history instead of stacking. */
+    window.estNavCommit = function (route, isBack) {
+        if (restoring || disabled) return;
+        route = canonical("est/path/" + route.replace(/^est\/path\/?/, ""));
+        if (isBack && route !== current) {
+            var trail = readState().trail || [];
+            var k = trail.lastIndexOf(route);
+            if (k >= 0) {
+                clearTimeout(scrollTimer);
+                current = route;
+                goBack(trail.length - k);
+                return;
+            }
+        }
+        commit(route, true);
+    };
 
     /* ---------- start-up ---------- */
 

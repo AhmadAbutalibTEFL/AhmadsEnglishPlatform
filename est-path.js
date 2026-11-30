@@ -133,13 +133,18 @@
     }
     function wireSide() {
         $$(".ep-side [data-lesson]").forEach(function (b) { b.onclick = function () { buzz(6); openLesson(b.getAttribute("data-lesson"), 0); }; });
-        $$(".ep-side [data-home]").forEach(function (b) { b.onclick = renderHome; });
+        $$(".ep-side [data-home]").forEach(function (b) { b.onclick = goHome; });
     }
     function render(html, side) {
         var b = body(); b.innerHTML = '<div class="ep-shell' + (side ? "" : " ep-nosb") + '">' + (side ? outline(side) : "") + '<div class="ep-app">' + html + "</div></div>";
         wireSide();
         window.scrollTo(0, 0);
     }
+    /* ---------- Browser history (Back / swipe-back goes one screen or step) ---------- */
+    var BACK = false;
+    function nav(route) { if (typeof window.estNavCommit === "function") window.estNavCommit(route, BACK); }
+    function goBackTo(fn) { BACK = true; try { fn(); } finally { BACK = false; } }
+    function goHome() { goBackTo(renderHome); }
     function top(title, sub, backId) {
         return '<header class="ep-top"><button type="button" class="ep-ic" id="' + backId + '" aria-label="Back">\u2039</button>' +
             '<div class="ep-tt"><b>' + esc(title) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div></header>";
@@ -155,6 +160,7 @@
     /* ---------- Course map ---------- */
     function allLessonIds(u) { return u.lessons.filter(function (l) { return l.id; }).map(function (l) { return l.id; }); }
     function renderHome() {
+        nav("est/path");
         var st = load(), done = 0, live = 0;
         D.units.forEach(function (u) { u.lessons.forEach(function (l) { if (l.id) { live++; if (levelFor(l.id) > 0) done++; } }); });
         var totalQ = 0; Object.keys(D.lessons).forEach(function (k) { totalQ += D.lessons[k].bank.length; });
@@ -195,6 +201,7 @@
         $("#ep-back-est").onclick = function () { window.showESTCourse(); };
     }
     function renderAbout() {
+        nav("est/path/about");
         var a = D.about;
         var h = top(a.title, "Unit 1", "ep-ab-home") + '<main class="ep-main ep-in"><p class="ep-lead">' + a.lead + "</p>";
         a.sections.forEach(function (s, i) {
@@ -206,7 +213,7 @@
         h += '<p class="ep-credit">' + a.credit + "</p></main>";
         h += '<footer class="ep-foot"><button type="button" class="ep-btn ep-ghost" id="ep-ab-map">\u2039 Course</button></footer>';
         render(h);
-        $("#ep-ab-home").onclick = renderHome; $("#ep-ab-map").onclick = renderHome;
+        $("#ep-ab-home").onclick = goHome; $("#ep-ab-map").onclick = goHome;
     }
 
     /* ---------- Lesson shell ---------- */
@@ -225,6 +232,7 @@
     }
     function openLesson(id, step) {
         var l = D.lessons[id];
+        nav("est/path/lesson/" + id + "/" + step);
         var h = top(l.title, "Unit " + l.unit + " \u00b7 " + l.skill, "ep-home") + stepper(id, step) + '<main class="ep-main ep-in" id="ep-main">';
         if (step === 0) h += lessonStep(l, id);
         else if (step === 1) h += tipsStep(id, l);
@@ -233,12 +241,12 @@
         else h += '<div id="ep-practice"></div>';
         h += "</main>" + footer(step);
         render(h);
-        $("#ep-home").onclick = renderHome;
-        $$("[data-step]").forEach(function (b) { b.onclick = function () { openLesson(id, +b.getAttribute("data-step")); }; });
+        $("#ep-home").onclick = goHome;
+        $$("[data-step]").forEach(function (b) { b.onclick = function () { var t = +b.getAttribute("data-step"); if (t < step) goBackTo(function () { openLesson(id, t); }); else openLesson(id, t); }; });
         var n = $("#ep-next"), p = $("#ep-prev"), m = $("#ep-map");
         if (n) n.onclick = function () { openLesson(id, step + 1); };
-        if (p) p.onclick = function () { openLesson(id, step - 1); };
-        if (m) m.onclick = renderHome;
+        if (p) p.onclick = function () { goBackTo(function () { openLesson(id, step - 1); }); };
+        if (m) m.onclick = goHome;
         if (step === 0) wireLesson(l);
         if (step === 1) wireTips(id, l);
         if (step === 2) wireWorked(l);
@@ -435,7 +443,7 @@
             countUp($("#ep-sc"), firstTry);
             if (firstTry >= N - 1) burst(30);
             $("#ep-again").onclick = function () { startPractice(id); };
-            $("#ep-tomap").onclick = renderHome;
+            $("#ep-tomap").onclick = goHome;
             $("#ep-toquiz").onclick = function () { startQuiz("u" + l.unit + "q"); };
         }
         show();
@@ -454,6 +462,7 @@
     }
     function startQuiz(kind) {
         kind = typeof kind === "string" ? kind : "course";
+        nav("est/path/quiz/" + kind);
         var cfg = quizCfg(kind), items = [];
         var counts = {};
         for (var k = 0; k < cfg.n; k++) { var sk = cfg.pool[k % cfg.pool.length]; counts[sk] = (counts[sk] || 0) + 1; }
@@ -469,7 +478,7 @@
             h += '<footer class="ep-foot">' + (idx > 0 ? '<button type="button" class="ep-btn ep-ghost" id="ep-qprev">\u2039 Back</button>' : "<span></span>") +
                 '<button type="button" class="ep-btn ep-primary" id="ep-qnext"' + (ans[idx] == null ? " disabled" : "") + ">" + (idx === N - 1 ? "Submit" : "Next \u203a") + "</button></footer>";
             render(h);
-            $("#ep-qhome").onclick = renderHome;
+            $("#ep-qhome").onclick = goHome;
             $$("[data-i]").forEach(function (b) { b.onclick = function () { ans[idx] = +b.getAttribute("data-i"); buzz(4); $$("[data-i]").forEach(function (x) { x.classList.remove("sel"); }); b.classList.add("sel"); $("#ep-qnext").disabled = false; }; });
             var nx = $("#ep-qnext"), pv = $("#ep-qprev");
             nx.onclick = function () { if (idx === N - 1) result(); else { idx++; draw(); } };
@@ -498,12 +507,27 @@
             render(h);
             countUp($("#ep-sc"), score);
             if (score >= 0.8 * N) burst(30);
-            $("#ep-qhome").onclick = renderHome; $("#ep-qmap").onclick = renderHome; $("#ep-qagain").onclick = function () { startQuiz(cfg.kind); };
+            $("#ep-qhome").onclick = goHome; $("#ep-qmap").onclick = goHome; $("#ep-qagain").onclick = function () { startQuiz(cfg.kind); };
         }
         draw();
     }
 
     /* ---------- Entry ---------- */
+    function showScreen() {
+        var hide = window.hideAllScreens;
+        if (typeof hide === "function") hide();
+        document.getElementById("est-path-screen").style.display = "block";
+    }
+    /* Called by navigation.js on Back / Forward / refresh: re-open a screen without adding history. */
+    window.estPathRestore = function (sub) {
+        showScreen();
+        var m;
+        if (sub === "about") renderAbout();
+        else if ((m = /^lesson\/([a-z-]+)\/([0-4])$/.exec(sub || "")) && D.lessons[m[1]]) openLesson(m[1], +m[2]);
+        else if ((m = /^quiz\/(u[2-5][qt]|course)$/.exec(sub || ""))) startQuiz(m[1]);
+        else renderHome();
+        window.scrollTo(0, 0);
+    };
     window.showESTPath = function () {
         var hide = window.hideAllScreens;
         if (typeof hide === "function") hide();
