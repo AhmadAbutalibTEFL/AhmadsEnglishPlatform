@@ -31,6 +31,10 @@
     <link rel="stylesheet" href="est-course.css?v=6">
     <link rel="stylesheet" href="est-path.css?v=7">
     <link rel="stylesheet" href="ielts/ielts.css?v=12">
+<style>
+/* Old EST session list is hidden (not deleted). To bring it back, delete this rule. */
+.est-old-hidden { display: none !important; }
+</style>
 </head>
 
 <body>
@@ -216,7 +220,7 @@
 
         </div>
 
-        <details class="site-disclosure">
+        <details class="site-disclosure est-old-hidden">
             <summary>How this course is organised</summary>
             <div class="sd-anim"><div class="sd-clip"><div class="site-disclosure-body">
 
@@ -242,13 +246,13 @@
             </div></div></div>
         </details>
 
-        <h3 class="est-overview-heading">The 22 sessions</h3>
+        <h3 class="est-overview-heading est-old-hidden">The 22 sessions</h3>
 
-        <p class="est-status-summary" id="est-status-summary"></p>
+        <p class="est-status-summary est-old-hidden" id="est-status-summary"></p>
 
     </div>
 
-    <div id="est-sessions-container" class="session-list"></div>
+    <div id="est-sessions-container" class="session-list est-old-hidden"></div>
 
     <button class="secondary-button" onclick="showCourseHub()">
         ← Back to Courses
@@ -314,7 +318,7 @@
         </div>
 
 
-        <div class="component-card">
+        <div class="component-card est-old-hidden">
             <div class="component-icon">🎯</div>
 
             <h3>Practice</h3>
