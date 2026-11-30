@@ -365,7 +365,7 @@
 
     /* ---------- Practice: Do 4 problems from the bank ---------- */
     function startPractice(id) {
-        var l = D.lessons[id], N = 4, ids = pickFrom(id, N), idx = 0, firstTry = 0, results = [];
+        var l = D.lessons[id], N = Math.min(4, l.bank.length), ids = pickFrom(id, N), idx = 0, firstTry = 0, results = [];
         var root = $("#ep-practice");
         function bar() {
             var h = '<div class="ep-dots" aria-label="Progress">';
@@ -424,15 +424,16 @@
         }
         function summary() {
             var st = load(), p = (st.lessons || {})[id] || {};
-            setLesson(id, { best: Math.max(p.best || 0, firstTry), last: firstTry });
+            var scaled = firstTry >= N ? 4 : firstTry === N - 1 ? 3 : Math.min(2, firstTry);
+            setLesson(id, { best: Math.max(p.best || 0, scaled), last: firstTry });
             var lv = levelFor(id);
             var h = '<div class="ep-in ep-summary"><div class="ep-bigring" style="--p:' + (100 * firstTry / N) + '"><b id="ep-sc">0</b><small>of ' + N + "</small></div>" +
-                "<h3>" + (firstTry >= 3 ? "Great work" : "Good start") + "</h3><p>" + firstTry + " of " + N + " right on the first try.</p><p>Your level: " + pill(lv) + "</p>";
-            h += firstTry >= 4 ? "<p>Take the quiz to reach Mastered.</p>" : "<p>Look over the Lesson and Tips, then try a new set.</p>";
-            h += '<div class="ep-actions ep-col"><button type="button" class="ep-btn ep-primary" id="ep-again">New set of 4</button><button type="button" class="ep-btn ep-tonal" id="ep-toquiz">Take the quiz</button><button type="button" class="ep-btn ep-ghost" id="ep-tomap">All lessons</button></div></div>';
+                "<h3>" + (firstTry >= N - 1 ? "Great work" : "Good start") + "</h3><p>" + firstTry + " of " + N + " right on the first try.</p><p>Your level: " + pill(lv) + "</p>";
+            h += firstTry >= N ? "<p>Take the quiz to reach Mastered.</p>" : "<p>Look over the Lesson and Tips, then try a new set.</p>";
+            h += '<div class="ep-actions ep-col"><button type="button" class="ep-btn ep-primary" id="ep-again">New set</button><button type="button" class="ep-btn ep-tonal" id="ep-toquiz">Take the quiz</button><button type="button" class="ep-btn ep-ghost" id="ep-tomap">All lessons</button></div></div>';
             root.innerHTML = h;
             countUp($("#ep-sc"), firstTry);
-            if (firstTry >= 3) burst(30);
+            if (firstTry >= N - 1) burst(30);
             $("#ep-again").onclick = function () { startPractice(id); };
             $("#ep-tomap").onclick = renderHome;
             $("#ep-toquiz").onclick = function () { startQuiz("u" + l.unit + "q"); };
@@ -483,7 +484,7 @@
             Object.keys(bySkill).forEach(function (s) { if (bySkill[s]) setLesson(s, { quizOk: true }); });
             var st = load(); st.quiz = st.quiz || {}; st.quiz[cfg.kind] = Math.max(st.quiz[cfg.kind] || 0, score); save(st);
             var h = top(cfg.title + " result", "", "ep-qhome") + '<main class="ep-main ep-in"><div class="ep-summary"><div class="ep-bigring" style="--p:' + (100 * score / N) + '"><b id="ep-sc">0</b><small>of ' + N + "</small></div>" +
-                "<h3>" + (score >= 5 ? "Excellent" : score >= 3 ? "Good effort" : "Keep going") + "</h3></div>";
+                "<h3>" + (score >= 0.8 * N ? "Excellent" : score >= 0.5 * N ? "Good effort" : "Keep going") + "</h3></div>";
             items.forEach(function (v, i) {
                 var ok = ans[i] === v.a;
                 h += '<details class="ep-acc ep-rev ' + (ok ? "ok" : "no") + '"><summary>' + (ok ? "\u2713" : "\u2717") + " Question " + (i + 1) + " \u00b7 " + esc(D.lessons[v.q.skill].title) + '</summary><div class="ep-acc-b">' + passageHtml(v.q, true) +
@@ -496,7 +497,7 @@
             h += '</main><footer class="ep-foot"><button type="button" class="ep-btn ep-ghost" id="ep-qmap">All lessons</button><button type="button" class="ep-btn ep-primary" id="ep-qagain">New quiz</button></footer>';
             render(h);
             countUp($("#ep-sc"), score);
-            if (score >= 4) burst(30);
+            if (score >= 0.8 * N) burst(30);
             $("#ep-qhome").onclick = renderHome; $("#ep-qmap").onclick = renderHome; $("#ep-qagain").onclick = function () { startQuiz(cfg.kind); };
         }
         draw();
