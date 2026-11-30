@@ -1,4 +1,4 @@
-/* EST COURSE (PILOT) v2: soft, compact, minimal. Scoped to #est-path-screen and .ep-entry. */.ep-entry{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;margin:4px 0 16px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#eaf1ff,#f4f0ff);box-shadow:0 1px 2px rgba(20,30,60,.06)}
+/* EST COURSE v2: soft, compact, minimal. Scoped to #est-path-screen and .ep-entry. */.ep-entry{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;margin:4px 0 16px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#eaf1ff,#f4f0ff);box-shadow:0 1px 2px rgba(20,30,60,.06)}
 .ep-entry strong{font-size:16px;color:#1b2b5e}
 .ep-entry span{font-size:14px;line-height:1.45;color:#44506b}
 .ep-entry .start-button{border-radius:999px;padding:9px 18px;font-size:14px}

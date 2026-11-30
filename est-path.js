@@ -1,5 +1,5 @@
 /* =========================================================
-   EST COURSE (PILOT) ENGINE, version 2
+   EST COURSE ENGINE, version 2
    Lessons in Khan Academy order: Lesson, Top tips, Worked example,
    Quick example, Practice. Practice and the quiz draw at random from a
    bank of past-paper questions, prefer questions not seen before, and
