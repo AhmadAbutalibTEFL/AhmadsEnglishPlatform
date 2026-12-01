@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#5453EC"><link rel="stylesheet" href="access.css"><link rel="stylesheet" href="hints.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 </head><body class="acc"><div class="acc-wrap wide">
-<div class="acc-top"><a href="account.html">&larr; My access</a></div>
+<div class="acc-top"><a href="account.html">&larr; My access</a> &middot; <a href="./">Courses</a></div>
 <div class="acc-card" id="gate" hidden><h1>Admin</h1><p id="gatemsg">Sign in as the administrator.</p><button class="acc-btn" id="signin">Sign in with Google</button></div>
 <div id="app" hidden>
   <div class="acc-card"><h2 id="mk-title">Make a code</h2>
@@ -23,10 +23,23 @@
     <div class="acc-row"><button class="acc-btn" id="make">Make code</button></div>
     <div class="acc-msg" id="mmsg" role="status"></div>
     <p class="acc-muted">The length starts when the student uses the code. Each code works once.</p></div>
+  <div class="acc-card" id="share" hidden><h2 id="sh-title">Send this code to the student</h2>
+    <p class="acc-muted" id="sh-for"></p>
+    <div class="share-code" id="sh-code"></div>
+    <div class="acc-row"><button class="acc-btn" id="sh-wa">Send on WhatsApp</button>
+      <button class="acc-btn ghost" id="sh-cmsg">Copy message</button></div>
+    <div class="acc-row"><button class="acc-btn ghost small" id="sh-ccode">Copy code</button>
+      <button class="acc-btn ghost small" id="sh-clink">Copy link</button>
+      <button class="acc-btn ghost small" id="sh-close">Close</button></div>
+    <label class="acc-muted" for="sh-msg">Message (you can edit it before you send):</label>
+    <textarea class="acc-in plain" id="sh-msg" rows="10"></textarea>
+    <div class="acc-msg" id="sh-note" role="status"></div>
+    <p class="acc-muted">The link opens the student page with the code already typed in. The student still has to sign in and press Unlock. The code works once.</p></div>
   <div class="acc-card"><h2 id="st-title">Students with access</h2><div class="acc-scroll"><table class="acc-t" id="tacc"></table></div></div>
   <div class="acc-card"><h2 id="cd-title">Codes</h2><div class="acc-scroll"><table class="acc-t" id="tcodes"></table></div></div>
   <div class="acc-msg" id="amsg" role="status"></div>
 </div></div>
+<style>.share-code{font:700 1.5rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:#f1f3fb;border-radius:10px;padding:12px;margin:8px 0;word-break:break-all;user-select:all}#sh-msg{text-transform:none;letter-spacing:0;font-size:1rem;margin-top:6px;font-family:inherit}</style>
 <script src="access.js"></script>
 <script>
 (async function(){
@@ -46,6 +59,25 @@
   }
   function head(t,cols){t.textContent="";var tr=el("tr");cols.forEach(function(c){tr.appendChild(el("th",null,c));});var th=el("thead");th.appendChild(tr);t.appendChild(th);}
   function cell(tr,txt,cls){tr.appendChild(el("td",cls,txt));}
+  var shareCode="",shareLink="";
+  function linkFor(code){return new URL("account.html?code="+encodeURIComponent(code),location.href).href;}
+  function note(t,ok){var n=$("sh-note");n.className="acc-msg "+(ok?"ok":"err");A.setText(n,t);}
+  function copy(text,what){
+    function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);ok?note(what+" copied.",true):note("Could not copy. Press and hold the text to copy it.",false);}
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(function(){note(what+" copied.",true);},fallback);else fallback();
+  }
+  function showShare(code,forText){
+    shareCode=code;shareLink=linkFor(code);
+    $("sh-code").textContent=code;A.setText($("sh-for"),forText||"");
+    $("sh-msg").value="Hello! Here is your PassMyEnglish course code: "+code+"\n\n1. Open this link: "+shareLink+"\n2. Sign in with your Google account.\n3. Press the Unlock button.\n\nThe code works only once, for the Google account you use. If you have any problem, message me.";
+    A.setText($("sh-note"),"");$("share").hidden=false;
+    $("share").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  $("sh-ccode").onclick=function(){copy(shareCode,"Code");};
+  $("sh-clink").onclick=function(){copy(shareLink,"Link");};
+  $("sh-cmsg").onclick=function(){copy($("sh-msg").value,"Message");};
+  $("sh-wa").onclick=function(){window.open("https://wa.me/?text="+encodeURIComponent($("sh-msg").value),"_blank","noopener");};
+  $("sh-close").onclick=function(){$("share").hidden=true;shareCode=shareLink="";$("sh-msg").value="";};
   function msg(t,ok){var m=$("amsg");m.className="acc-msg "+(ok?"ok":"err");A.setText(m,t);}
   async function load(){
     var a=await A.sb.rpc("admin_list_course_access"),c=await A.sb.rpc("admin_list_access_codes");
@@ -69,6 +101,7 @@
       cell(tr,r.code,"code"); cell(tr,names(r.courses)); cell(tr,r.duration_days?r.duration_days+" days":"No end");
       cell(tr,r.revoked_at?"Cancelled":(r.redeemed_at?(r.student_email||"used"):"Not used yet")); cell(tr,r.note||"");
       var td=el("td");
+      if(!r.revoked_at&&!r.redeemed_at){var sb=el("button","acc-btn small","Share");sb.style.marginRight="6px";sb.onclick=function(){showShare(r.code,"Courses: "+names(r.courses)+". "+(r.duration_days?r.duration_days+" days":"No end date")+(r.note?". Note: "+r.note:""));};td.appendChild(sb);}
       if(!r.revoked_at){var b=el("button","acc-btn small danger","Cancel");b.onclick=async function(){
         if(!confirm("Cancel this code"+(r.redeemed_at?" and end the access it gave":"")+"?"))return;
         var x=await A.sb.rpc("admin_revoke_access_code",{p_code_id:r.id});x.error?msg(A.friendly(x.error),false):(msg("Cancelled.",true),load());};td.appendChild(b);}
@@ -85,7 +118,8 @@
     var r=await A.sb.rpc("admin_create_access_code",{p_courses:cs,p_days:days,p_note:$("note").value});
     $("make").disabled=false;
     if(r.error){m.className="acc-msg err";A.setText(m,A.friendly(r.error));return;}
-    m.className="acc-msg ok";A.setText(m,"New code: "+r.data+"  (copy it and send it to the student)");
+    m.className="acc-msg ok";A.setText(m,"Code made: "+r.data);
+    showShare(String(r.data),"Courses: "+names(cs)+". "+(days?days+" days":"No end date")+(($("note").value||"")?". Note: "+$("note").value:""));
     $("note").value="";load();
   };
   load();
