@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My access | PassMyEnglish</title>
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5453EC"><link rel="stylesheet" href="access.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+</head><body class="acc"><div class="acc-wrap">
+<div class="acc-top"><a href="./">&larr; PassMyEnglish</a></div>
+<div class="acc-card" id="out" hidden>
+  <h1>My courses</h1>
+  <p>Sign in with your Google account to use a course code.</p>
+  <button class="acc-btn" id="signin">Sign in with Google</button>
+</div>
+<div id="in" hidden>
+  <div class="acc-card"><h1>My courses</h1><p class="acc-muted" id="who"></p><div id="mine"></div>
+    <p class="acc-muted" id="none" hidden>No courses unlocked yet. Ask the administrator for a code.</p></div>
+  <div class="acc-card"><h2>Enter a code</h2>
+    <input class="acc-in" id="code" placeholder="XXXX-XXXX-XXXX" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="acc-row"><button class="acc-btn" id="redeem">Unlock</button></div>
+    <div class="acc-msg" id="msg" role="status"></div>
+    <p class="acc-muted">Each code works once and stays tied to this Google account.</p></div>
+  <div class="acc-row"><button class="acc-btn ghost small" id="signout">Sign out</button> <a id="adminlink" href="admin.html" hidden>Admin</a></div>
+</div>
+</div>
+<script src="access.js"></script>
+<script>
+(async function(){
+  var A=window.PMEAccess,$=A.$;
+  $("signin").onclick=function(){A.signIn();};
+  $("signout").onclick=function(){A.signOut();};
+  var s=await A.session();
+  if(!s){$("out").hidden=false;return;}
+  $("in").hidden=false;
+  A.setText($("who"),"Signed in as "+s.user.email);
+  async function load(){
+    var r=await A.sb.rpc("my_course_access");
+    var box=$("mine");box.textContent="";
+    if(r.error){A.setText($("none"),A.friendly(r.error));$("none").hidden=false;return;}
+    var list=r.data||[];
+    $("none").hidden=list.length>0;
+    list.forEach(function(c){
+      var p=A.el("span","acc-pill",(A.COURSES[c.course]||c.course)+" until "+A.fmtDate(c.expires_at));
+      box.appendChild(p);
+    });
+  }
+  await load();
+  var ad=await A.sb.rpc("is_admin");if(ad.data===true)$("adminlink").hidden=false;
+  $("redeem").onclick=async function(){
+    var m=$("msg");m.className="acc-msg";A.setText(m,"");
+    var v=$("code").value.trim();if(!v){m.className="acc-msg err";A.setText(m,"Type your code first.");return;}
+    $("redeem").disabled=true;
+    var r=await A.sb.rpc("redeem_access_code",{p_code:v});
+    $("redeem").disabled=false;
+    if(r.error){m.className="acc-msg err";A.setText(m,A.friendly(r.error));return;}
+    if(r.data&&r.data.error==="too_many_attempts"){m.className="acc-msg err";A.setText(m,"Too many tries. Wait 15 minutes, or ask the administrator.");return;}
+    if(r.data&&r.data.error){m.className="acc-msg err";A.setText(m,"This code did not work. Check it, or ask the administrator for a new one.");return;}
+    m.className="acc-msg ok";A.setText(m,"Done. Your courses are unlocked.");$("code").value="";await load();
+  };
+})();
+</script></body></html>
