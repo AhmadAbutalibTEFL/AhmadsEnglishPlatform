@@ -7,503 +7,105 @@
    specification and the ETS test-content page.
    ========================================================= */
 
-// WS(context, "chunk|chunk|…" in correct order, endPunctuation, skill, explanation, optional alternative order, hint)
-const WS = (ctx, chunks, end, skill, explanation, alt, hint) => ({
-    ctx, chunks: chunks.split("|"), end, skill, explanation, hint: hint || "",
-    alts: alt ? [alt.split("|")] : []
-});
-
+/* toeflWritingTasks: PUBLIC PREVIEW. Only the free lesson is here; the other lessons and every practice set
+   are locked and load after sign-in with an access code (see course-lock.js). */
 const toeflWritingTasks = {
-
-    /* ------------------------------------------------------
-       TASK 1 — BUILD A SENTENCE
-       ------------------------------------------------------ */
-    sentence: {
-        id: "sentence",
-        title: "Build a Sentence",
-        icon: "🧩",
-        shortDescription: "Arrange words and phrases into a correct sentence that fits a short situation.",
-        facts: {
-            items: [
-                { value: "10 items", label: "Build a Sentence items", note: "ETS lists 10 items of this type among the 12 items in the whole Writing section." },
-                { value: "1 point each", label: "Machine scored", note: "ETS describes rule-based, exact-match scoring for this task type, with a maximum of 1 point per item." },
-                { value: "About 23 minutes", label: "Whole Writing section", note: "ETS gives roughly 23 minutes for all Writing tasks together and does not publish separate task times." }
-            ],
-            note: "The Writing section is linear, so every test taker on a form sees the same tasks (ETS). ETS also says some Writing tasks involve completing partial sentences from provided vocabulary. Notes are allowed during the test, but writing-assistance software is not permitted."
-        },
-        explanation: "You read a short situation and arrange the words and phrases you are given into one grammatical sentence that fits it. The task rewards control of word order, verb forms, and clause patterns rather than vocabulary or spelling, because the words are supplied. Each item is checked automatically, so a correct sentence earns the point and an incorrect one does not.",
-        strategy: [
-            "Read the situation and decide what kind of sentence is needed: statement, question, polite request, or reported speech.",
-            "Find the subject and the main verb group first, then attach objects, places, and times.",
-            "Keep fixed patterns together, such as ‘as … as’, ‘not only … but also’, and verb + preposition pairs.",
-            "Build the whole sentence, then read it aloud in your head to test grammar and meaning.",
-            "Press Check only after you have reviewed agreement, tense, and end punctuation."
-        ],
-        mistakes: [
-            "Using question order in an embedded question (‘I don’t know where is the exit’).",
-            "Using statement order in a direct question.",
-            "Splitting a fixed pattern such as ‘the more … the better …’.",
-            "Building a grammatical sentence that does not answer the situation (wrong tense or person).",
-            "Leaving a tile unused or forgetting the punctuation clue at the end."
-        ],
-        lessonModules: [
-            {
-                heading: "1. What the task asks you to do",
-                intro: "In Build a Sentence you read a short situation and arrange the words and phrases you are given into one sentence that fits it. In this lab every piece is used exactly once and each item is checked automatically.",
-                bullets: [
-                    "Treat each item as a puzzle with a meaning clue: the situation tells you what the finished sentence must say.",
-                    "The pieces are supplied, so you are tested on grammar and word order, not on spelling or vocabulary.",
-                    "Some items tell you how to begin, for example ‘Begin with If’, so that only one natural order is possible.",
-                    "ETS says the real tasks can also involve completing partial sentences using provided vocabulary, so practise reading every given piece for grammatical clues.",
-                    "In this lab you can move pieces in and out of the sentence until you press Check, just as you would review your answers before submitting."
-                ]
-            },
-            {
-                heading: "2. Read the situation first",
-                intro: "The situation tells you the type of sentence. Decide that before you touch the pieces.",
-                bullets: [
-                    "Ask who is speaking to whom and what they want to say: give information, ask a question, make a polite request, or report something.",
-                    "Look for tense clues such as yesterday, since, next week, or last year.",
-                    "If the situation is a question you must ask, the finished sentence usually ends with a question mark.",
-                    "If the situation says ‘Begin with …’, place that piece first, then build the rest around it."
-                ]
-            },
-            {
-                heading: "3. Find the core: subject, verb, object",
-                intro: "Every sentence has a core. Build it first and add the extra information around it.",
-                bullets: [
-                    "Look for the subject: a pronoun or a noun phrase such as ‘the class’ or ‘my teacher’.",
-                    "Find the verb group: an auxiliary and a main verb belong together (have been studying, will send, must be submitted).",
-                    "Place the object after the verb. Then add place, manner, and time information.",
-                    "Prepositions stay with the noun phrase they introduce: ‘on’ + ‘the kitchen table’.",
-                    "Pieces that contain a verb (such as ‘who is sitting’) are usually clauses that attach to a noun, not the main verb."
-                ]
-            },
-            {
-                heading: "4. Statement word order",
-                intro: "English statements follow a stable order. Use it as your default map.",
-                bullets: [
-                    "Basic order: subject, verb, object, then place, then time (‘We visited the museum on Friday’).",
-                    "Adverbs of frequency such as usually, often, and never come before the main verb but after the verb ‘be’ (‘I usually walk’, ‘She is often late’).",
-                    "Adjectives come before nouns, and a linking verb is followed by an adjective (‘It was cold’).",
-                    "Time phrases are flexible and can begin or end a sentence, but they rarely sit between a verb and its object.",
-                    "Comparisons use a comparative followed by ‘than’, or ‘as … as’ for equality."
-                ]
-            },
-            {
-                heading: "5. Questions and inversion",
-                intro: "Questions change the order of the auxiliary verb and the subject.",
-                bullets: [
-                    "Yes/no questions begin with the auxiliary: Did you enjoy the film? Have you finished? Can I submit it?",
-                    "Wh- questions use a question word, then the auxiliary, then the subject: Where does the bus leave?",
-                    "After ‘do’, ‘does’, or ‘did’ the main verb is in the base form: Did you stay? (not Did you stayed?).",
-                    "With the verb ‘be’ no ‘do’ is needed: Where is the post office?",
-                    "When the question word is the subject, the order stays the same as a statement: Who called you?"
-                ]
-            },
-            {
-                heading: "6. Embedded questions and reported speech",
-                intro: "When a question is inside another sentence, the order goes back to statement order. This is one of the most tested patterns.",
-                bullets: [
-                    "Embedded question: I don’t know where the exit is (not where is the exit).",
-                    "Polite frames such as ‘Could you tell me …’ and ‘Do you know …’ are followed by statement order: Could you tell me where I can buy tickets?",
-                    "Yes/no questions inside sentences use if or whether: She asked whether we had finished.",
-                    "No ‘do’ support inside the embedded part: He wanted to know how long the trip takes.",
-                    "Reported speech often moves the verb back in time: will becomes would, is becomes was, and have finished becomes had finished.",
-                    "Check the end punctuation: a polite frame that begins as a question ends with a question mark, but a reported question is a statement and ends with a full stop."
-                ]
-            },
-            {
-                heading: "7. Clauses: relative, noun, and adverbial",
-                intro: "Clause pieces add information. Attach each clause to the word it describes.",
-                bullets: [
-                    "Relative clauses follow the noun they describe: the woman who is sitting at the desk; the book that I borrowed; the café where we met.",
-                    "Who is for people, which is for things, that can be used for both, and whose shows possession.",
-                    "Noun clauses can be subjects or objects: What surprised me was the speed; I believe that schools should teach financial skills.",
-                    "Adverbial clauses begin with because, although, while, when, so … that, and similar words. A clause placed first is usually followed by a comma.",
-                    "Participle clauses such as ‘Having finished the report, she left’ show an earlier action."
-                ]
-            },
-            {
-                heading: "8. Verb forms: tense, passive, and modals",
-                intro: "The verb group must be complete and in the right form.",
-                bullets: [
-                    "Present perfect: have/has + past participle, often with since or for (I have been studying since this morning).",
-                    "Continuous forms use be + -ing (he is playing; we are going to visit).",
-                    "Passive voice uses be + past participle, with by + the agent when needed (the letter was written by a student).",
-                    "Modals are followed by the base verb (will send, can be seen); past modals use have + past participle (should have called).",
-                    "Watch verb patterns: forgot to bring, expect someone to approve, is used to make."
-                ]
-            },
-            {
-                heading: "9. Conditionals and comparisons",
-                intro: "These patterns are fixed. If you recognise them, the order almost builds itself.",
-                bullets: [
-                    "First conditional: if + present, will + base verb (If I finish early, I will help).",
-                    "Second conditional: if + past, would + base verb (If it rained, we would move the event).",
-                    "Third conditional: if + past perfect, would have + past participle (If we had left earlier, we would have caught the train).",
-                    "Unless means ‘if not’ and is followed by a positive verb: Unless you register today, you will miss the deadline.",
-                    "Correlative patterns: the more … the better …; as fast as; not only … but also …; so difficult that …."
-                ]
-            },
-            {
-                heading: "10. A 20-second checking routine",
-                intro: "Before you press Check, run the same quick test every time.",
-                bullets: [
-                    "Read the finished sentence aloud in your head. Does it sound like natural English?",
-                    "Check subject–verb agreement and the form of every verb.",
-                    "Make sure every piece is used once and the sentence answers the situation (right tense, right person).",
-                    "Check that the sentence starts and ends correctly: a capital letter, a comma after a fronted clause, and a question mark only for direct questions."
-                ]
-            }
-        ],
-        sets: [
-            {
-                type: "sentence", title: "Guided practice 1 · Statement order",
-                instruction: "Each item shows a grammar hint. Build the sentence, review it, and press Check when you are ready.",
-                items: [
-                    WS("A friend asks where you study.", "I|study|at|the university library", ".", "stmt", "Subject + verb + place.", "", "Start with the subject and the verb, then add the place."),
-                    WS("Your teacher asks what you read.", "I|read|an interesting article|yesterday", ".", "stmt", "The object comes before the time word.", "", "The time word usually comes last."),
-                    WS("A colleague asks how long the trip takes.", "the trip|takes|about|three hours", ".", "stmt", "‘About’ comes before the number phrase.", "", "‘About’ introduces the amount of time."),
-                    WS("Your friend asks what you do after class.", "I|often|go|to the gym", ".", "stmt", "Adverbs of frequency come before the main verb.", "", "Frequency adverbs sit before the main verb."),
-                    WS("A neighbour asks why you moved.", "we|moved|because|the old apartment|was too small", ".", "stmt", "‘Because’ introduces a clause that gives the reason.", "", "‘Because’ + a full clause gives the reason.")
-                ]
-            },
-            {
-                type: "sentence", title: "Guided practice 2 · Questions",
-                instruction: "Build each question. Remember that questions invert the auxiliary and the subject.",
-                items: [
-                    WS("Ask where your friend lives.", "where|do|you|live", "?", "ques", "Question word + do + subject + base verb.", "", "Question word first, then the auxiliary."),
-                    WS("Ask whether she has a spare pen.", "do|you|have|a spare pen", "?", "ques", "Yes/no questions begin with the auxiliary.", "", "A yes/no question starts with the auxiliary."),
-                    WS("Ask how often the bus comes.", "how often|does|the bus|come", "?", "ques", "Question phrase + does + subject + base verb.", "", "After ‘does’ use the base verb."),
-                    WS("Ask what he is reading.", "what|are|you|reading", "?", "ques", "Question word + be + subject + -ing form.", "", "The verb ‘be’ comes before the subject."),
-                    WS("Ask whether the shop is open today.", "is|the shop|open|today", "?", "ques", "With ‘be’ the verb comes before the subject in a question.", "", "No ‘do’ is needed with ‘be’.")
-                ]
-            },
-            {
-                type: "sentence", title: "Guided practice 3 · Clauses and reported speech",
-                instruction: "Attach each clause to the right word and keep statement order after question words.",
-                items: [
-                    WS("Say what you don’t know.", "I|don’t know|where|she lives", ".", "emb", "After ‘where’ use statement order: subject + verb.", "", "No inversion after the question word."),
-                    WS("Describe the man by the door.", "the man|who|is standing|by the door|is my uncle", ".", "cls", "The ‘who’ clause follows the noun it describes.", "", "Put the ‘who’ clause directly after ‘the man’."),
-                    WS("Report what she said.", "she|said|that|she|was busy", ".", "emb", "Reported statement: said + that + clause.", "", "‘That’ introduces the reported clause."),
-                    WS("Explain what you learned.", "I|learned|that|practice|improves|writing", ".", "cls", "‘Learned that’ is followed by a full clause.", "", "A ‘that’ clause needs its own subject and verb."),
-                    WS("Describe the restaurant.", "the restaurant|where|we ate|was|very crowded", ".", "cls", "‘Where’ introduces a clause about a place.", "", "Attach ‘where we ate’ to ‘the restaurant’.")
-                ]
-            }
-        ]
+ "sentence": {
+  "id": "sentence",
+  "title": "Build a Sentence",
+  "icon": "🧩",
+  "shortDescription": "Arrange words and phrases into a correct sentence that fits a short situation.",
+  "facts": {
+   "items": [
+    {
+     "value": "10 items",
+     "label": "Build a Sentence items",
+     "note": "ETS lists 10 items of this type among the 12 items in the whole Writing section."
     },
-
-    /* ------------------------------------------------------
-       TASK 2 — WRITE AN EMAIL
-       ------------------------------------------------------ */
-    email: {
-        id: "email",
-        title: "Write an Email",
-        icon: "✉️",
-        shortDescription: "Write a clear, polite email that covers every required point for a specific reader.",
-        facts: {
-            items: [
-                { value: "1 task", label: "Write an Email", note: "ETS lists one Email item in the Writing section." },
-                { value: "Up to 5 points", label: "AI scored", note: "ETS lists a maximum of 5 points and says AI scoring looks at features such as fluency, coherence, and grammar." },
-                { value: "Multi-sentence text", label: "What you write", note: "ETS describes the skill as writing appropriate multi-sentence text. Prompts can include audience, purpose, and tone cues." }
-            ],
-            note: "ETS does not publish a word count or a separate time limit for this task in its specification, so the 80–140 word range used in this lab is a practice target, not an official rule. Notes are allowed during the test, but writing-assistance software is not permitted."
-        },
-        explanation: "You read a short scenario that names a reader and several things your email must do, then write a multi-sentence email. The writing is scored by AI for qualities such as fluency, coherence, and grammar, so a strong email covers every required point, sounds appropriate for the reader, and is easy to follow. In this lab you write, press Check, and then review your response against a checklist and a model.",
-        strategy: [
-            "Read the scenario and underline the reader, the purpose, and each required point.",
-            "Plan in one minute: opening purpose, one point per paragraph, closing request or thanks.",
-            "Choose a greeting, tone, and closing that fit the reader.",
-            "Cover every required point clearly with one specific detail each.",
-            "Reread for grammar, spelling, and missing points before you check."
-        ],
-        mistakes: [
-            "Leaving out one of the required points.",
-            "Using a tone that is too casual or too stiff for the reader.",
-            "Writing one long paragraph with no clear structure.",
-            "Being vague (‘there is a problem’) instead of giving one detail.",
-            "Repeating the same words and sentence patterns throughout."
-        ],
-        lessonModules: [
-            {
-                heading: "1. What the task asks you to do",
-                intro: "You receive a scenario with a reader, a purpose, and several points your email must cover. You then write a multi-sentence email that does the job well.",
-                bullets: [
-                    "ETS lists one Email item in the Writing section, scored by AI up to 5 points. It looks at features such as fluency, coherence, and grammar.",
-                    "ETS says prompts can include the audience, purpose, and situation. These cues tell you which tone and level of formality to use.",
-                    "ETS does not publish a word count in its specification. In this lab, aim for roughly 80–140 words as a practice target.",
-                    "You may take notes during the test, but writing-assistance software is not permitted, so practise without it."
-                ]
-            },
-            {
-                heading: "2. Read the prompt like a checklist",
-                intro: "Most low-scoring emails miss something that was clearly requested. Treat the prompt as a list of jobs.",
-                bullets: [
-                    "Underline the reader: a professor, a manager, a classmate, a customer service team.",
-                    "Underline the verbs in the instructions: explain, ask, suggest, describe, offer, thank.",
-                    "Number the required points so that you can tick them off in your plan.",
-                    "Notice tone clues. ‘Professor’ and ‘customer service’ suggest a formal tone; ‘teammate’ allows a friendlier, semi-formal tone."
-                ]
-            },
-            {
-                heading: "3. Plan in one minute",
-                intro: "A short plan stops you from forgetting a point or rambling.",
-                bullets: [
-                    "Opening: who you are (if needed) and why you are writing, in one sentence.",
-                    "Body: one point per paragraph, or two short related points together, in a logical order.",
-                    "Closing: the action you want, a thank-you, and a polite sign-off.",
-                    "Jot keywords, not sentences: ‘laptop broke Mon / half finished / ask Fri’."
-                ]
-            },
-            {
-                heading: "4. Greeting, closing, and format",
-                intro: "The frame of an email tells the reader that you understand the situation.",
-                bullets: [
-                    "Formal greetings: Dear Professor Allen, Dear Ms Torres, Dear Customer Service Team. Semi-formal: Hello Priya, Hi Jordan.",
-                    "Formal closings: Sincerely, Best regards, Kind regards, Respectfully. Semi-formal: Best, Best wishes, Thanks.",
-                    "End with your name on its own line.",
-                    "State the purpose in the first sentence rather than hiding it in a long introduction.",
-                    "Separate paragraphs with a blank line so that the structure is easy to see."
-                ]
-            },
-            {
-                heading: "5. Tone and register",
-                intro: "Tone is a matter of word choice and grammar. The reader should feel respected and the request should sound reasonable.",
-                bullets: [
-                    "Polite requests: Could you please …? Would it be possible to …? I would be grateful if you could ….",
-                    "Softening: Unfortunately, I am unable to …; I was wondering whether …; Perhaps … could ….",
-                    "Avoid slang, text abbreviations, and exclamation marks in formal emails. Use few contractions in formal writing.",
-                    "Apologise once, clearly, rather than many times. Thank the reader at the end."
-                ]
-            },
-            {
-                heading: "6. Be specific",
-                intro: "Specific details make an email feel real and help the reader act.",
-                bullets: [
-                    "Give dates, days, times, names, and numbers: ‘by next Friday’, ‘apartment 4B’, ‘order number 58214’.",
-                    "Support each required point with one concrete detail rather than a general statement.",
-                    "Avoid vague words such as thing, stuff, a lot, and problem when a precise word exists.",
-                    "Do not invent unnecessary details. Use only those that help you complete the required points."
-                ]
-            },
-            {
-                heading: "7. Cohesion and paragraphs",
-                intro: "Cohesion means that the reader can follow your ideas without effort.",
-                bullets: [
-                    "Use linking words with a clear job: Unfortunately (a problem), However (contrast), In addition (another point), Therefore (result), In the meantime (an interim step).",
-                    "Give each paragraph one purpose, and begin it with a sentence that shows that purpose.",
-                    "Use pronouns and repeated key nouns to connect sentences, but vary your sentence openings.",
-                    "End with a sentence that tells the reader what to do next."
-                ]
-            },
-            {
-                heading: "8. Grammar and vocabulary range",
-                intro: "AI scoring looks at the quality of your language. Accuracy comes first; range adds value.",
-                bullets: [
-                    "Mix short and longer sentences. Use because, so that, which, and although to combine ideas.",
-                    "Choose tenses carefully: present perfect for a problem that began earlier and continues (has not worked since Monday), simple past for finished events, modals for requests.",
-                    "Replace repeated words with precise alternatives: request, ask for; difficult, challenging; fix, repair, resolve.",
-                    "A simple sentence that is correct is better than a complex sentence with errors."
-                ]
-            },
-            {
-                heading: "9. Phrase bank by function",
-                intro: "Learn phrases by purpose so that you can adapt them to any scenario. Do not memorise whole emails.",
-                bullets: [
-                    "Requesting: I am writing to ask whether …; Would it be possible to …?; Could you please confirm …?",
-                    "Explaining: This is because …; Unfortunately, …; As a result, …",
-                    "Apologising: I apologise for the inconvenience; I am sorry for any trouble this may cause.",
-                    "Complaining politely: I am writing about …; I would appreciate it if …; I would prefer …",
-                    "Suggesting: Perhaps … could …; One option would be to …; Alternatively, …",
-                    "Thanking: Thank you for considering my request; I appreciate your help."
-                ]
-            },
-            {
-                heading: "10. A 60-second final check",
-                intro: "Reserve the last minute for checking. It improves almost every response.",
-                bullets: [
-                    "Did I cover every required point clearly?",
-                    "Does the tone suit the reader, and do the greeting and closing match?",
-                    "Are my paragraphs organised with one purpose each?",
-                    "Scan for common errors: verb forms, subject–verb agreement, articles, prepositions, spelling, and punctuation.",
-                    "Is the email long enough to develop each point without repeating itself?"
-                ]
-            }
-        ],
-        sets: [
-            {
-                type: "email", id: "ge1", title: "Guided practice 1 · Asking for Feedback",
-                audience: "Teacher · semi-formal", targetMin: 80, targetMax: 140,
-                instruction: "Use the sentence frames if you need them. Write your email, review it, then press Check.",
-                scenario: "You wrote a draft of an essay for your English teacher. Write an email asking for feedback before the final deadline.",
-                goals: ["Say which assignment you are writing about and mention your draft", "Ask for specific feedback on what you want checked", "Say when you need the feedback and thank your teacher"],
-                keywords: [["essay", "draft", "assignment", "attached", "attach", "paper"], ["feedback", "comments", "organization", "organisation", "examples", "conclusion", "check", "advice"], ["by", "due", "friday", "wednesday", "deadline", "thank"]],
-                frames: ["Opening: I am writing to ask whether you could look at my draft of …", "Details: I would especially like feedback on … and …", "Deadline: The final version is due on …, so I would be grateful for your comments by …", "Closing: Thank you very much for your time and help."],
-                model: "Dear Ms Walker,\n\nI am writing to ask whether you could look at my draft essay on climate change and local farming. I have attached it to this email.\n\nI would especially like feedback on the organization of my paragraphs and on whether my examples are convincing. I am also unsure about my conclusion, so any advice would be very helpful.\n\nThe final version is due on Friday, so I would be grateful for your comments by Wednesday if possible.\n\nThank you very much for your time and help.\n\nBest regards,\nNadia"
-            },
-            {
-                type: "email", id: "ge2", title: "Guided practice 2 · Rescheduling an Appointment",
-                audience: "Language center · formal", targetMin: 80, targetMax: 140,
-                instruction: "Use the sentence frames if you need them. Write your email, review it, then press Check.",
-                scenario: "You have an appointment at a language center on Tuesday at 4:00 p.m., but you now have an exam at that time. Write an email to reschedule.",
-                goals: ["Say which appointment you have and why you cannot attend", "Suggest one or two alternative times", "Apologise for the inconvenience and ask for confirmation"],
-                keywords: [["appointment", "tuesday", "exam", "unable", "cannot", "unfortunately", "attend"], ["wednesday", "thursday", "instead", "alternative", "would it be possible", "after", "morning", "flexible"], ["apologise", "apologize", "sorry", "inconvenience", "confirm", "grateful"]],
-                frames: ["Opening: I have an appointment on … at …, but unfortunately …", "Alternatives: Would it be possible to move it to … or …?", "Closing: I apologise for the inconvenience, and I would be grateful if you could confirm …"],
-                model: "Dear Mr Davies,\n\nI have an appointment at the language center on Tuesday at 4:00 p.m., but unfortunately I have an exam at that time and will not be able to attend.\n\nWould it be possible to move the appointment to Wednesday after 3:00 p.m. or to any time on Thursday morning? I am flexible on both days.\n\nI apologize for the inconvenience, and I would be grateful if you could confirm a new time by email.\n\nThank you for your understanding.\n\nSincerely,\nHamza Ali"
-            }
-        ]
+    {
+     "value": "1 point each",
+     "label": "Machine scored",
+     "note": "ETS describes rule-based, exact-match scoring for this task type, with a maximum of 1 point per item."
     },
-
-    /* ------------------------------------------------------
-       TASK 3 — WRITE FOR AN ACADEMIC DISCUSSION
-       ------------------------------------------------------ */
-    discussion: {
-        id: "discussion",
-        title: "Write for an Academic Discussion",
-        icon: "💬",
-        shortDescription: "Join an online class discussion with a clear position, developed support, and a reply to classmates.",
-        facts: {
-            items: [
-                { value: "1 task", label: "Write for an Academic Discussion", note: "ETS lists one item of this type in the Writing section." },
-                { value: "Up to 5 points", label: "AI scored", note: "ETS lists a maximum of 5 points and says AI scoring looks at features such as fluency, coherence, and grammar." },
-                { value: "Paragraph-length", label: "What you write", note: "ETS describes academic paragraph text that presents a clear, well-supported argument using varied grammar and vocabulary." }
-            ],
-            note: "ETS does not publish a word count or a separate time limit for this task in its specification, so the 100–180 word range used in this lab is a practice target, not an official rule. Notes are allowed during the test, but writing-assistance software is not permitted."
-        },
-        explanation: "You read a professor’s question and the posts of two classmates, then write your own contribution to the discussion. A strong post states a clear position, supports it with developed reasons and an example, responds to at least one classmate’s idea, and uses varied, accurate language. In this lab you write, press Check, and then review your response against a checklist and a model.",
-        strategy: [
-            "Read the professor’s question and summarise each classmate’s position in a few words.",
-            "Choose the position you can support best with a specific reason and example.",
-            "Plan: position, developed support, response to a classmate, short conclusion.",
-            "Name at least one classmate and add something new to their idea.",
-            "Reread for clear position, accurate grammar, and varied vocabulary before you check."
-        ],
-        mistakes: [
-            "Stating an opinion without explaining or illustrating it.",
-            "Only repeating what the classmates already said.",
-            "Never mentioning a classmate’s idea.",
-            "Using absolute words such as always, never, and everyone, which are hard to defend.",
-            "Writing short, simple sentences throughout with no variety or linking."
-        ],
-        lessonModules: [
-            {
-                heading: "1. What the task asks you to do",
-                intro: "You join an online class discussion. A professor asks a question, two classmates give different views, and you write a post that adds your own contribution.",
-                bullets: [
-                    "ETS lists one Academic Discussion item, scored by AI up to 5 points. ETS describes the skill as writing academic paragraph text with a clear, well-supported argument and varied grammar and vocabulary.",
-                    "ETS does not publish a word count in its specification. In this lab, aim for roughly 100–180 words as a practice target.",
-                    "Your post should answer the professor’s question, not just comment on the students’ posts.",
-                    "You may take notes during the test, but writing-assistance software is not permitted."
-                ]
-            },
-            {
-                heading: "2. Read the discussion strategically",
-                intro: "You have little time. Read for the question and the positions, not for every word.",
-                bullets: [
-                    "Underline the professor’s exact question. Your answer must respond to it.",
-                    "Summarise each classmate in about five words: ‘alone, fewer distractions’; ‘groups, different explanations’.",
-                    "Notice what is missing: a third option, a deeper reason, an example, or a limit to a claim.",
-                    "Do not copy phrases from the posts. Paraphrase them in your own words."
-                ]
-            },
-            {
-                heading: "3. Choose a position quickly",
-                intro: "Pick a position you can defend with specific content. Time spent hesitating is time lost.",
-                bullets: [
-                    "Choose the side for which you can think of a concrete example or experience.",
-                    "Partial agreement is acceptable if it is clear: ‘I mostly agree with Ana, but only when …’.",
-                    "Do not stay in the middle without direction. State what you think and why.",
-                    "Your position should appear in the first one or two sentences."
-                ]
-            },
-            {
-                heading: "4. A reliable structure",
-                intro: "A simple structure keeps the post clear and makes development easier.",
-                bullets: [
-                    "Sentence 1–2: your position, with a brief reaction to a classmate if natural.",
-                    "Sentence 3–5: your main reason, explained and illustrated with an example.",
-                    "Sentence 6: respond to the other classmate (agree, extend, or politely disagree).",
-                    "Last sentence: a short conclusion that returns to your position.",
-                    "Five to seven well-developed sentences are better than ten thin ones."
-                ]
-            },
-            {
-                heading: "5. Engage with your classmates",
-                intro: "The task is a discussion. Showing that you read and understood the other posts is part of the job.",
-                bullets: [
-                    "Name the classmate and paraphrase their idea accurately: ‘Ana points out that …’; ‘Ben raises a valid concern about …’.",
-                    "Agree and extend: ‘I agree with Ben, and I would add that …’.",
-                    "Disagree politely: ‘Ana makes a good point, but she overlooks …’.",
-                    "Add something new. A post that only repeats the classmates adds little."
-                ]
-            },
-            {
-                heading: "6. Develop your support",
-                intro: "Development is the difference between a claim and an argument.",
-                bullets: [
-                    "Use a ladder: reason, explanation of why it matters, example, effect.",
-                    "Types of support: personal experience, a realistic example, a consequence, a comparison.",
-                    "Be specific: ‘a friend who works in software finishes complex tasks faster at home’ is stronger than ‘some people work better at home’.",
-                    "One well-developed reason is better than three reasons with no explanation."
-                ]
-            },
-            {
-                heading: "7. Academic style and precision",
-                intro: "The tone should be clear, polite, and fairly formal, like a contribution to a seminar.",
-                bullets: [
-                    "Hedge claims that are not always true: may, often, tends to, in many cases.",
-                    "Avoid absolute words such as always, never, everyone, and nobody unless they are accurate.",
-                    "Use precise words: improve, reduce, encourage, prevent, depend on, benefit.",
-                    "Vary how you introduce opinions instead of repeating ‘I think’: I believe, In my view, I would argue that."
-                ]
-            },
-            {
-                heading: "8. Grammar variety and cohesion",
-                intro: "Varied, accurate grammar helps you present a more sophisticated argument.",
-                bullets: [
-                    "Combine ideas with because, although, while, whereas, and so that.",
-                    "Use a relative clause or participle phrase to add detail: a policy that gives students more choice.",
-                    "Use transitions with a clear function: For example, However, Therefore, In addition, Instead.",
-                    "Use conditionals for consequences: If schools limited homework, students would sleep more.",
-                    "Check accuracy as you vary: a simple correct sentence is better than a complex incorrect one."
-                ]
-            },
-            {
-                heading: "9. A 90-second final check",
-                intro: "Use the same check every time so that it becomes automatic.",
-                bullets: [
-                    "Is my position clear in the first two sentences?",
-                    "Did I explain one reason and give a specific example?",
-                    "Did I mention a classmate by name and respond to their idea?",
-                    "Have I avoided copying wording from the posts?",
-                    "Scan for verb forms, agreement, articles, spelling, and punctuation."
-                ]
-            }
-        ],
-        sets: [
-            {
-                type: "discussion", id: "gd1", title: "Guided practice 1 · Printed Books or E-books",
-                targetMin: 100, targetMax: 180,
-                instruction: "Use the sentence frames if you need them. Write your post, review it, then press Check.",
-                professor: { name: "Dr. Moreno", text: "In our media course, we are discussing how people read today. Some readers prefer printed books, while others prefer e-books. Which do you think is better for learning, and why?" },
-                students: [{ name: "Lena", text: "Printed books are better because it is easier to concentrate without notifications." }, { name: "Karim", text: "E-books are better because I can carry hundreds of books and search for words instantly." }],
-                goals: ["State your own position clearly", "Support it with at least one developed reason or example", "Respond to at least one classmate’s idea by name"],
-                frames: ["Position: I think … is better for learning because …", "Support: For example, …", "Engage: I agree with … that …, but …", "Conclusion: Overall, …"],
-                model: "I think printed books are better for learning, although e-books have clear advantages. Lena makes a good point that notifications interrupt concentration, and I have noticed the same problem when I read on my phone. When I study from a printed textbook, I stay on the page longer and remember the structure of the chapter more easily. Karim is right that e-books are portable and searchable, which is useful when I need to find a specific term quickly. However, for deep reading, I believe focus matters more than convenience. For example, I finished a long novel in print in two weeks, but my e-book attempts took twice as long."
-            },
-            {
-                type: "discussion", id: "gd2", title: "Guided practice 2 · Online Classes",
-                targetMin: 100, targetMax: 180,
-                instruction: "Use the sentence frames if you need them. Write your post, review it, then press Check.",
-                professor: { name: "Professor Ward", text: "Many universities now offer a large number of courses online. Should universities offer more online classes? Give reasons for your view." },
-                students: [{ name: "Zara", text: "Yes. Online classes are flexible and allow people with jobs to study." }, { name: "Paul", text: "No. Students learn more when they discuss ideas face to face with their teacher and classmates." }],
-                goals: ["State your own position clearly", "Support it with at least one developed reason or example", "Respond to at least one classmate’s idea by name"],
-                frames: ["Position: I believe universities should … because …", "Support: For instance, …", "Engage: … raises an important concern about …, but …", "Conclusion: Therefore, …"],
-                model: "I believe universities should offer more online classes, as long as they keep a strong in-person core. Zara is right that flexibility allows working adults and students in distant towns to study. For example, my cousin completed a business course online while working full time, which would have been impossible on campus. Paul raises an important concern about discussion, but modern platforms already allow live seminars and group chats that recreate much of that interaction. Therefore, a mixture of online lectures and in-person workshops would give students access without sacrificing real conversation. Universities should expand online options while preserving face-to-face time where it matters most."
-            }
-        ]
+    {
+     "value": "About 23 minutes",
+     "label": "Whole Writing section",
+     "note": "ETS gives roughly 23 minutes for all Writing tasks together and does not publish separate task times."
     }
+   ],
+   "note": "The Writing section is linear, so every test taker on a form sees the same tasks (ETS). ETS also says some Writing tasks involve completing partial sentences from provided vocabulary. Notes are allowed during the test, but writing-assistance software is not permitted."
+  },
+  "locked": true,
+  "explanation": "",
+  "strategy": [],
+  "mistakes": [],
+  "lessonModules": [],
+  "sets": []
+ },
+ "email": {
+  "id": "email",
+  "title": "Write an Email",
+  "icon": "✉️",
+  "shortDescription": "Write a clear, polite email that covers every required point for a specific reader.",
+  "facts": {
+   "items": [
+    {
+     "value": "1 task",
+     "label": "Write an Email",
+     "note": "ETS lists one Email item in the Writing section."
+    },
+    {
+     "value": "Up to 5 points",
+     "label": "AI scored",
+     "note": "ETS lists a maximum of 5 points and says AI scoring looks at features such as fluency, coherence, and grammar."
+    },
+    {
+     "value": "Multi-sentence text",
+     "label": "What you write",
+     "note": "ETS describes the skill as writing appropriate multi-sentence text. Prompts can include audience, purpose, and tone cues."
+    }
+   ],
+   "note": "ETS does not publish a word count or a separate time limit for this task in its specification, so the 80–140 word range used in this lab is a practice target, not an official rule. Notes are allowed during the test, but writing-assistance software is not permitted."
+  },
+  "locked": true,
+  "explanation": "",
+  "strategy": [],
+  "mistakes": [],
+  "lessonModules": [],
+  "sets": []
+ },
+ "discussion": {
+  "id": "discussion",
+  "title": "Write for an Academic Discussion",
+  "icon": "💬",
+  "shortDescription": "Join an online class discussion with a clear position, developed support, and a reply to classmates.",
+  "facts": {
+   "items": [
+    {
+     "value": "1 task",
+     "label": "Write for an Academic Discussion",
+     "note": "ETS lists one item of this type in the Writing section."
+    },
+    {
+     "value": "Up to 5 points",
+     "label": "AI scored",
+     "note": "ETS lists a maximum of 5 points and says AI scoring looks at features such as fluency, coherence, and grammar."
+    },
+    {
+     "value": "Paragraph-length",
+     "label": "What you write",
+     "note": "ETS describes academic paragraph text that presents a clear, well-supported argument using varied grammar and vocabulary."
+    }
+   ],
+   "note": "ETS does not publish a word count or a separate time limit for this task in its specification, so the 100–180 word range used in this lab is a practice target, not an official rule. Notes are allowed during the test, but writing-assistance software is not permitted."
+  },
+  "locked": true,
+  "explanation": "",
+  "strategy": [],
+  "mistakes": [],
+  "lessonModules": [],
+  "sets": []
+ }
 };
 
 /* =========================================================

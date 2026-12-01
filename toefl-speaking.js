@@ -29,184 +29,67 @@ const toeflSpeakingChecklists = {
     ]
 };
 
-// R(scenario, sentence, focus, tip) and I(topic, question, model answer, phrases "a|b|c", tip)
-const SR = (scenario, text, focus, tip) => ({ scenario, text, focus, tip });
-const SI = (topic, question, model, phrases, tip) => ({ topic, question, model, phrases: phrases.split("|"), tip: tip || "" });
-
+/* toeflSpeakingTasks: PUBLIC PREVIEW. Only the free lesson is here; the other lessons and every practice set
+   are locked and load after sign-in with an access code (see course-lock.js). */
 const toeflSpeakingTasks = {
-
-    /* ------------------------------------------------------
-       TASK 1 — LISTEN AND REPEAT
-       ------------------------------------------------------ */
-    repeat: {
-        id: "repeat",
-        title: "Listen and Repeat",
-        icon: "🔊",
-        shortDescription: "Hear a sentence once and repeat it as exactly as you can.",
-        facts: [
-            { value: "7 items", label: "Listen and Repeat items", note: "ETS lists 7 items of this type in the Speaking section; sentences get longer and harder as you go." },
-            { value: "Heard once", label: "One listening", note: "Each sentence is played one time, so you must hold it in memory and repeat it immediately." },
-            { value: "About 8 minutes", label: "Whole Speaking section", note: "ETS gives roughly 8 minutes for all Speaking tasks together." }
-        ],
-        explanation: "You hear a short sentence in an everyday or campus situation and repeat it exactly. The task measures how well you can hold language in your head and reproduce it clearly: words, word order, grammar endings, stress, and rhythm. Understanding the sentence helps, because you remember meaning groups far better than separate words.",
-        strategy: [
-            "Listen for the meaning first: who does what, where, and when.",
-            "Hold the sentence in chunks (for example: ‘the registration office / moved to the second floor / last week’), not word by word.",
-            "Copy the stress and rhythm of the model, not just the words.",
-            "Say the sentence straight away, while it is fresh, and keep going even if you stumble.",
-            "Finish with the same final sounds, including -s, -ed, and the last word."
-        ],
-        mistakes: [
-            "Changing small words (‘a’ for ‘the’, ‘in’ for ‘on’) or dropping them completely.",
-            "Dropping word endings such as -s, -ed, and -ing.",
-            "Stopping to restart after a mistake instead of finishing the sentence.",
-            "Saying every word with equal stress, so the sentence sounds flat and robotic.",
-            "Trying to memorise single words instead of meaning groups."
-        ],
-        lessonModules: [
-            {
-                heading: "1. What the task asks you to do",
-                intro: "You listen to one sentence and say it back. The scenario changes (campus, work, travel, shopping) but the job is always the same.",
-                bullets: [
-                    "Accuracy matters: the best response repeats the sentence exactly, clearly, and at a natural speed.",
-                    "Short sentences come first; later sentences are longer and contain clauses such as ‘although’ and ‘if’.",
-                    "You hear each sentence once, so do not plan what to say; concentrate on listening.",
-                    "In this lab the sentence text stays hidden until you press Check, to match the real test."
-                ]
-            },
-            {
-                heading: "2. How to hold a sentence in memory",
-                intro: "Your memory works in meaning chunks of about three to five words.",
-                bullets: [
-                    "Split the sentence by meaning: subject, verb phrase, place, time.",
-                    "Picture the situation as you listen; a mental image is easier to remember than a list of words.",
-                    "Silently rehearse the first chunk while the speaker finishes, but never stop listening.",
-                    "For long sentences, remember the opening and closing words first; the middle follows from the meaning."
-                ]
-            },
-            {
-                heading: "3. Pronunciation details that earn credit",
-                intro: "Clear, natural delivery matters as much as remembering the words.",
-                bullets: [
-                    "Stress content words (nouns, main verbs, adjectives) and shorten small words such as ‘the’ and ‘to’.",
-                    "Link words smoothly: ‘moved to’ sounds like ‘moovd-too’.",
-                    "Pronounce final consonants and endings (-s, -ed); they carry grammar meaning.",
-                    "Let your voice fall at the end of a statement and rise slightly in a question.",
-                    "If you slip, keep going. A smooth, almost perfect sentence beats a perfect one with long pauses."
-                ]
-            }
-        ],
-        sets: [
-            {
-                id: "g1", title: "Guided set 1 · Campus basics",
-                instruction: "Press Listen, then Record and repeat the sentence. Press Check to review your self-assessment and see the text.",
-                items: [
-                    SR("You are at a campus orientation.", "The library is open until ten o’clock on weekdays.", "Final consonants and numbers", "Say ‘o’clock’ and the final -s on ‘weekdays’ completely."),
-                    SR("You are asking about an office.", "The registration office moved to the second floor last week.", "Meaning chunks", "Chunk it: the registration office / moved to the second floor / last week."),
-                    SR("A guide is explaining a rule.", "Students who finish early may leave the room quietly.", "Relative clause", "‘Who finish early’ is one unit; keep the rhythm steady.")
-                ]
-            },
-            {
-                id: "g2", title: "Guided set 2 · Longer sentences",
-                instruction: "These sentences are longer. Remember the meaning chunks, then repeat them smoothly.",
-                items: [
-                    SR("You are listening to a lecturer.", "Although the lecture was long, most students took careful notes.", "Contrast clause", "Pause slightly after the comma, then continue with steady stress."),
-                    SR("You are visiting an advising office.", "If you need help with your schedule, please visit the advising center.", "Conditional clause", "Stress ‘help’, ‘schedule’, and ‘advising’; shorten the small words."),
-                    SR("You are at a museum.", "The museum offers free admission to visitors under the age of twelve.", "Long noun phrase", "Link ‘under the age of’ smoothly and finish with a clear ‘twelve’.")
-                ]
-            }
-        ]
-    },
-
-    /* ------------------------------------------------------
-       TASK 2 — TAKE AN INTERVIEW
-       ------------------------------------------------------ */
-    interview: {
-        id: "interview",
-        title: "Take an Interview",
-        icon: "🎤",
-        shortDescription: "Answer interview questions with clear, organised, extended responses.",
-        facts: [
-            { value: "4 questions", label: "Take an Interview items", note: "ETS lists 4 interview questions in the Speaking section." },
-            { value: "45 seconds", label: "Per response", note: "ETS allows about 45 seconds to answer each question." },
-            { value: "About 8 minutes", label: "Whole Speaking section", note: "ETS gives roughly 8 minutes for all Speaking tasks together." }
-        ],
-        explanation: "A recorded interviewer asks four questions on one topic about your experiences and opinions. You hear each question only once, with no replay and no preparation time, and you respond in about 45 seconds. A strong answer responds directly, develops an idea with a reason and an example, flows in a clear order, and uses accurate, varied language. There is no time to prepare, so you need a reliable answer structure ready in your head.",
-        strategy: [
-            "Listen for the key words (each question is heard only once), then answer in your first sentence without delay.",
-            "Give one clear reason, using ‘because’ or ‘one reason is that’.",
-            "Add a specific example from real life (‘For example, last semester…’).",
-            "Finish with a short closing sentence that links back to the question.",
-            "Keep speaking at a steady pace; if you make an error, fix it quickly and continue."
-        ],
-        mistakes: [
-            "Starting with a long pause or a vague opening such as ‘Well, it is difficult to say…’.",
-            "Giving only an opinion with no reason or example.",
-            "Memorising a script that does not fit the question.",
-            "Speaking too fast, which makes pronunciation and grammar unclear.",
-            "Stopping early and leaving most of the 45 seconds unused.",
-            "Waiting for the question to be repeated; there is no replay, so catch the key words the first time."
-        ],
-        lessonModules: [
-            {
-                heading: "1. What the task asks you to do",
-                intro: "You answer questions as if you were in a real interview, with no preparation time before each one.",
-                bullets: [
-                    "Questions are audio only: you hear each one once, with no replay and nothing written on screen. Topics are familiar: study habits, free time, technology, community.",
-                    "A good answer is on topic, developed, and easy to follow.",
-                    "Delivery counts too: clear pronunciation, natural pace, and confident intonation.",
-                    "In this lab a 45-second timer runs while you record; press Stop early if you finish."
-                ]
-            },
-            {
-                heading: "2. A simple structure: Answer, Reason, Example, Close",
-                intro: "Use the same four moves every time, then fill them with ideas that fit the question.",
-                bullets: [
-                    "Answer: ‘I prefer studying with others.’",
-                    "Reason: ‘The main reason is that explaining ideas helps me remember them.’",
-                    "Example: ‘For example, before my last exam, my friends and I quizzed each other.’",
-                    "Close: ‘That is why group study works best for me.’"
-                ]
-            },
-            {
-                heading: "3. Sounding natural and fluent",
-                intro: "Fluency is about steady flow, not speed.",
-                bullets: [
-                    "Use linking phrases (‘besides’, ‘as a result’, ‘for instance’) to connect ideas.",
-                    "Use simple, accurate grammar rather than complex sentences you cannot control.",
-                    "Replace silence with a short phrase such as ‘Let me explain’, then continue.",
-                    "Aim for about 90 to 110 words in 45 seconds.",
-                    "Practise answering aloud every day; your first recording is always the hardest."
-                ]
-            }
-        ],
-        sets: [
-            {
-                id: "g1", title: "Guided set 1 · Study and free time",
-                instruction: "Press Hear the question, then Record and answer in about 45 seconds. The question text stays hidden until you press Check to compare your answer with a model and review the useful phrases.",
-                items: [
-                    SI("Study habits", "Do you prefer to study alone or with other people? Explain why.",
-                        "I prefer studying with other people. The main reason is that explaining ideas to friends helps me understand them better. For example, before my last biology exam, three classmates and I met in the library and quizzed each other. When someone made a mistake, we corrected it together, and I remembered the answers much more easily. Studying alone can be quiet, but it is also easy to get distracted. That is why I choose group study whenever I can.",
-                        "I prefer … because …|The main reason is that …|For example, …|That is why …", "Notice how each sentence has a job: answer, reason, example, close."),
-                    SI("Free time", "What is a hobby you would recommend to a new student, and why?",
-                        "I would recommend joining a sports club. First, it helps new students meet people quickly, because everyone shares the same interest. For instance, when I started university, I joined the volleyball team and made close friends in the first month. In addition, exercise reduces stress during busy weeks. Overall, a sports club is a simple way to feel at home on campus.",
-                        "I would recommend …|First, …|For instance, …|In addition, …|Overall, …", "Use ‘First’ and ‘In addition’ to give your answer a visible shape.")
-                ]
-            },
-            {
-                id: "g2", title: "Guided set 2 · Technology and community",
-                instruction: "Answer directly in your first sentence, then support it with a reason and an example.",
-                items: [
-                    SI("Technology", "How has technology changed the way people learn?",
-                        "Technology has made learning faster and more flexible. One big change is that students can find information in seconds instead of searching in a library for hours. For example, I often watch short video lessons when I do not understand a topic in class. However, technology can also be distracting, so students need self-control. On balance, I think it has changed learning for the better.",
-                        "… has made … more …|One big change is that …|However, …|On balance, …", "A short ‘However’ sentence shows balance without needing extra time."),
-                    SI("Community", "Is it better to live close to your school or farther away? Why?",
-                        "I think it is better to live close to school. The main advantage is that you save a lot of time every day. For example, my cousin travels two hours daily, and he is often too tired to study. When you live nearby, you can sleep more and join after-class activities. Of course, rent can be higher near campus, but the time saved is worth it.",
-                        "I think it is better to …|The main advantage is that …|For example, …|Of course, … but …", "‘Of course, … but …’ lets you admit the other side in one sentence.")
-                ]
-            }
-        ]
-    }
+ "repeat": {
+  "id": "repeat",
+  "title": "Listen and Repeat",
+  "icon": "🔊",
+  "shortDescription": "Hear a sentence once and repeat it as exactly as you can.",
+  "facts": [
+   {
+    "value": "7 items",
+    "label": "Listen and Repeat items",
+    "note": "ETS lists 7 items of this type in the Speaking section; sentences get longer and harder as you go."
+   },
+   {
+    "value": "Heard once",
+    "label": "One listening",
+    "note": "Each sentence is played one time, so you must hold it in memory and repeat it immediately."
+   },
+   {
+    "value": "About 8 minutes",
+    "label": "Whole Speaking section",
+    "note": "ETS gives roughly 8 minutes for all Speaking tasks together."
+   }
+  ],
+  "locked": true,
+  "explanation": "",
+  "strategy": [],
+  "mistakes": [],
+  "lessonModules": [],
+  "sets": []
+ },
+ "interview": {
+  "id": "interview",
+  "title": "Take an Interview",
+  "icon": "🎤",
+  "shortDescription": "Answer interview questions with clear, organised, extended responses.",
+  "facts": [
+   {
+    "value": "4 questions",
+    "label": "Take an Interview items",
+    "note": "ETS lists 4 interview questions in the Speaking section."
+   },
+   {
+    "value": "45 seconds",
+    "label": "Per response",
+    "note": "ETS allows about 45 seconds to answer each question."
+   },
+   {
+    "value": "About 8 minutes",
+    "label": "Whole Speaking section",
+    "note": "ETS gives roughly 8 minutes for all Speaking tasks together."
+   }
+  ],
+  "locked": true,
+  "explanation": "",
+  "strategy": [],
+  "mistakes": [],
+  "lessonModules": [],
+  "sets": []
+ }
 };
 
 /* =========================================================
@@ -582,7 +465,7 @@ function spPlayModel(id, text, rate, onFail) {
             if (!spSpeak(text, rate)) onFail();
             return;
         }
-        const audio = new Audio(src);
+        const audio = new Audio((window.PMEMedia && window.PMEMedia.get(src)) || src);
         spModelAudio = audio;
         audio.onerror = () => { if (spModelAudio === audio) tryNext(); };
         const started = audio.play();

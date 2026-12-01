@@ -177,7 +177,7 @@
                 if (l.id) {
                     var lv = levelFor(l.id), n = D.lessons[l.id].bank.length;
                     h += '<button type="button" class="ep-row ep-live" data-lesson="' + l.id + '">' + ring(lv) +
-                        '<span class="ep-rt"><b>' + esc(l.t) + "</b><small>" + n + " real EST questions</small></span>" + pill(lv) + "</button>";
+                        '<span class="ep-rt"><b>' + esc(l.t) + "</b><small>" + (D.lessons[l.id].locked ? "Needs an access code" : n + " real EST questions") + "</small></span>" + (D.lessons[l.id].locked ? "" : pill(lv)) + "</button>";
                 } else {
                     h += '<div class="ep-row ep-soon"><span class="ep-ring ep-lock" style="--p:0"><i>\u2022</i></span><span class="ep-rt"><b>' + esc(l.t) + "</b><small>Coming soon</small></span></div>";
                 }
@@ -192,7 +192,7 @@
         h += "</div>";
         var cb = (st.quiz || {}).course;
         h += '<button type="button" class="ep-row ep-live ep-challenge" data-quiz="course"><span class="ep-ring" style="--p:0"><i>\u2691</i></span><span class="ep-rt"><b>Course challenge</b><small>15 mixed questions from every unit' + (cb != null ? " \u00b7 best " + cb : "") + "</small></span></button>";
-        h += '<p class="ep-credit">' + totalQ + ' past-paper questions from the EST I HS Literacy 2026 tests (January, March, May), with the source on each. Lesson text is original to this course. Topics follow Erica Meltzer\u2019s books.</p>';
+        h += '<p class="ep-credit">' + (totalQ > 40 ? totalQ + ' ' : 'Real ') + 'past-paper questions from the EST I HS Literacy 2026 tests (January, March, May), with the source on each. Lesson text is original to this course. Topics follow Erica Meltzer\u2019s books.</p>';
         h += '<button type="button" class="ep-btn ep-ghost" id="ep-back-est">\u2039 Back to EST</button>';
         render(h);
         $$("[data-lesson]").forEach(function (b) { b.onclick = function () { buzz(6); openLesson(b.getAttribute("data-lesson"), 0); }; });
@@ -230,8 +230,17 @@
         if (step < STEPS.length - 1) h += '<button type="button" class="ep-btn ep-primary" id="ep-next">' + STEP_FULL[step + 1] + " \u203a</button>";
         return h + "</footer>";
     }
+    function lockedPage() {
+        var st = window.PMELock && window.PMELock.est, msg = st === "checking" ? "Checking your access..." : st === "error" ? "Could not check your access. Check your internet connection and reload the page." : st === "signedout" ? "This part of the course is locked. Sign in with Google, then enter the code from your teacher. No code? Ask the administrator for a code." : "This part of the course is locked. Ask the administrator for a code, then enter it on the My access page.";
+        var h = '<div class="ep-card pme-lockcard" role="status"><h3>\uD83D\uDD12 Locked</h3><p>' + msg + '</p>' + (st === "checking" || st === "error" ? "" : '<a class="ep-btn ep-primary" href="account.html">' + (st === "signedout" ? "Sign in and enter a code" : "Enter a code") + "</a>") + '</div><div class="ep-actions"><button type="button" class="ep-btn ep-ghost" id="ep-lock-home">\u2039 Course home</button></div>';
+        render(h);
+        var b = document.getElementById("ep-lock-home"); if (b) b.onclick = function () { renderHome(); window.scrollTo(0, 0); };
+        if (typeof hide === "function") hide();
+        document.getElementById("est-path-screen").style.display = "block";
+    }
     function openLesson(id, step) {
         var l = D.lessons[id];
+        if (l.locked) { nav("est/path"); return lockedPage(); }
         nav("est/path/lesson/" + id + "/" + step);
         var h = top(l.title, "Unit " + l.unit + " \u00b7 " + l.skill, "ep-home") + stepper(id, step) + '<main class="ep-main ep-in" id="ep-main">';
         if (step === 0) h += lessonStep(l, id);
@@ -270,10 +279,10 @@
         h += '<section class="ep-card ep-your"><h3>Your turn</h3><div class="ep-passage">' + (/<u>/.test(yt.passage) ? yt.passage : esc(yt.passage)) + '</div><p class="ep-q">' + esc(yt.q) + '</p><div class="ep-opts">';
         yt.c.forEach(function (c, i) { h += '<button type="button" class="ep-choice" data-yt="' + i + '"><b>' + L4(i) + "</b><span>" + esc(c) + "</span></button>"; });
         h += '</div><div class="ep-fb" id="ep-yt-fb" hidden></div></section>';
-        if (id && l.bank && l.bank.length) {
+        if (id && l.bank && l.bank.length && window.PMEMedia && window.PMEMedia.get('pdfs/est-' + id + '-student.pdf')) {
             h += '<section class="ep-card ep-dl"><h3>Homework PDFs</h3><p>All ' + l.bank.length + ' real EST questions for this lesson, ready to print.</p><div class="ep-dl-row">' +
-                '<a class="ep-dl-btn" href="pdfs/est-' + esc(id) + '-student.pdf" download>Student sheet (PDF)</a>' +
-                '<a class="ep-dl-btn ep-dl-key" href="pdfs/est-' + esc(id) + '-key.pdf" download>Teacher key (PDF)</a></div></section>';
+                '<a class="ep-dl-btn" href="' + esc(window.PMEMedia.get('pdfs/est-' + id + '-student.pdf')) + '" download>Student sheet (PDF)</a>' +
+                '<a class="ep-dl-btn ep-dl-key" href="' + esc(window.PMEMedia.get('pdfs/est-' + id + '-key.pdf')) + '" download>Teacher key (PDF)</a></div></section>';
         }
         h += '<p class="ep-credit">' + esc(l.credit) + " Lesson text is original to this course.</p></aside></div>";
         return h;
@@ -462,6 +471,7 @@
     }
     function startQuiz(kind) {
         kind = typeof kind === "string" ? kind : "course";
+        if (!(window.PMELock && window.PMELock.est === "open")) { nav("est/path"); return lockedPage(); }
         nav("est/path/quiz/" + kind);
         var cfg = quizCfg(kind), items = [];
         var counts = {};

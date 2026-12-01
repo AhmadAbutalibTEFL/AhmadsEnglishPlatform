@@ -3,7 +3,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My access | PassMyEnglish</title>
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#5453EC"><link rel="stylesheet" href="access.css">
+<meta name="theme-color" content="#5453EC"><link rel="stylesheet" href="access.css"><link rel="stylesheet" href="hints.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 </head><body class="acc"><div class="acc-wrap">
 <div class="acc-top"><a href="./">&larr; PassMyEnglish</a></div>
@@ -13,9 +13,9 @@
   <button class="acc-btn" id="signin">Sign in with Google</button>
 </div>
 <div id="in" hidden>
-  <div class="acc-card"><h1>My courses</h1><p class="acc-muted" id="who"></p><div id="mine"></div>
+  <div class="acc-card"><h1 id="acc-title">My courses</h1><p class="acc-muted" id="who"></p><div id="mine"></div>
     <p class="acc-muted" id="none" hidden>No courses unlocked yet. Ask the administrator for a code.</p></div>
-  <div class="acc-card"><h2>Enter a code</h2>
+  <div class="acc-card"><h2 id="code-title">Enter a code</h2>
     <input class="acc-in" id="code" placeholder="XXXX-XXXX-XXXX" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <div class="acc-row"><button class="acc-btn" id="redeem">Unlock</button></div>
     <div class="acc-msg" id="msg" role="status"></div>
@@ -58,4 +58,5 @@
     m.className="acc-msg ok";A.setText(m,"Done. Your courses are unlocked.");$("code").value="";await load();
   };
 })();
-</script></body></html>
+</script><script src="hints.js"></script>
+</body></html>
