@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin: access codes | PassMyEnglish</title>
+<link rel="icon" href="favicon.ico" sizes="48x48"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#5453EC"><link rel="stylesheet" href="access.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+</head><body class="acc"><div class="acc-wrap wide">
+<div class="acc-top"><a href="account.html">&larr; My access</a></div>
+<div class="acc-card" id="gate" hidden><h1>Admin</h1><p id="gatemsg">Sign in as the administrator.</p><button class="acc-btn" id="signin">Sign in with Google</button></div>
+<div id="app" hidden>
+  <div class="acc-card"><h2>Make a code</h2>
+    <div class="acc-row"><strong>Courses:</strong>
+      <label class="acc-chk"><input type="checkbox" name="c" value="ielts"> IELTS</label>
+      <label class="acc-chk"><input type="checkbox" name="c" value="toefl"> TOEFL</label>
+      <label class="acc-chk"><input type="checkbox" name="c" value="est"> EST</label></div>
+    <div class="acc-row"><strong>Length:</strong>
+      <select class="acc-in plain" id="days" style="width:auto">
+        <option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">180 days</option>
+        <option value="365">1 year</option><option value="custom">Other number of days</option><option value="none">No end date</option></select>
+      <input class="acc-in plain" id="custom" type="number" min="1" max="3650" placeholder="days" style="width:110px" hidden></div>
+    <div class="acc-row"><input class="acc-in plain" id="note" placeholder="Note, e.g. student name (optional)" maxlength="80"></div>
+    <div class="acc-row"><button class="acc-btn" id="make">Make code</button></div>
+    <div class="acc-msg" id="mmsg" role="status"></div>
+    <p class="acc-muted">The length starts when the student uses the code. Each code works once.</p></div>
+  <div class="acc-card"><h2>Students with access</h2><div class="acc-scroll"><table class="acc-t" id="tacc"></table></div></div>
+  <div class="acc-card"><h2>Codes</h2><div class="acc-scroll"><table class="acc-t" id="tcodes"></table></div></div>
+  <div class="acc-msg" id="amsg" role="status"></div>
+</div></div>
+<script src="access.js"></script>
+<script>
+(async function(){
+  var A=window.PMEAccess,$=A.$,el=A.el;
+  $("signin").onclick=function(){A.signIn();};
+  var s=await A.session();
+  if(!s){$("gate").hidden=false;return;}
+  var ad=await A.sb.rpc("is_admin");
+  if(ad.data!==true){$("gate").hidden=false;A.setText($("gatemsg"),"This page is for the administrator only.");$("signin").hidden=true;return;}
+  $("app").hidden=false;
+  $("days").onchange=function(){$("custom").hidden=$("days").value!=="custom";};
+  function names(a){return a.map(function(c){return A.COURSES[c]||c;}).join(", ");}
+  function status(row){
+    if(row.revoked_at)return "Cancelled";
+    if(row.expires_at&&new Date(row.expires_at)<new Date())return "Expired";
+    return "Active";
+  }
+  function head(t,cols){t.textContent="";var tr=el("tr");cols.forEach(function(c){tr.appendChild(el("th",null,c));});var th=el("thead");th.appendChild(tr);t.appendChild(th);}
+  function cell(tr,txt,cls){tr.appendChild(el("td",cls,txt));}
+  function msg(t,ok){var m=$("amsg");m.className="acc-msg "+(ok?"ok":"err");A.setText(m,t);}
+  async function load(){
+    var a=await A.sb.rpc("admin_list_course_access"),c=await A.sb.rpc("admin_list_access_codes");
+    if(a.error||c.error){msg(A.friendly(a.error||c.error),false);return;}
+    var ta=$("tacc");head(ta,["Student","Course","Status","Ends",""]);var tb=el("tbody");
+    a.data.forEach(function(r){var tr=el("tr");
+      cell(tr,(r.student_name?r.student_name+" ":"")+(r.student_email||"")); cell(tr,A.COURSES[r.course]||r.course);
+      cell(tr,status(r)); cell(tr,r.expires_at?A.fmtDate(r.expires_at):"No end");
+      var td=el("td");
+      if(!r.revoked_at){var b=el("button","acc-btn small danger","Revoke");b.onclick=async function(){
+        if(!confirm("Revoke "+(A.COURSES[r.course]||r.course)+" for "+(r.student_email||"this student")+"?"))return;
+        var x=await A.sb.rpc("admin_revoke_course_access",{p_access_id:r.id});x.error?msg(A.friendly(x.error),false):(msg("Revoked.",true),load());};td.appendChild(b);}
+      var rn=el("button","acc-btn small ghost",r.revoked_at?"Restore":"Renew");rn.style.marginLeft="6px";rn.onclick=async function(){
+        var v=prompt("New length in days (from today). Leave empty for no end date.","90");if(v===null)return;
+        var d=v.trim()===""?null:parseInt(v,10);if(d!==null&&(!(d>0)||d>3650)){msg("Type a number of days.",false);return;}
+        var x=await A.sb.rpc("admin_renew_course_access",{p_access_id:r.id,p_days:d});x.error?msg(A.friendly(x.error),false):(msg("Renewed.",true),load());};
+      td.appendChild(rn);tr.appendChild(td);tb.appendChild(tr);});
+    ta.appendChild(tb);
+    var tc=$("tcodes");head(tc,["Code","Courses","Length","Used by","Note",""]);var tb2=el("tbody");
+    c.data.forEach(function(r){var tr=el("tr");
+      cell(tr,r.code,"code"); cell(tr,names(r.courses)); cell(tr,r.duration_days?r.duration_days+" days":"No end");
+      cell(tr,r.revoked_at?"Cancelled":(r.redeemed_at?(r.student_email||"used"):"Not used yet")); cell(tr,r.note||"");
+      var td=el("td");
+      if(!r.revoked_at){var b=el("button","acc-btn small danger","Cancel");b.onclick=async function(){
+        if(!confirm("Cancel this code"+(r.redeemed_at?" and end the access it gave":"")+"?"))return;
+        var x=await A.sb.rpc("admin_revoke_access_code",{p_code_id:r.id});x.error?msg(A.friendly(x.error),false):(msg("Cancelled.",true),load());};td.appendChild(b);}
+      tr.appendChild(td);tb2.appendChild(tr);});
+    tc.appendChild(tb2);
+  }
+  $("make").onclick=async function(){
+    var m=$("mmsg");m.className="acc-msg";A.setText(m,"");
+    var cs=[].slice.call(document.querySelectorAll("input[name=c]:checked")).map(function(i){return i.value;});
+    if(!cs.length){m.className="acc-msg err";A.setText(m,"Pick at least one course.");return;}
+    var dv=$("days").value,days;
+    if(dv==="none")days=null;else if(dv==="custom"){days=parseInt($("custom").value,10);if(!(days>0&&days<=3650)){m.className="acc-msg err";A.setText(m,"Type a number of days.");return;}}else days=parseInt(dv,10);
+    $("make").disabled=true;
+    var r=await A.sb.rpc("admin_create_access_code",{p_courses:cs,p_days:days,p_note:$("note").value});
+    $("make").disabled=false;
+    if(r.error){m.className="acc-msg err";A.setText(m,A.friendly(r.error));return;}
+    m.className="acc-msg ok";A.setText(m,"New code: "+r.data+"  (copy it and send it to the student)");
+    $("note").value="";load();
+  };
+  load();
+})();
+</script></body></html>
