@@ -239,3 +239,8 @@
 .ielts-qc li { padding: 8px 10px; border-radius: 10px; margin: 6px 0; line-height: 1.4; }
 .ielts-qc-ok { background: #ecfdf5; }
 .ielts-qc-no { background: #fff7ed; }
+
+/* Shown while locked content is not loaded */
+.ielts-lock { border-color: #c7d2fe; background: #f5f6ff; margin-bottom: 18px; }
+.ielts-lock h3 { margin: 0 0 8px; }
+.ielts-lock a { display: inline-block; margin-top: 8px; text-decoration: none; }

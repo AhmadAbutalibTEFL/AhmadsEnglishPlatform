@@ -79,62 +79,13 @@
 
 
 
-    /* Instructor-aligned Listening teaching lessons. Mini-practices below are original
-       illustrative text-based exercises, not publisher test items or audio simulations. */
+    /* Listening lessons: only the first lesson is public (free preview). The rest load from the
+       locked bundle after sign-in with an access code (ns.useLockedContent). */
     var LISTENING_LESSONS = [
-      {id:"mcq",session:1,title:"Multiple Choice",type:"Question type",purpose:"Choose one answer or the required number of options. The recording may mention several options, so match meaning—not just repeated words.",before:["Read the task instruction first and mark how many answers are required.","Read the question and options; underline the key idea in each.","Predict synonyms and the kind of information that would prove each option."],during:["Follow the recording in question order.","Keep listening after a possible answer: speakers may correct themselves or reject an earlier idea.","Notice contrast and correction signals such as but, however, actually, although and instead."],after:["Check that you selected the required number of options.","Ask what evidence supports the choice and why the distractors are wrong."],dos:["Paraphrase options in your own words before listening.","Keep a tentative mark until the speaker finishes the idea."],donts:["Don't choose an option only because you hear the same word.","Don't stop listening after the first matching phrase."],example:"We first considered the 9 a.m. tour, but it was fully booked. The 11 a.m. tour still has places, so let's take that one.",question:"Which tour do they decide to take?",options:["The 9 a.m. tour","The 11 a.m. tour","They decide not to go"],answer:1,feedback:"The speaker rejects 9 a.m. because it is fully booked, then chooses 11 a.m. The first time mentioned is a distractor."},
-      {id:"matching",session:1,title:"Matching and Classification",type:"Question type",purpose:"Match people, items or statements in the task to options. You must track which speaker or item each detail belongs to and recognise paraphrases.",before:["Read every option and identify the difference between them.","Predict how each option could be paraphrased.","Check whether options can be used once, more than once, or not at all."],during:["Follow the items in the order they appear in the recording, as the handout advises.","Listen for who said what, their opinion, and any change of view.","Mark an option used only if the instructions say it cannot be reused."],after:["Check that every question has a match and each match fits the correct person/item.","Review the words that signalled the match, not just a shared keyword."],dos:["Track speakers and their attitudes.","Use elimination carefully when an option is confirmed."],donts:["Don't assume a repeated word guarantees a match.","Don't cross out an option unless the instructions make it single-use."],example:"Mina: The online course is flexible, but I learn better when I can ask questions in person. Omar: I prefer online study because I can fit it around work.",question:"Who prefers online study because of work commitments?",options:["Mina","Omar","Both speakers"],answer:1,feedback:"Omar explicitly says he can fit online study around work. Mina values asking questions in person."},
-      {id:"map",session:2,title:"Plan, Map and Diagram Labelling",type:"Question type",purpose:"Connect spoken directions or descriptions to a visual. The task may ask you to select a label from a list or write a word you hear.",before:["Read the title and instructions; inspect the whole visual.","Locate the entrance, compass points, corridors, landmarks and labels already supplied.","Trace the numbered route and predict likely direction language."],during:["Listen for signposting: first, next, opposite, beyond, on your left, at the far end.","Keep your position on the map as the speaker moves through the space.","Watch for corrections: a place may have moved or a first suggestion may be rejected."],after:["Check that each answer belongs in the numbered location.","Follow the word limit and copy labels accurately."],dos:["Use fixed landmarks to orient yourself.","Listen for relationships between places, not isolated nouns."],donts:["Don't guess from the picture alone.","Don't confuse left/right from the speaker's viewpoint with your own imagined viewpoint."],example:"Enter through the main door. The reception desk is straight ahead; the café is to its left. The library is beyond reception, at the end of the corridor.",question:"Which place is at the end of the corridor?",options:["The café","The library","The reception desk"],answer:1,feedback:"The speaker explicitly places the library at the end of the corridor. Reception is straight ahead and the café is to its left."},
-      {id:"completion",session:2,title:"Form, Note, Table and Summary Completion",type:"Question type",purpose:"Fill gaps in an outline of facts or main ideas. Forms often capture details; notes and summaries condense information; tables organise categories; flow charts show stages.",before:["Read the word limit and the title.","Use the surrounding words to predict whether a name, number, noun, adjective or other form is needed.","Notice categories such as time, price, place, reason or stage."],during:["Listen for the idea even when the speaker uses different wording.","Wait for corrections and the completed meaning before writing.","Write the exact information needed; do not add words that are not required."],after:["Count words against the stated limit.","Check spelling, grammar, singular/plural and whether the answer fits the gap."],dos:["Predict the answer type before the audio reaches the gap.","Use headings and layout to organise your attention."],donts:["Don't exceed the word limit.","Don't write the first number or detail before the speaker corrects it."],example:"The workshop begins at 10:15. Sorry, that's the old schedule—the new start time is 10:50.",question:"What time does the workshop begin?",options:["10:15","10:50","11:15"],answer:1,feedback:"The speaker corrects the original time. The final confirmed time is 10:50."},
-      {id:"sentence",session:2,title:"Sentence Completion",type:"Question type",purpose:"Complete a sentence that summarises important information from the recording. The missing words must fit both the meaning and the grammar of the sentence.",before:["Read the whole sentence, not only the gap.","Predict the grammar form and semantic category required.","Underline nearby clues and consider likely paraphrases."],during:["Listen for the idea expressed in the sentence, which may be paraphrased in the recording.","Use the words before and after the gap to locate the answer.","Listen through the end of the idea in case the speaker qualifies or corrects it."],after:["Read the completed sentence aloud mentally to check grammar and meaning.","Check spelling and the exact word limit."],dos:["Use context to predict whether a noun, verb, adjective or number is needed.","Check that the answer expresses the speaker's intended meaning."],donts:["Don't copy a nearby word that makes the sentence ungrammatical.","Don't assume the recording repeats the sentence word for word."],example:"The research team postponed the outdoor survey because of heavy rain.",question:"The outdoor survey was postponed because of ______.",options:["heavy rain","the research team","the equipment"],answer:0,feedback:"Heavy rain gives the reason and fits naturally after 'because of'."},
-      {id:"short-answer",session:2,title:"Short-answer Questions",type:"Question type",purpose:"Answer direct questions with a brief fact from the recording, often a person, place, reason, number or object.",before:["Read each question and the word limit.","Identify exactly what is being asked: who, where, when, why, how many or what.","Predict the kind of answer and possible paraphrases."],during:["Listen for the specific fact that answers the question—not merely related information.","Pay attention to words before and after the answer, and to corrections."],after:["Answer only what is asked.","Check word count, spelling, number format and grammar."],dos:["Keep the answer concise and relevant.","Use the question's focus to filter details."],donts:["Don't give an explanation when only a name or number is requested.","Don't exceed the stated word limit."],example:"The visitor centre is open Tuesday to Sunday. On Mondays it is closed for maintenance.",question:"On which day is the visitor centre closed?",options:["Monday","Tuesday","Sunday"],answer:0,feedback:"The centre is closed on Mondays. Tuesday to Sunday are its opening days."},
-      {id:"prediction",session:2,title:"Prediction Before Listening",type:"Sub-skill",purpose:"Use the preview time to predict what kind of information is likely to fill a gap or answer a question. Prediction narrows your attention; it does not guarantee the answer.",before:["Grammar: predict the form (noun, verb, adjective, number, etc.).","Synonyms: think of alternative expressions for key words.","Subject: identify whether you need a name, phone number, address, price or other detail.","Function: identify whether the task is asking for a label, list item, reason, instruction or example."],during:["Listen for meaning and the predicted category, while staying open to a different wording.","Adjust your prediction when the recording provides evidence."],after:["Check whether the answer fits the grammar and task purpose."],dos:["Use context clues in the words around the gap.","Make a quick prediction, then verify it from what you hear."],donts:["Don't treat a prediction as a fact.","Don't ignore an answer just because its wording differs from your prediction."],example:"Please call us on ______ to confirm your booking.",question:"What type of information is most likely required?",options:["A phone number","A person's opinion","A place description"],answer:0,feedback:"The verb 'call' and phrase 'confirm your booking' strongly suggest a phone number."},
-      {id:"paraphrasing",session:2,title:"Recognising Paraphrasing",type:"Sub-skill",purpose:"The question paper and recording often express the same idea differently. Your job is to recognise meaning, not wait for identical words.",before:["Synonyms: cost → price; increasing → rising (context matters).","Word form: develop → development; grow → growth.","Sentence structure: combine ideas with a relative clause or other structure.","Active/passive: 'A tornado destroyed the house' ↔ 'The house was destroyed by a tornado'."],during:["Listen for equivalent meaning and relationships, not just matching vocabulary.","Check whether the same people, actions, time and cause are preserved."],after:["Verify that the paraphrase keeps the original meaning; synonyms are not always interchangeable."],dos:["Build synonym awareness in context.","Use grammar and surrounding meaning together."],donts:["Don't assume every similar word means exactly the same thing.","Don't match a keyword while ignoring a changed meaning or contrast."],example:"Question wording: The cost of transport increased. Recording wording: Travel became more expensive.",question:"Which paraphrase keeps the same meaning?",options:["Travel became cheaper.","Travel became more expensive.","Travel was cancelled."],answer:1,feedback:"'Cost increased' and 'became more expensive' express the same change."}
+      {id:"mcq",session:1,title:"Multiple Choice",type:"Question type",purpose:"Choose one answer or the required number of options. The recording may mention several options, so match meaning—not just repeated words.",before:["Read the task instruction first and mark how many answers are required.","Read the question and options; underline the key idea in each.","Predict synonyms and the kind of information that would prove each option."],during:["Follow the recording in question order.","Keep listening after a possible answer: speakers may correct themselves or reject an earlier idea.","Notice contrast and correction signals such as but, however, actually, although and instead."],after:["Check that you selected the required number of options.","Ask what evidence supports the choice and why the distractors are wrong."],dos:["Paraphrase options in your own words before listening.","Keep a tentative mark until the speaker finishes the idea."],donts:["Don't choose an option only because you hear the same word.","Don't stop listening after the first matching phrase."],example:"We first considered the 9 a.m. tour, but it was fully booked. The 11 a.m. tour still has places, so let's take that one.",question:"Which tour do they decide to take?",options:["The 9 a.m. tour","The 11 a.m. tour","They decide not to go"],answer:1,feedback:"The speaker rejects 9 a.m. because it is fully booked, then chooses 11 a.m. The first time mentioned is a distractor."}
     ];
-
-
-    /* Listening visuals: the map lesson needs real plans, and the completion lesson a form. */
-    var PLAN_LIBRARY = { kind: "scene", title: "Plan of a small library", alt: "Plan of a library. The entrance is at the bottom. Straight ahead in the entrance hall is a reception desk marked B, with a caf\u00e9 marked A to its left. A corridor leads up to a large room marked C at the far end. Rooms D and E are beside the corridor.",
-        panels: [{ h: 262, items: [
-            { t: "rect", x: 120, y: 178, w: 120, h: 62, fill: "#f3f4f6", stroke: "#d1d5db", label: "", rx: 4 },
-            { t: "text", x: 180, y: 232, s: "ENTRANCE", size: 10, anchor: "middle", weight: "bold" },
-            { t: "rect", x: 150, y: 190, w: 60, h: 20, fill: "#fde68a", stroke: "#f59e0b", label: "B", size: 13 },
-            { t: "rect", x: 24, y: 180, w: 88, h: 58, fill: "#fce7f3", stroke: "#f9a8d4", label: "A", size: 15 },
-            { t: "road", x1: 180, y1: 176, x2: 180, y2: 76, w: 40, color: "#e5e7eb" },
-            { t: "rect", x: 130, y: 32, w: 100, h: 44, fill: "#dbeafe", stroke: "#60a5fa", label: "C", size: 15 },
-            { t: "rect", x: 206, y: 100, w: 70, h: 44, fill: "#dcfce7", stroke: "#86efac", label: "D", size: 15 },
-            { t: "rect", x: 84, y: 100, w: 70, h: 44, fill: "#ede9fe", stroke: "#c4b5fd", label: "E", size: 15 }
-        ] }] };
-    var PLAN_LEISURE = { kind: "scene", title: "Plan of a leisure centre", alt: "Plan of a leisure centre. The main doors are at the bottom of a corridor. On the right near the doors is room A. On the left, opposite it, is room B. Room C is at the far end. Rooms D and E are further up the corridor.",
-        panels: [{ h: 262, items: [
-            { t: "road", x1: 180, y1: 236, x2: 180, y2: 70, w: 40, color: "#e5e7eb" },
-            { t: "text", x: 180, y: 252, s: "MAIN DOORS", size: 10, anchor: "middle", weight: "bold" },
-            { t: "rect", x: 204, y: 160, w: 90, h: 60, fill: "#fde68a", stroke: "#f59e0b", label: "A", size: 15 },
-            { t: "rect", x: 66, y: 160, w: 90, h: 60, fill: "#fce7f3", stroke: "#f9a8d4", label: "B", size: 15 },
-            { t: "rect", x: 204, y: 98, w: 90, h: 54, fill: "#dcfce7", stroke: "#86efac", label: "D", size: 15 },
-            { t: "rect", x: 66, y: 98, w: 90, h: 54, fill: "#ede9fe", stroke: "#c4b5fd", label: "E", size: 15 },
-            { t: "rect", x: 86, y: 28, w: 188, h: 62, fill: "#dbeafe", stroke: "#60a5fa", label: "C", size: 15 }
-        ] }] };
-    LISTENING_LESSONS.forEach(function (L) {
-        if (L.id === "map") {
-            L.visual = PLAN_LIBRARY;
-            L.example = "Enter through the main door. The reception desk is straight ahead; the caf\u00e9 is to its left. The library is beyond reception, at the end of the corridor. On the plan: reception is B, the caf\u00e9 is A, and the library is C.";
-            L.practice = "A guide says: 'Go through the main doors. The gym is the first room on your right. Opposite it, on the left, are the changing rooms. The pool is at the far end of the corridor.' Keep your position as you read.";
-            L.practiceVisual = PLAN_LEISURE;
-            L.question = "Look at the plan above. Which letter shows the changing rooms?";
-            L.options = ["Room A", "Room B", "Room C"]; L.answer = 1;
-            L.feedback = "Walking in, 'the first room on your right' is A (the gym). 'Opposite it, on the left' is B, the changing rooms. The pool at the far end is C.";
-        }
-        if (L.id === "completion") {
-            L.visual = { kind: "scene", title: "Workshop booking form", alt: "A form with lines: Event: science workshop. Day: Thursday. Start time: blank. Bring: notebook.", panels: [{ h: 130, compass: false, items: [
-                { t: "rect", x: 30, y: 36, w: 300, h: 84, fill: "#ffffff", stroke: "#9ca3af", rx: 6 },
-                { t: "text", x: 44, y: 58, s: "Event:  science workshop", size: 13, fill: "#1f2937" },
-                { t: "text", x: 44, y: 78, s: "Day:  Thursday", size: 13, fill: "#1f2937" },
-                { t: "text", x: 44, y: 98, s: "Start time:  ____________", size: 13, fill: "#1f2937" },
-                { t: "text", x: 44, y: 116, s: "Bring:  notebook", size: 13, fill: "#1f2937" }
-            ] }] };
-        }
-    });
+    ns.useLockedContent = function () { if (ns.listeningLessonsFull) LISTENING_LESSONS = ns.listeningLessonsFull; };
+    function media(src) { return typeof ns.media === "function" ? ns.media(src) : src; }
 
     var VIEWS = { "": 1, course: 1, library: 1, listening: 1, reading: 1, writing: 1, speaking: 1 };
 
@@ -852,7 +803,7 @@
         html += strategyHtml(set);
         if (LI) {
             html += '<section class="ielts-card ielts-audio-card" id="ielts-passage"><p class="ielts-session-label">Recording \u00b7 original script, synthetic voices</p><h3>' + esc(set.title.replace(/^Test [AB], Part \d: /, '')) + '</h3><p>' + esc(set.context) + '</p>' +
-                '<audio class="ielts-ap-audio" controls preload="none" src="' + esc(set.audio) + '"></audio>' +
+                '<audio class="ielts-ap-audio" controls preload="none" src="' + esc(media(set.audio)) + '"></audio>' +
                 '<p class="ielts-note">In the real test you hear the recording once, after about 30 seconds to read the questions. Try once without replaying, then listen again to check your answers.</p></section>';
         } else html += '<div class="ielts-timer"><button type="button" class="secondary-button" data-ielts-timer="' + set.minutes + '">\u23f1 Start ' + set.minutes + '-minute timer</button><span class="ielts-timer-display" data-ielts-timer-display aria-live="off"></span></div>';
         if (!LI) html += '<section class="ielts-card ielts-passage" id="ielts-passage"><p class="ielts-session-label">Reading text \u00b7 original</p><h3>' + esc(set.passageTitle) + '</h3>' +
@@ -1079,7 +1030,7 @@
         cdHandle = setInterval(tick, 500); tick();
     }
     function clip(src, label) {
-        return '<div class="ielts-clip"><span class="ielts-note">' + esc(label) + '</span><audio class="ielts-ap-audio" controls preload="none" src="' + esc(src) + '"></audio></div>';
+        return '<div class="ielts-clip"><span class="ielts-note">' + esc(label) + '</span><audio class="ielts-ap-audio" controls preload="none" src="' + esc(media(src)) + '"></audio></div>';
     }
     function cdButton(secs, label, done) {
         return '<div class="ielts-cd"><button type="button" class="secondary-button" data-ielts-cd="' + secs + '" data-ielts-cd-done="' + esc(done || "Time is up.") + '">\u23f1 ' + esc(label) + '</button><span class="ielts-timer-display" data-ielts-cd-out aria-live="off"></span></div>';
@@ -1270,6 +1221,16 @@
         if (!left) { d.textContent = "Time is up. Finish your answers."; stopTimer(); }
     }
 
+    /* Shown while locked content is not loaded. Texts are short and plain on purpose. */
+    function lockBanner() {
+        var st = ns.lockState, msg, btn = '';
+        if (st === "checking") msg = "Checking your access...";
+        else if (st === "error") msg = "Could not check your access. Check your internet connection and reload the page.";
+        else if (st === "signedout") { msg = "Most of this course is locked. Sign in with Google, then enter the code from your teacher. No code? Ask the administrator for a code."; btn = '<a class="secondary-button" href="account.html">Sign in and enter a code</a>'; }
+        else { msg = "This part of the course is locked. Ask the administrator for a code, then enter it on the My access page."; btn = '<a class="secondary-button" href="account.html">Enter a code</a>'; }
+        return '<div class="ielts-card ielts-lock" role="status"><h3>Locked</h3><p>' + msg + '</p>' + btn + '</div>';
+    }
+
     function render() {
         if (!root) return;
         var v = state.view, html;
@@ -1285,6 +1246,12 @@
         else if (v === "writing") html = viewWriting();
         else if (v === "speaking") html = viewSpeaking();
         else html = viewDashboard();
+        if (!ns.unlocked && !state.lessonId && !state.quiz) {
+            /* Locked: hide counters and empty lists that would read "0 of 0". */
+            html = html.replace(/<div class="ielts-banner ielts-banner-preview">(?:(?!<\/div>)[\s\S])*Learning module(?:(?!<\/div>)[\s\S])*<\/div>/g, '')
+                       .replace(/<h3 class="ielts-heading">[^<]*<\/h3><div class="ielts-grid"><\/div>/g, '');
+            html = lockBanner() + html;
+        }
         root.innerHTML = html;
         if (timerHandle) tickTimer();
     }
@@ -1505,6 +1472,7 @@
     }
 
     ns.route = route;
+    ns.refresh = function () { if (root) render(); };
     ns.getTrack = function () { return state.track; };
     ns.tracks = Object.keys(TRACKS);
     ns.views = Object.keys(VIEWS).filter(Boolean);
