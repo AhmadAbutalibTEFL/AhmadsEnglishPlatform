@@ -3,13 +3,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin: access codes | PassMyEnglish</title>
 <link rel="icon" href="favicon.ico" sizes="48x48"><meta name="robots" content="noindex">
-<meta name="theme-color" content="#5453EC"><link rel="stylesheet" href="access.css">
+<meta name="theme-color" content="#5453EC"><link rel="stylesheet" href="access.css"><link rel="stylesheet" href="hints.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 </head><body class="acc"><div class="acc-wrap wide">
 <div class="acc-top"><a href="account.html">&larr; My access</a></div>
 <div class="acc-card" id="gate" hidden><h1>Admin</h1><p id="gatemsg">Sign in as the administrator.</p><button class="acc-btn" id="signin">Sign in with Google</button></div>
 <div id="app" hidden>
-  <div class="acc-card"><h2>Make a code</h2>
+  <div class="acc-card"><h2 id="mk-title">Make a code</h2>
     <div class="acc-row"><strong>Courses:</strong>
       <label class="acc-chk"><input type="checkbox" name="c" value="ielts"> IELTS</label>
       <label class="acc-chk"><input type="checkbox" name="c" value="toefl"> TOEFL</label>
@@ -23,8 +23,8 @@
     <div class="acc-row"><button class="acc-btn" id="make">Make code</button></div>
     <div class="acc-msg" id="mmsg" role="status"></div>
     <p class="acc-muted">The length starts when the student uses the code. Each code works once.</p></div>
-  <div class="acc-card"><h2>Students with access</h2><div class="acc-scroll"><table class="acc-t" id="tacc"></table></div></div>
-  <div class="acc-card"><h2>Codes</h2><div class="acc-scroll"><table class="acc-t" id="tcodes"></table></div></div>
+  <div class="acc-card"><h2 id="st-title">Students with access</h2><div class="acc-scroll"><table class="acc-t" id="tacc"></table></div></div>
+  <div class="acc-card"><h2 id="cd-title">Codes</h2><div class="acc-scroll"><table class="acc-t" id="tcodes"></table></div></div>
   <div class="acc-msg" id="amsg" role="status"></div>
 </div></div>
 <script src="access.js"></script>
@@ -90,4 +90,5 @@
   };
   load();
 })();
-</script></body></html>
+</script><script src="hints.js"></script>
+</body></html>

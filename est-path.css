@@ -290,3 +290,8 @@
 
 
 section#est-path-screen.hero{background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+
+/* Lock card (locked EST lessons) */
+.pme-lockcard { background: #f5f6ff; border: 1px solid #c7d2fe; border-radius: 16px; padding: 14px 16px; margin: 12px 0; }
+.pme-lockcard h3 { margin: 0 0 8px; }
+.pme-lockcard a { display: inline-block; margin-top: 8px; text-decoration: none; }
