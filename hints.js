@@ -33,7 +33,10 @@
         { sel: "#out h1", msg: "Sign in with the Google account you want to use for your course. After that you can type the code your teacher gave you." },
         { sel: "#acc-title", msg: "This page shows the courses you can open and the date your access ends." },
         { sel: "#code-title", msg: "Type the code your teacher gave you, then press Unlock. A code works only once, for the Google account you are signed in with. Your access time starts when you unlock." },
+        /* Menu */
+        { sel: "#side-account-label", msg: "Sign in with Google to use your course code. My access shows your courses and when they end. Sign out lets another person use this phone." },
         /* Admin */
+        { sel: "#sh-title", msg: "Press Send on WhatsApp, or Copy message and paste it anywhere. The student opens the link, signs in with Google and presses Unlock. The code is already typed in." },
         { sel: "#mk-title", msg: "1. Tick the courses. 2. Choose how long the access lasts. 3. Press Make code. 4. Copy the code and send it to the student. The code works once." },
         { sel: "#st-title", msg: "Everyone who has access now. Revoke stops their access right away. Renew adds more time." },
         { sel: "#cd-title", msg: "Every code you made. An unused code can still be cancelled." }

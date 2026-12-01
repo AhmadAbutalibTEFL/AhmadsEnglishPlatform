@@ -97,7 +97,11 @@
         mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
         menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
         close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-        chevron: '<path d="m9 18 6-6-6-6"/>'
+        chevron: '<path d="m9 18 6-6-6-6"/>',
+        key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2"/><path d="m17 6 3 3"/><path d="m14 9 2 2"/>',
+        logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+        login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
+        shield: '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>'
     };
 
     function icon(name) {
@@ -147,6 +151,13 @@
               '<div class="sidebar-divider"></div>' +
               navLink('href="#about" data-site-nav="about"', "About Me", "user") +
               navLink('href="#contact" data-site-nav="contact"', "Contact", "mail") +
+              '<div class="sidebar-divider"></div>' +
+              '<div class="sidebar-label" id="side-account-label">Account</div>' +
+              '<div class="sidebar-who" id="side-who" hidden><span class="sidebar-text" id="side-email"></span></div>' +
+              navLink('href="account.html" data-side-action="access"', "My access", "key") +
+              '<button type="button" class="sidebar-btn" id="side-signin" data-tip="Sign in" hidden>' + icon("login") + '<span class="sidebar-text">Sign in with Google</span></button>' +
+              '<button type="button" class="sidebar-btn" id="side-signout" data-tip="Sign out" hidden>' + icon("logout") + '<span class="sidebar-text">Sign out</span></button>' +
+              navLink('href="admin.html" id="side-admin" data-side-action="admin" hidden', "Admin", "shield") +
             '</nav>';
 
         var backdrop = document.createElement("div");
@@ -230,7 +241,7 @@
 
         // Existing behaviour, unchanged: the course links call the existing show...() functions.
         nav.addEventListener("click", function (event) {
-            var anchor = event.target.closest ? event.target.closest("a") : null;
+            var anchor = event.target.closest ? event.target.closest("a, button.sidebar-btn") : null;
             if (anchor && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) setOpen(false);
 
             var link = event.target.closest ? event.target.closest("[data-side-action]") : null;
@@ -273,6 +284,38 @@
             for (var k = 0; k < screens.length; k++) {
                 observer.observe(screens[k], { attributes: true, attributeFilter: ["style"] });
             }
+        }
+
+        /* Account part of the menu. The page only decides what to SHOW here;
+           the server still decides who can open anything (including the admin page). */
+        var A = window.PMEAccess;
+        var whoBox = nav.querySelector("#side-who"), emailEl = nav.querySelector("#side-email");
+        var inBtn = nav.querySelector("#side-signin"), outBtn = nav.querySelector("#side-signout");
+        var adminLink = nav.querySelector("#side-admin");
+        var stamp = 0;
+        function showAccount(sess) {
+            var me = ++stamp;
+            var on = !!(sess && sess.user);
+            whoBox.hidden = !on; outBtn.hidden = !on; inBtn.hidden = on;
+            emailEl.textContent = on ? (sess.user.email || "Signed in") : "";
+            if (on) whoBox.setAttribute("title", emailEl.textContent);
+            adminLink.hidden = true;
+            if (on && A && A.sb) {
+                A.sb.rpc("is_admin").then(function (r) {
+                    if (me === stamp && r && r.data === true) adminLink.hidden = false;
+                }, function () { /* stays hidden */ });
+            }
+        }
+        if (A && A.sb) {
+            inBtn.addEventListener("click", function () { A.signIn(); });
+            outBtn.addEventListener("click", function () { outBtn.disabled = true; A.signOut(); });
+            A.session().then(showAccount, function () { showAccount(null); });
+            A.sb.auth.onAuthStateChange(function (ev, sess) {
+                if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "USER_UPDATED") setTimeout(function () { showAccount(sess); }, 0);
+            });
+        } else {
+            inBtn.hidden = false;
+            inBtn.addEventListener("click", function () { location.href = "account.html"; });
         }
 
         setOpen(false);

@@ -3,60 +3,82 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My access | PassMyEnglish</title>
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#5453EC"><link rel="stylesheet" href="access.css"><link rel="stylesheet" href="hints.css">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#5453EC"><link rel="stylesheet" href="access.css"><link rel="stylesheet" href="hints.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 </head><body class="acc"><div class="acc-wrap">
 <div class="acc-top"><a href="./">&larr; PassMyEnglish</a></div>
+<noscript><div class="acc-card"><p>This page needs JavaScript. Please turn it on and reload.</p></div></noscript>
+<div class="acc-card" id="load"><p class="acc-muted" role="status">Loading...</p></div>
 <div class="acc-card" id="out" hidden>
   <h1>My courses</h1>
   <p>Sign in with your Google account to use a course code.</p>
+  <p class="acc-msg ok" id="pending" hidden>You have a course code ready. Sign in, then press Unlock.</p>
   <button class="acc-btn" id="signin">Sign in with Google</button>
 </div>
 <div id="in" hidden>
   <div class="acc-card"><h1 id="acc-title">My courses</h1><p class="acc-muted" id="who"></p><div id="mine"></div>
+    <p class="acc-muted" id="mine-load">Loading your courses...</p><button class="acc-btn ghost small" id="retry" hidden>Try again</button>
     <p class="acc-muted" id="none" hidden>No courses unlocked yet. Ask the administrator for a code.</p></div>
   <div class="acc-card"><h2 id="code-title">Enter a code</h2>
     <input class="acc-in" id="code" placeholder="XXXX-XXXX-XXXX" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <div class="acc-row"><button class="acc-btn" id="redeem">Unlock</button></div>
     <div class="acc-msg" id="msg" role="status"></div>
     <p class="acc-muted">Each code works once and stays tied to this Google account.</p></div>
-  <div class="acc-row"><button class="acc-btn ghost small" id="signout">Sign out</button> <a id="adminlink" href="admin.html" hidden>Admin</a></div>
+  <div class="acc-row"><button class="acc-btn ghost small" id="signout">Sign out</button> <a id="adminlink" href="admin.html" hidden>Admin</a> <a href="./" style="color:#5453EC;font-weight:600;text-decoration:none">Back to courses</a></div>
 </div>
 </div>
 <script src="access.js"></script>
 <script>
 (async function(){
   var A=window.PMEAccess,$=A.$;
+  var KEY="pme-pending-code";
+  /* A code in the link only FILLS the box. It is never sent until the student presses Unlock.
+     It is checked for shape, kept in this tab only, and removed from the address bar. */
+  function cleanCode(v){v=String(v||"").trim().toUpperCase();return /^[A-Z0-9]{4}(-[A-Z0-9]{4}){1,3}$/.test(v)&&v.length<=20?v:"";}
+  var fromUrl="";
+  try{var q=new URLSearchParams(location.search);fromUrl=cleanCode(q.get("code"));
+    if(q.has("code")){q.delete("code");var rest=q.toString();history.replaceState(null,"",location.pathname+(rest?"?"+rest:"")+location.hash);}}catch(e){}
+  try{if(fromUrl)sessionStorage.setItem(KEY,fromUrl);}catch(e){}
+  var pending="";try{pending=cleanCode(sessionStorage.getItem(KEY));}catch(e){}
   $("signin").onclick=function(){A.signIn();};
-  $("signout").onclick=function(){A.signOut();};
-  var s=await A.session();
-  if(!s){$("out").hidden=false;return;}
+  $("signout").onclick=function(){$("signout").disabled=true;A.signOut();};
+  var s;
+  try{s=await A.session();}catch(e){s=null;}
+  $("load").hidden=true;
+  if(!s){$("pending").hidden=!pending;$("out").hidden=false;return;}
   $("in").hidden=false;
   A.setText($("who"),"Signed in as "+s.user.email);
+  if(pending){$("code").value=pending;A.setText($("msg"),"Your code is filled in. Press Unlock to use it.");$("msg").className="acc-msg";}
   async function load(){
+    var box=$("mine");box.textContent="";$("retry").hidden=true;$("none").hidden=true;$("mine-load").hidden=false;
     var r=await A.sb.rpc("my_course_access");
-    var box=$("mine");box.textContent="";
-    if(r.error){A.setText($("none"),A.friendly(r.error));$("none").hidden=false;return;}
+    $("mine-load").hidden=true;
+    if(r.error){A.setText($("none"),A.friendly(r.error));$("none").hidden=false;$("retry").hidden=false;return;}
     var list=r.data||[];
     $("none").hidden=list.length>0;
     list.forEach(function(c){
-      var p=A.el("span","acc-pill",(A.COURSES[c.course]||c.course)+" until "+A.fmtDate(c.expires_at));
+      var ended=c.expires_at&&new Date(c.expires_at)<new Date();
+      var p=A.el("span","acc-pill",(A.COURSES[c.course]||c.course)+(ended?" ended ":" until ")+A.fmtDate(c.expires_at));
+      if(ended)p.className="acc-pill off";
       box.appendChild(p);
     });
   }
+  $("retry").onclick=load;
   await load();
   var ad=await A.sb.rpc("is_admin");if(ad.data===true)$("adminlink").hidden=false;
   $("redeem").onclick=async function(){
     var m=$("msg");m.className="acc-msg";A.setText(m,"");
     var v=$("code").value.trim();if(!v){m.className="acc-msg err";A.setText(m,"Type your code first.");return;}
-    $("redeem").disabled=true;
+    $("redeem").disabled=true;A.setText($("redeem"),"Checking...");
     var r=await A.sb.rpc("redeem_access_code",{p_code:v});
-    $("redeem").disabled=false;
+    $("redeem").disabled=false;A.setText($("redeem"),"Unlock");
     if(r.error){m.className="acc-msg err";A.setText(m,A.friendly(r.error));return;}
     if(r.data&&r.data.error==="too_many_attempts"){m.className="acc-msg err";A.setText(m,"Too many tries. Wait 15 minutes, or ask the administrator.");return;}
     if(r.data&&r.data.error){m.className="acc-msg err";A.setText(m,"This code did not work. Check it, or ask the administrator for a new one.");return;}
+    try{sessionStorage.removeItem(KEY);}catch(e){}
     m.className="acc-msg ok";A.setText(m,"Done. Your courses are unlocked.");$("code").value="";await load();
   };
+  $("code").addEventListener("keydown",function(e){if(e.key==="Enter")$("redeem").click();});
 })();
 </script><script src="hints.js"></script>
 </body></html>

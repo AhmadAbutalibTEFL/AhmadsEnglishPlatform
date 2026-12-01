@@ -693,7 +693,8 @@ html { scroll-padding-top: 64px; }
     padding: 4px 0;
 }
 
-.sidebar-links a {
+.sidebar-links a,
+.sidebar-links .sidebar-btn {
     position: relative;
     display: flex;
     align-items: center;
@@ -709,6 +710,10 @@ html { scroll-padding-top: 64px; }
     white-space: nowrap;
 }
 
+.sidebar-links .sidebar-btn { width: calc(100% - 16px); border: 0; background: none; font-family: inherit; cursor: pointer; text-align: left; }
+.sidebar-links .sidebar-btn[hidden], .sidebar-links a[hidden], .sidebar-who[hidden] { display: none; }
+.sidebar-who { margin: 2px 8px; padding: 6px 10px; border-radius: 10px; background: #f1f5f9; color: #334155; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.sidebar-links .sidebar-btn:hover,
 .sidebar-links a:hover { background: #eff6ff; color: var(--sc-accent); }
 
 .sidebar-links a.is-active { background: #dbeafe; color: #1e3a8a; }
@@ -828,6 +833,7 @@ html { scroll-padding-top: 64px; }
     }
 
     .course-sidebar:not(.is-open) .sidebar-divider { margin: 6px 16px; }
+    .course-sidebar:not(.is-open) .sidebar-who { display: none; }
 }
 
 /* Tooltips for the collapsed rail (pointer devices only). */
