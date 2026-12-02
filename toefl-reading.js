@@ -507,46 +507,46 @@ function injectTOEFLReadingStyles() {
     style.textContent = `
 .toefl-reading-card-actions{display:grid;gap:8px;margin-top:auto;width:100%}
 .toefl-reading-task-card .toefl-reading-card-actions button{margin-top:0;width:100%}
-.toefl-reading-card-progress{margin:0 0 12px;font-size:13px;font-weight:700;color:#4b5563}
-.toefl-reading-card-progress.is-done{color:#047857}
+.toefl-reading-card-progress{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--t5)}
+.toefl-reading-card-progress.is-done{color:var(--t45)}
 .toefl-reading-practice-hub{display:grid;gap:18px}
 .toefl-reading-hub-head h3{margin:4px 0 6px}
-.toefl-reading-hub-head p{margin:0;color:#4b5563;line-height:1.6}
-.toefl-reading-mastery,.toefl-reading-skill-panel,.toefl-reading-level{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:18px}
+.toefl-reading-hub-head p{margin:0;color:var(--t5);line-height:1.6}
+.toefl-reading-mastery,.toefl-reading-skill-panel,.toefl-reading-level{background:var(--b2);border:1px solid var(--l3);border-radius:18px;padding:18px}
 .toefl-reading-mastery h4,.toefl-reading-skill-panel h4,.toefl-reading-level h4{margin:0 0 8px}
 .toefl-reading-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
-.toefl-reading-stat{background:#f8fafc;border-radius:12px;padding:10px;text-align:center}
+.toefl-reading-stat{background:var(--b5);border-radius:12px;padding:10px;text-align:center}
 .toefl-reading-stat strong{display:block;font-size:20px}
-.toefl-reading-stat span{font-size:12px;color:#4b5563}
+.toefl-reading-stat span{font-size:12px;color:var(--t5)}
 .toefl-reading-skill-row{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr 56px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
-.toefl-reading-skill-bar{height:10px;border-radius:999px;background:#e5e7eb;overflow:hidden}
+.toefl-reading-skill-bar{height:10px;border-radius:999px;background:var(--b3);overflow:hidden}
 .toefl-reading-skill-bar span{display:block;height:100%;background:#2563eb;border-radius:999px}
 .toefl-reading-skill-bar.is-weak span{background:#d97706}
 .toefl-reading-skill-bar.is-strong span{background:#059669}
-.toefl-reading-skill-note{font-size:12px;color:#6b7280}
+.toefl-reading-skill-note{font-size:12px;color:var(--t36)}
 .toefl-reading-set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}
-.toefl-reading-set-tile{border:1px solid #e5e7eb;border-radius:14px;padding:14px;background:#f9fafb;display:flex;flex-direction:column;gap:6px}
-.toefl-reading-set-tile.is-mastered{background:#ecfdf5;border-color:#a7f3d0}
+.toefl-reading-set-tile{border:1px solid var(--l3);border-radius:14px;padding:14px;background:var(--b46);display:flex;flex-direction:column;gap:6px}
+.toefl-reading-set-tile.is-mastered{background:var(--b51);border-color:var(--l35)}
 .toefl-reading-set-tile h5{margin:0;font-size:15px}
-.toefl-reading-set-meta{font-size:12px;color:#6b7280}
-.toefl-reading-badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e5e7eb;color:#374151;width:fit-content}
-.toefl-reading-badge.is-mastered{background:#d1fae5;color:#065f46}
-.toefl-reading-badge.is-progress{background:#fef3c7;color:#92400e}
+.toefl-reading-set-meta{font-size:12px;color:var(--t36)}
+.toefl-reading-badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--b3);color:var(--t3);width:fit-content}
+.toefl-reading-badge.is-mastered{background:var(--b58);color:var(--t46)}
+.toefl-reading-badge.is-progress{background:var(--b11);color:var(--t8)}
 .toefl-reading-set-tile button{margin-top:6px;width:100%}
 .toefl-reading-hub-actions{display:flex;flex-wrap:wrap;gap:10px}
-.toefl-reading-timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;background:#eef2ff;color:#3730a3;padding:5px 10px;border-radius:999px}
+.toefl-reading-timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;background:var(--b49);color:var(--t47);padding:5px 10px;border-radius:999px}
 .toefl-reading-heading-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.toefl-reading-mode-toggle{display:flex;gap:8px;align-items:center;font-size:14px;color:#374151;margin:0 0 14px}
+.toefl-reading-mode-toggle{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--t3);margin:0 0 14px}
 .toefl-reading-result-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.toefl-reading-option.is-selected{border-color:#2563eb;background:#eff6ff}
+.toefl-reading-option.is-selected{border-color:var(--l2);background:var(--b4)}
 .toefl-cloze-review{margin-top:18px;display:none}
 .toefl-cloze-review.is-visible{display:block}
 .toefl-cloze-review h4{margin:0 0 10px}
 .toefl-cloze-review ol{margin:0;padding-left:22px;display:grid;gap:8px}
-.toefl-cloze-review li{padding:10px 12px;border-radius:12px;background:#f9fafb;border:1px solid #e5e7eb;line-height:1.5}
-.toefl-cloze-review li.is-correct{background:#ecfdf5;border-color:#a7f3d0}
-.toefl-cloze-review li.is-incorrect{background:#fef2f2;border-color:#fecaca}
-.toefl-cloze-review .toefl-review-yours{display:block;font-size:13px;color:#6b7280;margin-top:2px}
+.toefl-cloze-review li{padding:10px 12px;border-radius:12px;background:var(--b46);border:1px solid var(--l3);line-height:1.5}
+.toefl-cloze-review li.is-correct{background:var(--b51);border-color:var(--l35)}
+.toefl-cloze-review li.is-incorrect{background:var(--b15);border-color:var(--l36)}
+.toefl-cloze-review .toefl-review-yours{display:block;font-size:13px;color:var(--t36);margin-top:2px}
 .toefl-reading-cloze-passage p{text-align:left}
 .toefl-reading-cloze-passage .toefl-cloze-item{display:inline;white-space:nowrap}
 @media (max-width:600px){

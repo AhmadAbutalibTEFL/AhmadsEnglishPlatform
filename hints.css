@@ -1,8 +1,7 @@
 /* "i in a circle" info hints. Same look as the BookMyClass hints: a small round i button, tap to open a soft note, tap again to close. */
-.pme-inf{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;padding:0;margin:0 0 0 8px;vertical-align:middle;border-radius:50%;border:1.5px solid #6b7280;background:transparent;color:#6b7280;font:700 12px/1 Georgia,serif;cursor:pointer;min-height:0;min-width:0;box-shadow:none}
+.pme-inf{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;padding:0;margin:0 0 0 8px;vertical-align:middle;border-radius:50%;border:1.5px solid #6b7280;background:transparent;color:var(--t36);font:700 12px/1 Georgia,serif;cursor:pointer;min-height:0;min-width:0;box-shadow:none}
 .pme-inf::after{content:"";position:absolute;inset:-12px}
 .pme-inf.on{background:#6b7280;color:#fff}
-.pme-inf:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
-.pme-infn{background:#eef0f8;border:1px solid #d5d9ea;color:#1f2937;border-radius:10px;padding:9px 12px;font:400 14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:6px 0 8px;text-align:start;max-width:46em}
+.pme-inf:focus-visible{outline:2px solid var(--l33);outline-offset:2px}
+.pme-infn{background:var(--b57);border:1px solid var(--l34);color:var(--t1);border-radius:10px;padding:9px 12px;font:400 14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:6px 0 8px;text-align:start;max-width:46em}
 .pme-infn ol,.pme-infn ul{margin:4px 0 0;padding-inline-start:20px}
-/* The site is light-only. Phones in dark mode must not turn the hint text light on this light page. */

@@ -38,7 +38,7 @@ html { scroll-padding-top: 64px; }
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
-    border: 0;
+    border:0;
 }
 
 .skip-link {
@@ -47,18 +47,18 @@ html { scroll-padding-top: 64px; }
     top: -60px;
     z-index: 200;
     padding: 10px 16px;
-    background: #fff;
-    color: var(--sc-ink);
+    background:var(--b2);
+    color:var(--sc-ink);
     font-weight: bold;
-    border-radius: 8px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    border-radius:8px;
+    box-shadow:0 4px 14px rgba(0, 0, 0, 0.2);
 }
 
 .skip-link:focus { top: 12px; }
 
 #main-content:focus,
 .hub-section-title:focus,
-.about-contact h3:focus { outline: none; }
+.about-contact h3:focus { outline:none; }
 
 .site-header a:focus-visible,
 .site-header button:focus-visible,
@@ -66,11 +66,11 @@ html { scroll-padding-top: 64px; }
 .skip-link:focus-visible,
 .about-contact a:focus-visible,
 .course-card button:focus-visible {
-    outline: 3px solid var(--sc-accent);
-    outline-offset: 2px;
+    outline:3px solid var(--sc-accent);
+    outline-offset:2px;
 }
 
-.site-footer a:focus-visible { outline-color: #fff; }
+.site-footer a:focus-visible { outline-color:var(--l4); }
 
 /* ---------- Header ---------- */
 
@@ -78,8 +78,8 @@ html { scroll-padding-top: 64px; }
     position: sticky;
     top: 0;
     z-index: 50;
-    background: #fff;
-    border-bottom: 1px solid var(--sc-line);
+    background:var(--b2);
+    border-bottom:1px solid var(--sc-line);
 }
 
 .site-header-inner {
@@ -97,10 +97,10 @@ html { scroll-padding-top: 64px; }
     font-size: 20px;
     font-weight: bold;
     line-height: 1.3;
-    color: var(--sc-ink);
+    color:var(--sc-ink);
     text-decoration: none;
     padding: 4px 2px;
-    border-radius: 6px;
+    border-radius:6px;
     margin-right: auto;
     min-width: 0;
     display: flex;
@@ -108,7 +108,7 @@ html { scroll-padding-top: 64px; }
     gap: 9px;
 }
 
-.site-brand-logo { width: 30px; height: 30px; border-radius: 8px; flex: none; }
+.site-brand-logo { width: 30px; height: 30px; border-radius:8px; flex: none; }
 
 @media (max-width: 400px) {
     .site-brand { font-size: 17px; }
@@ -125,12 +125,12 @@ html { scroll-padding-top: 64px; }
     padding: 0 12px;
     font-size: 15px;
     font-weight: 600;
-    color: var(--sc-ink);
+    color:var(--sc-ink);
     text-decoration: none;
-    border-radius: 8px;
+    border-radius:8px;
 }
 
-.site-nav a:hover { background: #f1ede5; }
+.site-nav a:hover { background:var(--b7); }
 
 @media (min-width: 720px) {
     .site-header-inner {
@@ -158,7 +158,7 @@ html { scroll-padding-top: 64px; }
 .hub-section + .hub-section {
     margin-top: 48px;
     padding-top: 40px;
-    border-top: 1px solid var(--sc-line);
+    border-top:1px solid var(--sc-line);
 }
 
 .hub-section-title {
@@ -181,14 +181,14 @@ html { scroll-padding-top: 64px; }
     font-weight: bold;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--sc-warm);
+    color:var(--sc-warm);
 }
 
 .course-group .course-group-note {
     margin: 0 0 4px;
     font-size: 15px;
     line-height: 1.5;
-    color: var(--sc-muted);
+    color:var(--sc-muted);
 }
 
 .course-groups .course-grid {
@@ -207,17 +207,17 @@ html { scroll-padding-top: 64px; }
     flex-direction: column;
     gap: 10px;
     padding: 18px;
-    border-radius: 14px;
+    border-radius:14px;
 }
 
 .course-groups .course-card-active {
-    border: 2px solid var(--sc-accent);
-    background: #fff;
+    border:2px solid var(--sc-accent);
+    background:var(--b2);
 }
 
 .course-groups .course-card-coming-soon:hover {
     transform: none;
-    box-shadow: none;
+    box-shadow:none;
 }
 
 .course-card-head {
@@ -235,9 +235,9 @@ html { scroll-padding-top: 64px; }
     height: 46px;
     padding: 0 6px;
     box-sizing: border-box;
-    border-radius: 12px;
-    background: var(--sc-navy);
-    color: #fff;
+    border-radius:12px;
+    background:var(--sc-navy);
+    color:#fff;
     font-family: var(--sc-serif);
     font-size: 14px;
     font-weight: bold;
@@ -246,17 +246,17 @@ html { scroll-padding-top: 64px; }
 
 /* Preview courses: clickable like available ones, but visibly "not finished". */
 .course-groups .course-card-preview {
-    border: 2px dashed #d97706;
-    background: #fff;
+    border:2px dashed var(--l5);
+    background:var(--b2);
 }
 
 .course-card-preview .course-mark {
-    background: #92400e;
+    background:#92400e;
 }
 
 .course-card-coming-soon .course-mark {
-    background: #e8e4db;
-    color: #4b4338;
+    background:var(--b8);
+    color:var(--t6);
 }
 
 .course-card-title h4 {
@@ -269,20 +269,20 @@ html { scroll-padding-top: 64px; }
     display: inline-block;
     margin: 0;
     padding: 2px 9px;
-    border-radius: 999px;
+    border-radius:999px;
     font-size: 11px;
     letter-spacing: 0.06em;
 }
 
-.course-status-available { background: #dbeafe; color: #1e3a8a; }
-.course-status-planned   { background: #eceae4; color: #4b4338; }
-.course-status-preview   { background: #fef3c7; color: #92400e; }
+.course-status-available { background:var(--b9); color:var(--t7); }
+.course-status-planned   { background:var(--b10); color:var(--t6); }
+.course-status-preview   { background:var(--b11); color:var(--t8); }
 
 .course-card .course-desc {
     margin: 0;
     font-size: 14.5px;
     line-height: 1.5;
-    color: var(--sc-muted);
+    color:var(--sc-muted);
 }
 
 .course-groups .course-card .start-button,
@@ -291,30 +291,30 @@ html { scroll-padding-top: 64px; }
     align-self: flex-start;
     margin-top: auto;
     padding: 9px 16px;
-    border-radius: 9px;
+    border-radius:9px;
     font-size: 14.5px;
 }
 
-.course-groups .course-card .start-button { border: 0; }
+.course-groups .course-card .start-button { border:0; }
 
 /* Planned courses: keep the same (alert-style) entry point, but visually quiet. */
 .course-groups .course-card-coming-soon .secondary-button {
-    border-width: 1px;
-    border-color: #b8b2a6;
-    color: #4b4338;
+    border-width:1px;
+    border-color:#b8b2a6;
+    color:var(--t6);
     font-weight: 600;
 }
 
-.course-groups .course-card-coming-soon .secondary-button:hover { background: #f1ede5; }
+.course-groups .course-card-coming-soon .secondary-button:hover { background:var(--b7); }
 
 /* ---------- About Me ---------- */
 
 .about-panel {
     margin-top: 22px;
     padding: 28px;
-    background: var(--sc-paper);
-    border: 1px solid var(--sc-line);
-    border-radius: 16px;
+    background:var(--sc-paper);
+    border:1px solid var(--sc-line);
+    border-radius:16px;
     text-align: left;
 }
 
@@ -330,9 +330,9 @@ html { scroll-padding-top: 64px; }
     margin: 0;
     aspect-ratio: 4 / 5;
     overflow: hidden;
-    border-radius: 14px;
-    background: #e5e1d8;
-    border: 1px solid var(--sc-line);
+    border-radius:14px;
+    background:var(--b12);
+    border:1px solid var(--sc-line);
 }
 
 .about-portrait img {
@@ -357,7 +357,7 @@ html { scroll-padding-top: 64px; }
     font-size: 56px;
     font-weight: bold;
     letter-spacing: 0.04em;
-    color: #8b857a;
+    color:var(--t9);
 }
 
 .about-text h3.about-name {
@@ -373,17 +373,17 @@ html { scroll-padding-top: 64px; }
     font-weight: bold;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--sc-warm);
+    color:var(--sc-warm);
 }
 
 .about-text p {
     margin: 0 0 14px;
     font-size: 17px;
     line-height: 1.65;
-    color: var(--sc-ink);
+    color:var(--sc-ink);
 }
 
-.about-text p.about-role { margin-bottom: 16px; font-size: 13px; color: var(--sc-warm); }
+.about-text p.about-role { margin-bottom: 16px; font-size: 13px; color:var(--sc-warm); }
 
 .about-facts {
     list-style: none;
@@ -396,7 +396,7 @@ html { scroll-padding-top: 64px; }
 
 .about-facts li {
     padding-left: 12px;
-    border-left: 3px solid var(--sc-accent);
+    border-left:3px solid var(--sc-accent);
 }
 
 .about-facts strong {
@@ -409,7 +409,7 @@ html { scroll-padding-top: 64px; }
 .about-facts span {
     font-size: 14px;
     line-height: 1.4;
-    color: var(--sc-muted);
+    color:var(--sc-muted);
 }
 
 .about-areas {
@@ -423,17 +423,17 @@ html { scroll-padding-top: 64px; }
 
 .about-areas li {
     padding: 4px 12px;
-    background: #fff;
-    border: 1px solid var(--sc-line);
-    border-radius: 999px;
+    background:var(--b2);
+    border:1px solid var(--sc-line);
+    border-radius:999px;
     font-size: 14px;
-    color: var(--sc-ink);
+    color:var(--sc-ink);
 }
 
 .about-contact {
     margin-top: 26px;
     padding-top: 20px;
-    border-top: 1px dashed #d6cdbd;
+    border-top:1px dashed var(--l6);
 }
 
 .about-contact h3 {
@@ -449,7 +449,7 @@ html { scroll-padding-top: 64px; }
 }
 
 .about-contact a {
-    color: var(--sc-accent);
+    color:var(--sc-accent);
     text-decoration: underline;
     text-underline-offset: 3px;
     overflow-wrap: anywhere;
@@ -483,8 +483,8 @@ html { scroll-padding-top: 64px; }
 
 .site-footer {
     margin-top: 8px;
-    background: var(--sc-navy);
-    color: #e5e9f0;
+    background:var(--sc-navy);
+    color:#e5e9f0;
 }
 
 .site-footer-inner {
@@ -502,14 +502,14 @@ html { scroll-padding-top: 64px; }
     font-family: var(--sc-serif);
     font-size: 20px;
     font-weight: bold;
-    color: #fff;
+    color:#fff;
     margin-bottom: 8px !important;
 }
 
 .site-footer-desc {
     font-size: 15px;
     line-height: 1.6;
-    color: #cbd5e1;
+    color:#cbd5e1;
     max-width: 38ch;
 }
 
@@ -524,26 +524,26 @@ html { scroll-padding-top: 64px; }
 .site-footer-nav a {
     display: inline-block;
     padding: 4px 0;
-    color: #fff;
+    color:#fff;
     font-size: 15px;
     text-decoration: underline;
-    text-decoration-color: rgba(255, 255, 255, 0.35);
+    text-decoration-color:rgba(255, 255, 255, 0.35);
     text-underline-offset: 4px;
 }
 
-.site-footer-nav a:hover { text-decoration-color: #fff; }
+.site-footer-nav a:hover { text-decoration-color:#fff; }
 
 .site-footer-legal {
     max-width: 900px;
     margin: 0 auto;
     padding: 16px 12px 28px;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-top:1px solid rgba(255, 255, 255, 0.16);
 }
 
 .site-footer-legal p {
     font-size: 13px;
     line-height: 1.6;
-    color: #cbd5e1;
+    color:#cbd5e1;
 }
 
 @media (min-width: 720px) {
@@ -589,8 +589,8 @@ html { scroll-padding-top: 64px; }
     flex: 0 0 auto;
     width: 20px;
     height: 20px;
-    fill: none;
-    stroke: currentColor;
+    fill:none;
+    stroke:currentColor;
     stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -606,14 +606,14 @@ html { scroll-padding-top: 64px; }
     height: 44px;
     margin-left: -8px;
     padding: 0;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--sc-ink);
+    border:0;
+    border-radius:10px;
+    background:transparent;
+    color:var(--sc-ink);
     cursor: pointer;
 }
 
-.site-menu-button:hover { background: #f1ede5; }
+.site-menu-button:hover { background:var(--b7); }
 
 /* ---------- Drawer (default) ---------- */
 
@@ -629,8 +629,8 @@ html { scroll-padding-top: 64px; }
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: var(--sidebar-bg);
-    border-right: 1px solid var(--sidebar-border);
+    background:var(--sidebar-bg);
+    border-right:1px solid var(--sidebar-border);
     transform: translateX(-100%);
     visibility: hidden;                       /* closed drawer: not focusable, no shadow bleed */
     transition: transform .2s ease, visibility 0s linear .2s;
@@ -639,7 +639,7 @@ html { scroll-padding-top: 64px; }
 .course-sidebar.is-open {
     transform: none;
     visibility: visible;
-    box-shadow: 8px 0 28px rgba(15, 23, 42, .16);
+    box-shadow:8px 0 28px rgba(15, 23, 42, .16);
     transition: transform .2s ease, visibility 0s;
 }
 
@@ -647,7 +647,7 @@ html { scroll-padding-top: 64px; }
     position: fixed;
     inset: 0;
     z-index: 140;
-    background: rgba(15, 23, 42, .45);
+    background:rgba(15, 23, 42, .45);
 }
 
 .sidebar-backdrop[hidden] { display: none; }
@@ -664,7 +664,7 @@ html { scroll-padding-top: 64px; }
     font-family: var(--sc-serif);
     font-size: 18px;
     font-weight: bold;
-    color: var(--sc-ink);
+    color:var(--sc-ink);
 }
 
 .sidebar-toggle {
@@ -675,14 +675,14 @@ html { scroll-padding-top: 64px; }
     width: 40px;
     height: 40px;
     padding: 0;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: #475569;
+    border:0;
+    border-radius:10px;
+    background:transparent;
+    color:var(--t10);
     cursor: pointer;
 }
 
-.sidebar-toggle:hover { background: #eff6ff; color: var(--sc-accent); }
+.sidebar-toggle:hover { background:var(--b4); color:var(--sc-accent); }
 
 .sidebar-toggle .ic-chevron { display: none; }
 
@@ -702,21 +702,21 @@ html { scroll-padding-top: 64px; }
     min-height: 44px;
     margin: 0 8px;
     padding: 0 10px;
-    border-radius: 10px;
-    color: #475569;
+    border-radius:10px;
+    color:var(--t10);
     font-size: 15px;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
 }
 
-.sidebar-links .sidebar-btn { width: calc(100% - 16px); border: 0; background: none; font-family: inherit; cursor: pointer; text-align: left; }
+.sidebar-links .sidebar-btn { width: calc(100% - 16px); border:0; background:none; font-family: inherit; cursor: pointer; text-align: left; }
 .sidebar-links .sidebar-btn[hidden], .sidebar-links a[hidden], .sidebar-who[hidden] { display: none; }
-.sidebar-who { margin: 2px 8px; padding: 6px 10px; border-radius: 10px; background: #f1f5f9; color: #334155; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.sidebar-who { margin: 2px 8px; padding: 6px 10px; border-radius:10px; background:var(--b13); color:var(--t11); font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
 .sidebar-links .sidebar-btn:hover,
-.sidebar-links a:hover { background: #eff6ff; color: var(--sc-accent); }
+.sidebar-links a:hover { background:var(--b4); color:var(--sc-accent); }
 
-.sidebar-links a.is-active { background: #dbeafe; color: #1e3a8a; }
+.sidebar-links a.is-active { background:var(--b9); color:var(--t7); }
 
 .sidebar-links a.is-active::before {
     content: "";
@@ -725,17 +725,17 @@ html { scroll-padding-top: 64px; }
     top: 10px;
     bottom: 10px;
     width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: var(--sc-accent);
+    border-radius:0 3px 3px 0;
+    background:var(--sc-accent);
 }
 
 /* Same chip colours as the course cards' "Preview" status. */
 .sidebar-links small {
     margin-left: auto;
     padding: 2px 8px;
-    border-radius: 999px;
-    background: #fef3c7;
-    color: #92400e;
+    border-radius:999px;
+    background:var(--b11);
+    color:var(--t8);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .04em;
@@ -744,7 +744,7 @@ html { scroll-padding-top: 64px; }
 
 .sidebar-label {
     padding: 14px 18px 4px;
-    color: var(--sc-warm);
+    color:var(--sc-warm);
     font-size: 12px;
     font-weight: bold;
     letter-spacing: .08em;
@@ -754,13 +754,13 @@ html { scroll-padding-top: 64px; }
 .sidebar-divider {
     height: 1px;
     margin: 8px 16px;
-    background: var(--sidebar-border);
+    background:var(--sidebar-border);
 }
 
 .course-sidebar a:focus-visible,
 .course-sidebar button:focus-visible {
-    outline: 3px solid var(--sc-accent);
-    outline-offset: 2px;
+    outline:3px solid var(--sc-accent);
+    outline-offset:2px;
 }
 
 /* ---------- Desktop: slim icon rail ---------- */
@@ -779,13 +779,13 @@ html { scroll-padding-top: 64px; }
 
     .site-menu-button { display: none; }
 
-    .sidebar-backdrop { background: transparent; }   /* swallows the outside click, no dimming */
+    .sidebar-backdrop { background:transparent; }   /* swallows the outside click, no dimming */
 
     .course-sidebar {
         width: var(--rail-w);
         overflow: visible;                            /* tooltips must not be clipped */
-        background: transparent;
-        border-right: 0;
+        background:transparent;
+        border-right:0;
         transform: none;
         visibility: visible;
         transition: width .18s ease;
@@ -795,8 +795,8 @@ html { scroll-padding-top: 64px; }
         width: var(--drawer-w);
         overflow-x: hidden;
         overflow-y: auto;
-        background: var(--sidebar-bg);
-        border-right: 1px solid var(--sidebar-border);
+        background:var(--sidebar-bg);
+        border-right:1px solid var(--sidebar-border);
         transition: width .18s ease;
     }
 
@@ -819,7 +819,7 @@ html { scroll-padding-top: 64px; }
         overflow: hidden;
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
-        border: 0;
+        border:0;
     }
 
     /* The "Courses" label turns into a hairline between groups. */
@@ -829,7 +829,7 @@ html { scroll-padding-top: 64px; }
         padding: 0;
         overflow: hidden;
         font-size: 0;
-        background: var(--sidebar-border);
+        background:var(--sidebar-border);
     }
 
     .course-sidebar:not(.is-open) .sidebar-divider { margin: 6px 16px; }
@@ -847,15 +847,15 @@ html { scroll-padding-top: 64px; }
         transform: translateY(-50%);
         z-index: 1;
         padding: 6px 10px;
-        border-radius: 8px;
-        background: var(--sc-navy);
-        color: #fff;
+        border-radius:8px;
+        background:var(--sc-navy);
+        color:#fff;
         font-size: 13px;
         font-weight: 600;
         line-height: 1.3;
         white-space: nowrap;
         pointer-events: none;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, .25);
+        box-shadow:0 4px 14px rgba(15, 23, 42, .25);
     }
 }
 
@@ -870,10 +870,10 @@ html { scroll-padding-top: 64px; }
 }
 
 /* Original illustrative visual for IELTS map/plan labelling lesson. */
-.ielts-map-figure { margin: 22px 0 8px; padding: 16px; border: 1px solid #dbe3ee; border-radius: 14px; background: #fff; }
-.ielts-map-figure figcaption { margin-bottom: 12px; color: #1d4ed8; font-size: .9rem; font-weight: 750; }
+.ielts-map-figure { margin: 22px 0 8px; padding: 16px; border:1px solid var(--l7); border-radius:14px; background:var(--b2); }
+.ielts-map-figure figcaption { margin-bottom: 12px; color:var(--t4); font-size: .9rem; font-weight: 750; }
 .ielts-campus-map { display: block; width: 100%; height: auto; max-height: 420px; }
-.ielts-map-caption { margin: 10px 0 0; color: #64748b; font-size: .88rem; }
+.ielts-map-caption { margin: 10px 0 0; color:var(--t12); font-size: .88rem; }
 @media (max-width: 600px) { .ielts-map-figure { padding: 8px; } .ielts-map-figure figcaption { font-size: .82rem; } }
 
 /* ---------- Collapsible sections (tap to open / tap to close, animated) ----------
@@ -881,23 +881,23 @@ html { scroll-padding-top: 64px; }
    Smooth height animation via the grid-rows technique; site-chrome.js animates
    opening and closing. Everything degrades to instant toggling when
    grid-rows animation is unsupported or the user prefers reduced motion. */
-.site-disclosure { border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; margin: 10px 0; }
-.site-disclosure > summary { list-style: none; cursor: pointer; position: relative; padding: 13px 16px 13px 44px; font-weight: 600; color: #111827; font-size: 15px; border-radius: 12px; }
+.site-disclosure { border:1px solid var(--l3); border-radius:12px; background:var(--b2); margin: 10px 0; }
+.site-disclosure > summary { list-style: none; cursor: pointer; position: relative; padding: 13px 16px 13px 44px; font-weight: 600; color:var(--t13); font-size: 15px; border-radius:12px; }
 .site-disclosure > summary::-webkit-details-marker { display: none; }
 /* plus/minus marker: the upright bar spins down into the flat bar when opened */
 .site-disclosure > summary::before,
-.site-disclosure > summary::after { content: ""; position: absolute; left: 17px; top: 50%; width: 14px; height: 2.5px; border-radius: 2px; background: #6b7280; margin-top: -1.25px; }
+.site-disclosure > summary::after { content: ""; position: absolute; left: 17px; top: 50%; width: 14px; height: 2.5px; border-radius:2px; background:#6b7280; margin-top: -1.25px; }
 .site-disclosure > summary::after { transform: rotate(90deg); }
 .site-disclosure[open] > summary::before,
-.site-disclosure[open] > summary::after { background: #2563eb; }
+.site-disclosure[open] > summary::after { background:#2563eb; }
 .site-disclosure[open] > summary::after { transform: rotate(0deg); }
-.site-disclosure > summary:hover { background: #f8fafc; }
-.site-disclosure > summary:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
+.site-disclosure > summary:hover { background:var(--b5); }
+.site-disclosure > summary:focus-visible { outline:2px solid var(--l2); outline-offset:-2px; }
 .sd-anim { display: grid; grid-template-rows: 0fr; }
 .site-disclosure[open] > .sd-anim { grid-template-rows: 1fr; }
 .site-disclosure.sd-closing > .sd-anim { grid-template-rows: 0fr; }
 .sd-clip { overflow: hidden; min-height: 0; }
-.site-disclosure-body { padding: 6px 16px 16px; border-top: 1px solid #f1f5f9; }
+.site-disclosure-body { padding: 6px 16px 16px; border-top:1px solid var(--l8); }
 @media (prefers-reduced-motion: no-preference) {
     .sd-anim { transition: grid-template-rows .3s ease; }
     .site-disclosure > summary::before { transition: background .2s ease; }
@@ -915,7 +915,7 @@ html { scroll-padding-top: 64px; }
 #site-splash .splash-inner { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 
 /* Install-the-app button (top bar, BookMyClass-style); only visible when the browser offers install */
-.pwa-install { margin-left: 8px; padding: 7px 14px; border: none; border-radius: 999px; background: #5453EC; color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.pwa-install { margin-left: 8px; padding: 7px 14px; border:none; border-radius:999px; background:#5453EC; color:#fff; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
 @media (max-width: 400px) { .pwa-install { padding: 6px 11px; font-size: 12px; } }
-.pwa-install:hover { background: #4340d4; }
-.pwa-install:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.pwa-install:hover { background:#4340d4; }
+.pwa-install:focus-visible { outline:2px solid var(--l2); outline-offset:2px; }

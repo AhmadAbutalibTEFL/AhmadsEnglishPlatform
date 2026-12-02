@@ -11,27 +11,27 @@
 .hero .ielts-root .course-header p.course-label { font-size: 13px; }
 .hero .ielts-root h2 { margin: 0 0 12px; }
 .hero .ielts-root h3 { margin: 0 0 8px; font-size: 20px; }
-.hero .ielts-root .ielts-note { font-size: 14px; color: #4b5563; }
+.hero .ielts-root .ielts-note { font-size: 14px; color:var(--t5); }
 
 .ielts-heading { margin: 30px 0 14px !important; }
 
 /* exam overview stat cards (dashboard) */
 .ielts-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 18px; }
-.ielts-stat { display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 20px 14px; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 14px; text-align: center; }
+.ielts-stat { display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 20px 14px; background:var(--b5); border:1px solid var(--l3); border-radius:14px; text-align: center; }
 .ielts-stat strong { font-size: 21px; }
-.ielts-stat span { font-size: 14px; color: #4b5563; line-height: 1.45; }
+.ielts-stat span { font-size: 14px; color:var(--t5); line-height: 1.45; }
 @media (max-width: 700px) { .ielts-stats { grid-template-columns: 1fr; } }
 
 /* track picker */
-.ielts-track { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 20px; margin: 0 0 8px; }
+.ielts-track { background:var(--b4); border:1px solid var(--l20); border-radius:16px; padding: 20px; margin: 0 0 8px; }
 .hero .ielts-root .ielts-track-title { font-weight: bold; margin: 0 0 10px; }
 .ielts-track-options { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-.ielts-track-btn { padding: 10px 20px; border-radius: 999px; border: 2px solid #2563eb; background: #fff; color: #2563eb; font-size: 16px; font-weight: bold; cursor: pointer; }
-.ielts-track-btn:hover { background: #dbeafe; }
-.ielts-track-btn.ielts-track-on { background: #2563eb; color: #fff; }
+.ielts-track-btn { padding: 10px 20px; border-radius:999px; border:2px solid var(--l2); background:var(--b2); color:var(--t2); font-size: 16px; font-weight: bold; cursor: pointer; }
+.ielts-track-btn:hover { background:var(--b9); }
+.ielts-track-btn.ielts-track-on { background:#2563eb; color:#fff; }
 
 /* cards and grids */
-.ielts-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 22px; box-shadow: 0 5px 16px rgba(15, 23, 42, .04); min-width: 0; }
+.ielts-card { background:var(--b2); border:1px solid var(--l3); border-radius:16px; padding: 22px; box-shadow:0 5px 16px rgba(15, 23, 42, .04); min-width: 0; }
 .ielts-paths, .ielts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .ielts-path { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .ielts-path .start-button, .ielts-skill-card .start-button, .ielts-skill-card .secondary-button { margin-top: auto; }
@@ -41,17 +41,17 @@
 .ielts-type-list li { margin-bottom: 6px; }
 
 /* status chips */
-.ielts-status { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
-.ielts-status-planned { background: #f3f4f6; color: #4b5563; }
-.ielts-status-open { background: #dcfce7; color: #166534; }
+.ielts-status { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius:999px; font-size: 12px; font-weight: bold; }
+.ielts-status-planned { background:var(--b6); color:var(--t5); }
+.ielts-status-open { background:var(--b45); color:var(--t15); }
 
-.ielts-banner { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px 18px; margin: 0 0 22px; font-size: 16px; line-height: 1.5; }
+.ielts-banner { background:var(--b17); border:1px solid var(--l24); border-radius:12px; padding: 14px 18px; margin: 0 0 22px; font-size: 16px; line-height: 1.5; }
 
 /* guided course */
 .ielts-course-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 14px; }
 .ielts-session ul { margin: 8px 0 0; padding-left: 20px; }
 .ielts-session-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.hero .ielts-root .ielts-session-label { font-size: 13px; font-weight: bold; letter-spacing: .5px; text-transform: uppercase; color: #2563eb; margin: 0 0 4px; }
+.hero .ielts-root .ielts-session-label { font-size: 13px; font-weight: bold; letter-spacing: .5px; text-transform: uppercase; color:var(--t2); margin: 0 0 4px; }
 
 .ielts-back-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
 
@@ -63,31 +63,31 @@
 }
 
 /* ---------- Phase 2: Listening hub ---------- */
-.ielts-status-preview { background: #fef3c7; color: #92400e; }
-.ielts-banner-preview { background: #fffbeb; }
+.ielts-status-preview { background:var(--b11); color:var(--t8); }
+.ielts-banner-preview { background:var(--b17); }
 .hero .ielts-root .ielts-track-note { margin: -8px 0 8px; }
 
 .ielts-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.ielts-fact { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px; min-width: 0; }
-.ielts-fact dt { font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: .5px; color: #1e3a8a; margin: 0 0 4px; }
+.ielts-fact { background:var(--b4); border:1px solid var(--l20); border-radius:12px; padding: 14px; min-width: 0; }
+.ielts-fact dt { font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: .5px; color:var(--t7); margin: 0 0 4px; }
 .ielts-fact dd { margin: 0; font-size: 15px; line-height: 1.4; }
 
 .hero .ielts-root .ielts-source { margin-top: 12px; }
-.ielts-link { color: #2563eb; font-weight: bold; }
+.ielts-link { color:var(--t2); font-weight: bold; }
 
 .ielts-legend { font-size: 14px !important; line-height: 2 !important; }
 .ielts-legend .ielts-status { margin: 0 2px 0 8px; }
 .ielts-group { margin: 0 0 14px; }
 .ielts-type-rows { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
-.ielts-type-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px; }
+.ielts-type-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 14px; background:var(--b5); border:1px solid var(--l3); border-radius:12px; }
 .ielts-type-row > div { min-width: 0; }
 .ielts-type-row .ielts-status { flex: 0 0 auto; margin: 0; }
-.ielts-type-sum, .ielts-type-meta { display: block; font-size: 14px; line-height: 1.5; color: #4b5563; margin-top: 3px; }
-.ielts-type-meta { font-size: 13px; color: #1e3a8a; }
+.ielts-type-sum, .ielts-type-meta { display: block; font-size: 14px; line-height: 1.5; color:var(--t5); margin-top: 3px; }
+.ielts-type-meta { font-size: 13px; color:var(--t7); }
 
 .ielts-session-actions { margin-top: 12px; }
 .ielts-future { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.ielts-future li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px; }
+.ielts-future li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; background:var(--b5); border:1px solid var(--l3); border-radius:12px; }
 .ielts-future .ielts-status { margin: 0; }
 
 @media (max-width: 700px) {
@@ -96,21 +96,21 @@
 }
 
 /* ---------- Instructor-authored introductory Listening quiz ---------- */
-.ielts-quiz-launch { margin: 18px 0 26px; border-color: #bfdbfe; background: #f8fbff; }
+.ielts-quiz-launch { margin: 18px 0 26px; border-color:var(--l20); background:var(--b48); }
 .ielts-quiz-launch .start-button { margin-top: 6px; }
 .ielts-quiz-form { display: grid; gap: 16px; margin: 18px 0; }
 .ielts-question { min-width: 0; margin: 0; }
-.ielts-question legend { padding: 0 8px; font-weight: 800; color: #1e3a8a; }
+.ielts-question legend { padding: 0 8px; font-weight: 800; color:var(--t7); }
 .hero .ielts-root .ielts-question-prompt { font-weight: 650; margin: 0 0 12px; }
-.ielts-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin: 7px 0; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer; line-height: 1.45; }
+.ielts-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin: 7px 0; border:1px solid var(--l3); border-radius:10px; cursor: pointer; line-height: 1.45; }
 .ielts-option input { flex: 0 0 auto; margin-top: 4px; width: 17px; height: 17px; }
-.ielts-option:has(input:checked) { border-color: #60a5fa; background: #eff6ff; }
-.ielts-answer-correct { border-color: #86efac; }
-.ielts-answer-incorrect { border-color: #fca5a5; }
-.ielts-correct-label { margin-left: auto; color: #166534; font-size: 12px; white-space: nowrap; }
-.hero .ielts-root .ielts-answer-feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #f8fafc; font-size: 14px; }
+.ielts-option:has(input:checked) { border-color:var(--l25); background:var(--b4); }
+.ielts-answer-correct { border-color:var(--l26); }
+.ielts-answer-incorrect { border-color:var(--l27); }
+.ielts-correct-label { margin-left: auto; color:var(--t15); font-size: 12px; white-space: nowrap; }
+.hero .ielts-root .ielts-answer-feedback { margin: 12px 0 0; padding: 10px 12px; border-radius:8px; background:var(--b5); font-size: 14px; }
 .ielts-quiz-result { text-align: center; margin: 18px 0; }
-.hero .ielts-root .ielts-quiz-score { font-size: 34px; font-weight: 800; color: #1d4ed8; margin: 4px 0 8px; }
+.hero .ielts-root .ielts-quiz-score { font-size: 34px; font-weight: 800; color:var(--t4); margin: 4px 0 8px; }
 @media (max-width: 700px) {
   .ielts-option { padding: 11px 9px; }
   .ielts-correct-label { margin-left: 0; }
@@ -124,7 +124,7 @@
 .ielts-lesson-list { margin:8px 0 20px; padding-left:22px; }
 .ielts-lesson-list li { margin:0 0 9px; line-height:1.55; }
 .hero .ielts-root .ielts-worked-example { margin-top:18px; }
-.ielts-worked-example blockquote { margin:12px 0 18px; padding:14px 16px; border-left:4px solid #2563eb; background:#f8fafc; border-radius:0 10px 10px 0; line-height:1.65; }
+.ielts-worked-example blockquote { margin:12px 0 18px; padding:14px 16px; border-left:4px solid var(--l2); background:var(--b5); border-radius:0 10px 10px 0; line-height:1.65; }
 .ielts-practice-options { margin:12px 0 16px; }
 .ielts-lesson-check:disabled, .ielts-worked-example button:disabled { opacity:.55; cursor:not-allowed; }
 @media (max-width:700px) { .ielts-lesson-grid { grid-template-columns:1fr; } .ielts-lesson-toolbar { align-items:flex-start; flex-direction:column; gap:4px; } }
@@ -134,28 +134,28 @@
 .ielts-ap-heading { margin: 26px 0 6px; }
 .ielts-ap-audio { display: block; width: 100%; margin: 10px 0 6px; }
 .ielts-ap-body { margin-top: 6px; }
-.ielts-ap-question { border: 0; padding: 0; margin: 14px 0 0; }
+.ielts-ap-question { border:0; padding: 0; margin: 14px 0 0; }
 .ielts-ap-question .ielts-question-prompt { font-weight: 600; margin: 0 0 6px; }
-.ielts-ap-text { width: 100%; max-width: 340px; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
-.ielts-ap-text:disabled { background: #f3f4f6; color: #374151; }
+.ielts-ap-text { width: 100%; max-width: 340px; padding: 9px 11px; border:1px solid var(--l1); border-radius:8px; font-size: 15px; }
+.ielts-ap-text:disabled { background:var(--b6); color:var(--t3); }
 .ielts-ap-score { margin: 14px 0 4px; font-weight: 700; }
 .ielts-ap-actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
-.ielts-ap-transcript { margin-top: 12px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px; font-size: 14px; line-height: 1.55; white-space: pre-line; }
+.ielts-ap-transcript { margin-top: 12px; padding: 12px 14px; background:var(--b5); border:1px solid var(--l3); border-radius:10px; font-size: 14px; line-height: 1.55; white-space: pre-line; }
 @media (max-width: 640px) {
     .ielts-ap-actions .start-button, .ielts-ap-actions .secondary-button { width: 100%; }
 }
 
 /* ---------- IELTS Reading / Writing / Speaking modules ---------- */
 .ielts-passage p { line-height: 1.75; }
-.ielts-data-table { width: 100%; border-collapse: collapse; margin: 12px 0 4px; font-size: 15px; }
+.ielts-data-table { width: 100%; border-collapse:collapse; margin: 12px 0 4px; font-size: 15px; }
 .ielts-data-table caption { text-align: left; margin-bottom: 6px; }
-.ielts-data-table th, .ielts-data-table td { border: 1px solid #e5e7eb; padding: 8px 12px; text-align: left; }
-.ielts-data-table th { background: #eff6ff; color: #1e3a8a; }
-.ielts-editor { width: 100%; box-sizing: border-box; border: 1px solid #d1d5db; border-radius: 12px; padding: 14px; font-size: 16px; line-height: 1.6; font-family: inherit; resize: vertical; margin-top: 6px; }
-.ielts-editor:focus { outline: 2px solid #2563eb; border-color: #2563eb; }
-.ielts-word-count { font-size: 14px; color: #4b5563; margin-top: 8px; }
-.ielts-check-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-size: 15px; line-height: 1.5; }
-.ielts-check-item:last-of-type { border-bottom: 0; }
+.ielts-data-table th, .ielts-data-table td { border:1px solid var(--l3); padding: 8px 12px; text-align: left; }
+.ielts-data-table th { background:var(--b4); color:var(--t7); }
+.ielts-editor { width: 100%; box-sizing: border-box; border:1px solid var(--l1); border-radius:12px; padding: 14px; font-size: 16px; line-height: 1.6; font-family: inherit; resize: vertical; margin-top: 6px; }
+.ielts-editor:focus { outline:2px solid var(--l2); border-color:var(--l2); }
+.ielts-word-count { font-size: 14px; color:var(--t5); margin-top: 8px; }
+.ielts-check-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom:1px solid var(--l28); font-size: 15px; line-height: 1.5; }
+.ielts-check-item:last-of-type { border-bottom:0; }
 .ielts-check-item input { margin-top: 3px; }
 .ielts-cue-bullets { margin: 8px 0 0; padding-left: 22px; line-height: 1.8; }
 .ielts-progress-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -167,56 +167,56 @@
 
 /* ---------- Round 2: charts, maps, lesson groups ---------- */
 .ielts-visual { margin: 14px 0 18px; text-align: center; }
-.ielts-visual svg { width: 100%; max-width: 440px; height: auto; border: 1px solid #e5e7eb; border-radius: 12px; display: block; margin: 0 auto; }
+.ielts-visual svg { width: 100%; max-width: 440px; height: auto; border:1px solid var(--l3); border-radius:12px; display: block; margin: 0 auto; }
 .ielts-visual figcaption { margin-top: 6px; }
 .ielts-worked-example blockquote { white-space: pre-line; }
-.ielts-subheading { margin: 22px 0 10px; font-size: 16px; color: #1e3a8a; }
+.ielts-subheading { margin: 22px 0 10px; font-size: 16px; color:var(--t7); }
 .ielts-type-group { margin: 0 0 14px; }
 .ielts-type-group .ielts-type-row .secondary-button { flex: 0 0 auto; }
-.ielts-track-card { margin: 14px 0 6px; background: #f8fbff; border-color: #bfdbfe; }
-.hero .ielts-root .ielts-instruction { margin: 18px 0 6px; font-weight: 700; color: #1e3a8a; font-size: 15px; }
+.ielts-track-card { margin: 14px 0 6px; background:var(--b48); border-color:var(--l20); }
+.hero .ielts-root .ielts-instruction { margin: 18px 0 6px; font-weight: 700; color:var(--t7); font-size: 15px; }
 .ielts-passage p { white-space: pre-line; }
 .ielts-question .ielts-ap-text { max-width: 100%; box-sizing: border-box; }
 @media (max-width: 700px) { .ielts-type-group .ielts-type-row .secondary-button { width: 100%; } }
 
 /* ---------- Round 3: exam-style Reading ---------- */
-.ielts-para-label { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; margin-right: 6px; border-radius: 8px; background: #1e40af; color: #fff; font-size: 14px; }
-.ielts-box { margin: 10px 0; padding: 12px 14px; border: 2px solid #1e3a8a; border-radius: 12px; background: #f8fbff; }
-.ielts-box-title { margin: 0 0 6px; font-weight: 800; color: #1e3a8a; }
+.ielts-para-label { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; margin-right: 6px; border-radius:8px; background:#1e40af; color:#fff; font-size: 14px; }
+.ielts-box { margin: 10px 0; padding: 12px 14px; border:2px solid var(--l29); border-radius:12px; background:var(--b48); }
+.ielts-box-title { margin: 0 0 6px; font-weight: 800; color:var(--t7); }
 .ielts-box ul { margin: 0; padding-left: 0; list-style: none; }
 .ielts-box li { padding: 4px 0; line-height: 1.45; }
-.ielts-jump { display: inline-block; margin: 2px 0 8px; padding: 6px 12px; border: 1px solid #bfdbfe; border-radius: 999px; background: #fff; color: #1e40af; font-size: 14px; cursor: pointer; }
+.ielts-jump { display: inline-block; margin: 2px 0 8px; padding: 6px 12px; border:1px solid var(--l20); border-radius:999px; background:var(--b2); color:var(--t39); font-size: 14px; cursor: pointer; }
 .ielts-qgroup { padding: 8px 14px; }
-.ielts-qrow { padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
-.ielts-qrow:last-child { border-bottom: 0; }
+.ielts-qrow { padding: 12px 0; border-bottom:1px solid var(--l8); }
+.ielts-qrow:last-child { border-bottom:0; }
 .ielts-qline { display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; font-weight: 600; }
-.ielts-qnum { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 4px; border-radius: 50%; background: #1e40af; color: #fff; font-size: 13px; }
+.ielts-qnum { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 4px; border-radius:50%; background:#1e40af; color:#fff; font-size: 13px; }
 .ielts-qcontrol { margin: 8px 0 0 36px; }
-.ielts-gap-select { min-width: 96px; padding: 9px 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 16px; background: #fff; }
+.ielts-gap-select { min-width: 96px; padding: 9px 10px; border:1px solid #94a3b8; border-radius:8px; font-size: 16px; background:var(--b2); }
 .ielts-gap-text { width: 100%; max-width: 100%; box-sizing: border-box; }
-.ielts-gap-select.ielts-ok, .ielts-gap-text.ielts-ok { border-color: #16a34a; background: #f0fdf4; }
-.ielts-gap-select.ielts-bad, .ielts-gap-text.ielts-bad { border-color: #dc2626; background: #fef2f2; }
+.ielts-gap-select.ielts-ok, .ielts-gap-text.ielts-ok { border-color:var(--l9); background:var(--b14); }
+.ielts-gap-select.ielts-bad, .ielts-gap-text.ielts-bad { border-color:var(--l10); background:var(--b15); }
 .ielts-gap { display: inline-flex; align-items: center; gap: 6px; margin: 3px 2px; vertical-align: middle; }
 .ielts-gap .ielts-gap-text { width: 130px; }
 .ielts-template { line-height: 2; }
 .ielts-flow { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-.ielts-flow-step { padding: 10px 12px; border: 2px solid #1e3a8a; border-radius: 10px; background: #f8fbff; text-align: center; line-height: 1.9; }
-.ielts-flow-arrow { text-align: center; color: #1e3a8a; font-size: 20px; line-height: 1.2; }
+.ielts-flow-step { padding: 10px 12px; border:2px solid var(--l29); border-radius:10px; background:var(--b48); text-align: center; line-height: 1.9; }
+.ielts-flow-arrow { text-align: center; color:var(--t7); font-size: 20px; line-height: 1.2; }
 .ielts-table-wrap { overflow-x: auto; }
-.ielts-table { width: 100%; border-collapse: collapse; line-height: 1.6; }
-.ielts-table th, .ielts-table td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: middle; }
-.ielts-table th { background: #eff6ff; color: #1e3a8a; }
-.ielts-note-head { margin: 4px 0; color: #1e3a8a; }
+.ielts-table { width: 100%; border-collapse:collapse; line-height: 1.6; }
+.ielts-table th, .ielts-table td { border:1px solid var(--l16); padding: 8px 10px; text-align: left; vertical-align: middle; }
+.ielts-table th { background:var(--b4); color:var(--t7); }
+.ielts-note-head { margin: 4px 0; color:var(--t7); }
 .ielts-note-line { margin: 2px 0; }
 .ielts-feedback-row { display: flex; gap: 8px; align-items: flex-start; }
 .ielts-feedback-row .ielts-answer-feedback { margin: 0 0 10px; }
 .ielts-answers-list { margin-top: 10px; }
 .ielts-timer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
-.ielts-timer-display { font-weight: 800; color: #1e3a8a; font-variant-numeric: tabular-nums; }
+.ielts-timer-display { font-weight: 800; color:var(--t7); font-variant-numeric: tabular-nums; }
 .ielts-vocab { margin: 6px 0 0; padding-left: 20px; line-height: 1.8; }
 .ielts-strategy { margin: 12px 0; }
-.ielts-qrow.ielts-answer-correct { border-left: 4px solid #16a34a; padding-left: 10px; }
-.ielts-qrow.ielts-answer-incorrect { border-left: 4px solid #dc2626; padding-left: 10px; }
+.ielts-qrow.ielts-answer-correct { border-left:4px solid var(--l9); padding-left: 10px; }
+.ielts-qrow.ielts-answer-incorrect { border-left:4px solid var(--l10); padding-left: 10px; }
 
 /* ---- Listening exam parts ---- */
 .ielts-audio-card audio { width: 100%; }
@@ -224,23 +224,23 @@
 .ielts-transcript-line { margin: 6px 0; line-height: 1.5; }
 
 /* ---- Speaking and Writing exam practice ---- */
-.ielts-bubble { background: #eef2ff; border-radius: 14px; padding: 12px 14px; margin: 8px 0; line-height: 1.5; }
+.ielts-bubble { background:var(--b49); border-radius:14px; padding: 12px 14px; margin: 8px 0; line-height: 1.5; }
 .ielts-clip { margin: 8px 0; }
 .ielts-clip audio, .ielts-rec audio { width: 100%; margin-top: 4px; }
 .ielts-cd, .ielts-rec { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
 .ielts-rec > div[data-ielts-rec-out] { flex-basis: 100%; }
-.ielts-cuecard { border: 2px solid #1e3a8a; background: #fffbea; }
-.ielts-progressbar { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 6px 0 12px; }
-.ielts-progressbar span { display: block; height: 100%; background: #2563eb; }
-.ielts-rate-group { border: 1px solid #e5e7eb; border-radius: 12px; padding: 8px 10px; margin: 10px 0; }
+.ielts-cuecard { border:2px solid var(--l29); background:var(--b50); }
+.ielts-progressbar { height: 8px; background:var(--b3); border-radius:999px; overflow: hidden; margin: 6px 0 12px; }
+.ielts-progressbar span { display: block; height: 100%; background:#2563eb; }
+.ielts-rate-group { border:1px solid var(--l3); border-radius:12px; padding: 8px 10px; margin: 10px 0; }
 .ielts-rate-group legend { padding: 0 6px; }
-.ielts-estimate { background: #ecfdf5; }
+.ielts-estimate { background:var(--b51); }
 .ielts-qc { list-style: none; padding: 0; margin: 10px 0; }
-.ielts-qc li { padding: 8px 10px; border-radius: 10px; margin: 6px 0; line-height: 1.4; }
-.ielts-qc-ok { background: #ecfdf5; }
-.ielts-qc-no { background: #fff7ed; }
+.ielts-qc li { padding: 8px 10px; border-radius:10px; margin: 6px 0; line-height: 1.4; }
+.ielts-qc-ok { background:var(--b51); }
+.ielts-qc-no { background:var(--b52); }
 
 /* Shown while locked content is not loaded */
-.ielts-lock { border-color: #c7d2fe; background: #f5f6ff; margin-bottom: 18px; }
+.ielts-lock { border-color:var(--l19); background:var(--b44); margin-bottom: 18px; }
 .ielts-lock h3 { margin: 0 0 8px; }
 .ielts-lock a { display: inline-block; margin-top: 8px; text-decoration: none; }

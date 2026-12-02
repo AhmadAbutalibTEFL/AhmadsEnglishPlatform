@@ -137,43 +137,43 @@ function injectTOEFLSpeakingStyles() {
     style.textContent = `
 #toefl-speaking-screen .toefl-reading-targets,#toefl-speaking-task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sp-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:auto}
-.sp-card-progress{margin:0 0 14px;font-size:14px;color:#4b5563}
-.sp-card-progress.is-done{color:#166534;font-weight:700}
+.sp-card-progress{margin:0 0 14px;font-size:14px;color:var(--t5)}
+.sp-card-progress.is-done{color:var(--t15);font-weight:700}
 .sp-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
-.sp-fact{border:1px solid #e5e7eb;border-radius:12px;padding:14px;background:#fff;text-align:left}
-.sp-fact strong{display:block;color:#1d4ed8;font-size:18px;margin-bottom:4px}
-.sp-fact span{font-size:13px;color:#4b5563;line-height:1.5}
-.sp-item{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:18px;margin:14px 0;text-align:left}
-.sp-scenario{margin:0 0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#6b7280}
+.sp-fact{border:1px solid var(--l3);border-radius:12px;padding:14px;background:var(--b2);text-align:left}
+.sp-fact strong{display:block;color:var(--t4);font-size:18px;margin-bottom:4px}
+.sp-fact span{font-size:13px;color:var(--t5);line-height:1.5}
+.sp-item{background:var(--b2);border:1px solid var(--l3);border-radius:13px;padding:18px;margin:14px 0;text-align:left}
+.sp-scenario{margin:0 0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t36)}
 .sp-question{margin:0 0 12px;font-size:19px;line-height:1.5}
-.sp-hidden-note{margin:0 0 12px;color:#4b5563;font-size:14px}
+.sp-hidden-note{margin:0 0 12px;color:var(--t5);font-size:14px}
 .sp-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
 .sp-controls button{min-height:44px}
-.sp-rec.is-recording{background:#dc2626;border-color:#dc2626;color:#fff}
-.sp-timer{flex:1 1 140px;height:8px;border-radius:999px;background:#e5e7eb;overflow:hidden}
+.sp-rec.is-recording{background:#dc2626;border-color:var(--l10);color:#fff}
+.sp-timer{flex:1 1 140px;height:8px;border-radius:999px;background:var(--b3);overflow:hidden}
 .sp-timer-bar{height:100%;width:0;background:#2563eb;transition:width .2s linear}
-.sp-time{font-size:13px;font-weight:700;color:#374151;min-width:44px}
-.sp-msg{font-size:14px;color:#991b1b;margin:6px 0}
+.sp-time{font-size:13px;font-weight:700;color:var(--t3);min-width:44px}
+.sp-msg{font-size:14px;color:var(--t16);margin:6px 0}
 .sp-msg:empty{display:none}
 .sp-audio{display:none;width:100%;margin-top:8px}
-.sp-checklist{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #e5e7eb}
+.sp-checklist{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--l3)}
 .sp-checklist-title{font-weight:700;font-size:14px;margin:0}
 .sp-check{display:flex;gap:9px;align-items:flex-start;line-height:1.5;font-size:15px;cursor:pointer}
 .sp-check input{margin-top:4px;width:18px;height:18px}
-.sp-reveal{display:none;margin-top:14px;padding:13px 15px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;line-height:1.65;font-size:15px}
+.sp-reveal{display:none;margin-top:14px;padding:13px 15px;border-radius:10px;background:var(--b4);border:1px solid var(--l20);line-height:1.65;font-size:15px}
 .sp-reveal.is-open{display:block}
 .sp-reveal p{margin:6px 0}
 .sp-reveal ul{margin:6px 0 0;padding-left:20px}
-.sp-item-score{font-weight:700;color:#1d4ed8}
+.sp-item-score{font-weight:700;color:var(--t4)}
 .sp-result{margin-top:16px;line-height:1.65}
 .sp-result:empty{display:none}
-.sp-result p{margin:5px 0 0;color:#4b5563}
+.sp-result p{margin:5px 0 0;color:var(--t5)}
 .sp-hub-group{margin:18px 0 8px;font-size:18px}
-.sp-hub-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;margin:8px 0;text-align:left}
-.sp-hub-row.is-mastered{border-color:#16a34a;background:#f0fdf4}
-.sp-hub-meta{font-size:13px;color:#4b5563;margin-top:3px}
-.sp-badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#f3f4f6;color:#4b5563}
-.sp-badge.is-done{background:#dcfce7;color:#166534}
+.sp-hub-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--b2);border:1px solid var(--l3);border-radius:12px;padding:14px 16px;margin:8px 0;text-align:left}
+.sp-hub-row.is-mastered{border-color:var(--l9);background:var(--b14)}
+.sp-hub-meta{font-size:13px;color:var(--t5);margin-top:3px}
+.sp-badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--b6);color:var(--t5)}
+.sp-badge.is-done{background:var(--b45);color:var(--t15)}
 @media(max-width:850px){#toefl-speaking-screen .toefl-reading-targets,#toefl-speaking-task-grid,.sp-facts{grid-template-columns:1fr}}
 `;
     document.head.appendChild(style);
