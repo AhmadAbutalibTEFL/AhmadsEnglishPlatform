@@ -77,4 +77,10 @@
 }
 
 /* Account / admin pages top bar. */
-.acc-theme{float:right}
+.acc-theme{margin-left:auto}
+@media (max-width:560px){
+.acc-top{flex-wrap:wrap}
+.acc-theme{margin-left:0;width:100%}
+.acc-theme .pme-theme{width:100%;justify-content:space-between}
+.acc-theme .pme-theme-btn{flex:1}
+}
