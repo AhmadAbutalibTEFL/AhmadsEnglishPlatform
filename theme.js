@@ -29,6 +29,14 @@
                 btns[j].setAttribute("aria-pressed", String(btns[j].getAttribute("data-mode") === m));
             }
         }
+        var cycScope = root && root.parentElement ? root.parentElement : document;
+        var cyc = cycScope.querySelectorAll(".pme-theme-cycle");
+        for (var k = 0; k < cyc.length; k++) {
+            cyc[k].innerHTML = icon(m);
+            cyc[k].setAttribute("data-tip", "Theme: " + LABELS[m]);
+            cyc[k].setAttribute("aria-label", "Theme: " + LABELS[m] + ". Click to change.");
+            cyc[k].title = "Theme: " + LABELS[m];
+        }
     }
     function set(mode) { try { localStorage.setItem(KEY, mode); } catch (e) {} apply(); sync(); }
     function renderInto(el) {
@@ -48,6 +56,16 @@
             b.addEventListener("click", function () { set(m); });
             el.appendChild(b);
         });
+        if (el.parentElement && el.parentElement.classList.contains("sidebar-theme")) {
+            var c = document.createElement("button");
+            c.type = "button";
+            c.className = "pme-theme-cycle";
+            c.addEventListener("click", function () {
+                var order = ["system", "light", "dark"];
+                set(order[(order.indexOf(get()) + 1) % order.length]);
+            });
+            el.parentElement.appendChild(c);
+        }
         sync(el);
     }
     window.PMETheme = { get: get, set: set, apply: apply, renderInto: renderInto };
