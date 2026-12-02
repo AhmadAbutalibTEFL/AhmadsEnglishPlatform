@@ -3,8 +3,8 @@
 body {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
-    background: #f4f7fb;
-    color: #1f2937;
+    background:var(--b1);
+    color:var(--t1);
 }
 
 
@@ -20,11 +20,11 @@ body {
 /* ===== Hero Section ===== */
 
 .hero {
-    background: white;
+    background:var(--b2);
     padding: 60px 40px;
-    border-radius: 20px;
+    border-radius:20px;
     text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    box-shadow:0 10px 30px rgba(0, 0, 0, 0.08);
 }
 
 
@@ -50,10 +50,10 @@ body {
 .start-button {
     display: inline-block;
     padding: 15px 30px;
-    background: #2563eb;
-    color: white;
+    background:#2563eb;
+    color:white;
     text-decoration: none;
-    border-radius: 10px;
+    border-radius:10px;
     font-size: 18px;
     font-weight: bold;
     cursor: pointer;
@@ -63,7 +63,7 @@ body {
 /* ===== Button Hover ===== */
 
 .start-button:hover {
-    background: #1d4ed8;
+    background:#1d4ed8;
 }
 
 /* ===== Quiz Progress ===== */
@@ -71,8 +71,8 @@ body {
 .progress-container {
     width: 100%;
     height: 10px;
-    background: #e5e7eb;
-    border-radius: 10px;
+    background:var(--b3);
+    border-radius:10px;
     margin: 25px 0 35px;
     overflow: hidden;
 }
@@ -80,8 +80,8 @@ body {
 .progress-bar {
     width: 0%;
     height: 100%;
-    background: #2563eb;
-    border-radius: 10px;
+    background:#2563eb;
+    border-radius:10px;
     transition: width 0.3s ease;
 }
 
@@ -97,16 +97,16 @@ body {
 
 .answer-button {
     padding: 15px;
-    background: white;
-    border: 2px solid #d1d5db;
-    border-radius: 10px;
+    background:var(--b2);
+    border:2px solid var(--l1);
+    border-radius:10px;
     font-size: 16px;
     cursor: pointer;
 }
 
 .answer-button:hover:not(:disabled) {
-    border-color: #2563eb;
-    background: #eff6ff;
+    border-color:var(--l2);
+    background:var(--b4);
 }
 
 .answer-button:disabled {
@@ -120,7 +120,7 @@ body {
 .feedback {
     margin: 25px 0;
     padding: 18px;
-    border-radius: 10px;
+    border-radius:10px;
     font-size: 17px;
     line-height: 1.5;
 }
@@ -135,9 +135,9 @@ body {
 }
 
 .part-card {
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
+    background:var(--b5);
+    border:1px solid var(--l3);
+    border-radius:14px;
     padding: 22px;
     text-align: left;
 }
@@ -164,17 +164,17 @@ body {
 .secondary-button {
     display: inline-block;
     padding: 15px 30px;
-    background: white;
-    color: #2563eb;
-    border: 2px solid #2563eb;
-    border-radius: 10px;
+    background:var(--b2);
+    color:var(--t2);
+    border:2px solid var(--l2);
+    border-radius:10px;
     font-size: 18px;
     font-weight: bold;
     cursor: pointer;
 }
 
 .secondary-button:hover {
-    background: #eff6ff;
+    background:var(--b4);
 }
 
 
@@ -201,7 +201,7 @@ body {
 
     .hero {
         padding: 28px 16px;
-        border-radius: 16px;
+        border-radius:16px;
     }
 
     .hero h1 {
@@ -257,7 +257,7 @@ body {
 
     .part-card {
         padding: 18px;
-        border-radius: 12px;
+        border-radius:12px;
     }
 
     .part-card h3 {
@@ -329,11 +329,11 @@ body {
     width: 42px;
     height: 42px;
 
-    border: none;
-    border-radius: 50%;
+    border:none;
+    border-radius:50%;
 
-    background: #f3f4f6;
-    color: #374151;
+    background:var(--b6);
+    color:var(--t3);
 
     font-size: 22px;
     font-weight: bold;
@@ -346,7 +346,7 @@ body {
 }
 
 .exit-button:hover {
-    background: #e5e7eb;
+    background:var(--b3);
 }
 
 
@@ -372,17 +372,17 @@ body {
     gap: 15px;
     align-items: flex-start;
     padding: 18px;
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
+    background:var(--b5);
+    border:1px solid var(--l3);
+    border-radius:12px;
 }
 
 .strategy-number {
     min-width: 34px;
     height: 34px;
-    border-radius: 50%;
-    background: #2563eb;
-    color: white;
+    border-radius:50%;
+    background:#2563eb;
+    color:white;
     font-weight: bold;
 
     display: flex;
@@ -408,9 +408,9 @@ body {
 .strategy-example {
     margin: 30px 0;
     padding: 25px;
-    background: #f8fafc;
-    border: 2px solid #e5e7eb;
-    border-radius: 14px;
+    background:var(--b5);
+    border:2px solid var(--l3);
+    border-radius:14px;
 }
 
 .strategy-example h3 {
@@ -446,9 +446,9 @@ body {
 }
 
 .course-card {
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;
+    background:var(--b5);
+    border:1px solid var(--l3);
+    border-radius:16px;
     padding: 28px;
     text-align: left;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -456,11 +456,11 @@ body {
 
 .course-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    box-shadow:0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
 .course-card-active {
-    border: 2px solid #2563eb;
+    border:2px solid var(--l2);
 }
 
 .course-icon {
@@ -512,15 +512,15 @@ body {
 }
 
 .session-card {
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
+    background:var(--b5);
+    border:1px solid var(--l3);
+    border-radius:14px;
     padding: 22px;
     text-align: left;
 }
 
 .session-card-active {
-    border: 2px solid #2563eb;
+    border:2px solid var(--l2);
 }
 
 .session-number {
@@ -582,9 +582,9 @@ body {
 }
 
 .component-card {
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;
+    background:var(--b5);
+    border:1px solid var(--l3);
+    border-radius:16px;
     padding: 25px;
     text-align: left;
 }
@@ -624,11 +624,11 @@ body {
 /* Active EST session */
 
 .session-card-active {
-    border: 2px solid #2563eb;
+    border:2px solid var(--l2);
 }
 
 .session-card-active h3 {
-    color: #1d4ed8;
+    color:var(--t4);
 }
 
 /* Mobile */
@@ -657,9 +657,9 @@ body {
 }
 
 .toefl-section-card {
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;
+    background:var(--b5);
+    border:1px solid var(--l3);
+    border-radius:16px;
     padding: 25px;
     text-align: left;
 }
@@ -686,7 +686,7 @@ body {
 }
 
 .toefl-task-list li {
-    border-top: 1px solid #e5e7eb;
+    border-top:1px solid var(--l3);
     padding: 12px 0 12px 25px;
     position: relative;
     line-height: 1.45;
@@ -696,16 +696,16 @@ body {
     content: "✓";
     position: absolute;
     left: 2px;
-    color: #2563eb;
+    color:var(--t2);
     font-weight: bold;
 }
 
 .toefl-next-up {
     margin: 15px 0 30px;
     padding: 24px;
-    background: #eff6ff;
-    border-left: 4px solid #2563eb;
-    border-radius: 12px;
+    background:var(--b4);
+    border-left:4px solid var(--l2);
+    border-radius:12px;
     text-align: left;
 }
 
@@ -758,15 +758,15 @@ body {
     justify-content: center;
     gap: 7px;
     padding: 20px 14px;
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
+    background:var(--b5);
+    border:1px solid var(--l3);
+    border-radius:14px;
     text-align: center;
 }
 
 .toefl-stat strong {
     font-size: 21px;
-    color: #1d4ed8;
+    color:var(--t4);
 }
 
 .toefl-stat span {
@@ -778,7 +778,7 @@ body {
     font-size: 14px !important;
     line-height: 1.6 !important;
     margin: 12px 0 !important;
-    color: #4b5563;
+    color:var(--t5);
 }
 
 .toefl-source-link {
@@ -787,7 +787,7 @@ body {
 }
 
 .toefl-source-link a {
-    color: #2563eb;
+    color:var(--t2);
     text-decoration: underline;
 }
 
@@ -799,9 +799,9 @@ body {
 .toefl-section-meta {
     padding: 10px 12px;
     margin: 14px 0 !important;
-    background: #eff6ff;
-    border-radius: 8px;
-    color: #1d4ed8;
+    background:var(--b4);
+    border-radius:8px;
+    color:var(--t4);
     font-size: 13px !important;
     font-weight: bold;
     line-height: 1.5 !important;
@@ -837,15 +837,15 @@ body {
     justify-content: center;
     gap: 7px;
     padding: 20px 14px;
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
+    background:var(--b5);
+    border:1px solid var(--l3);
+    border-radius:14px;
     text-align: center;
 }
 
 .toefl-stat strong {
     font-size: 21px;
-    color: #1d4ed8;
+    color:var(--t4);
 }
 
 .toefl-stat span {
@@ -857,7 +857,7 @@ body {
     font-size: 14px !important;
     line-height: 1.6 !important;
     margin: 12px 0 !important;
-    color: #4b5563;
+    color:var(--t5);
 }
 
 .toefl-source-link {
@@ -866,7 +866,7 @@ body {
 }
 
 .toefl-source-link a {
-    color: #2563eb;
+    color:var(--t2);
     text-decoration: underline;
 }
 
@@ -882,9 +882,9 @@ body {
     gap: 6px;
     padding: 10px 12px;
     margin: 14px 0 !important;
-    background: #eff6ff;
-    border-radius: 8px;
-    color: #1d4ed8;
+    background:var(--b4);
+    border-radius:8px;
+    color:var(--t4);
     font-size: 13px;
     font-weight: bold;
     line-height: 1.5;

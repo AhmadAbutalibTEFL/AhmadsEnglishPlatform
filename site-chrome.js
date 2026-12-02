@@ -158,7 +158,12 @@
               '<button type="button" class="sidebar-btn" id="side-signin" data-tip="Sign in" hidden>' + icon("login") + '<span class="sidebar-text">Sign in with Google</span></button>' +
               '<button type="button" class="sidebar-btn" id="side-signout" data-tip="Sign out" hidden>' + icon("logout") + '<span class="sidebar-text">Sign out</span></button>' +
               navLink('href="admin.html" id="side-admin" data-side-action="admin" hidden', "Admin", "shield") +
+              '<div class="sidebar-divider"></div>' +
+              '<div class="sidebar-label">Theme</div>' +
+              '<div class="sidebar-theme" data-theme-switch></div>' +
             '</nav>';
+
+        if (window.PMETheme) window.PMETheme.renderInto(nav.querySelector("[data-theme-switch]"));
 
         var backdrop = document.createElement("div");
         backdrop.className = "sidebar-backdrop";

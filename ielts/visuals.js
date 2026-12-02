@@ -134,14 +134,14 @@
         s.steps.forEach(function (st, i) {
             var y = top + i * (bh + gap);
             out += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bh + '" rx="9" fill="#eff6ff" stroke="#93c5fd"/>' +
-                '<circle cx="' + (x + 20) + '" cy="' + (y + bh / 2) + '" r="11" fill="#2563eb"/>' + text(x + 20, y + bh / 2 + 4, String(i + 1), { anchor: "middle", size: 12, weight: "bold", fill: "#ffffff" });
+                '<circle cx="' + (x + 20) + '" cy="' + (y + bh / 2) + '" r="11" fill="var(--f1)"/>' + text(x + 20, y + bh / 2 + 4, String(i + 1), { anchor: "middle", size: 12, weight: "bold", fill: "#ffffff" });
             var lines = st.split("\n");
             if (lines.length === 1) out += text(x + 40, y + bh / 2 + 4.5, st, { size: 12.5 });
             else { out += text(x + 40, y + 17, lines[0], { size: 12.5 }) + text(x + 40, y + 32, lines[1], { size: 11.5, fill: SOFT }); }
             if (i < s.steps.length - 1) {
                 var ax = W / 2, ay = y + bh;
-                out += '<line x1="' + ax + '" y1="' + (ay + 2) + '" x2="' + ax + '" y2="' + (ay + gap - 6) + '" stroke="#2563eb" stroke-width="2"/>' +
-                    '<path d="M' + (ax - 5) + ',' + (ay + gap - 9) + ' L' + ax + ',' + (ay + gap - 2) + ' L' + (ax + 5) + ',' + (ay + gap - 9) + ' Z" fill="#2563eb"/>';
+                out += '<line x1="' + ax + '" y1="' + (ay + 2) + '" x2="' + ax + '" y2="' + (ay + gap - 6) + '" stroke="var(--s1)" stroke-width="2"/>' +
+                    '<path d="M' + (ax - 5) + ',' + (ay + gap - 9) + ' L' + ax + ',' + (ay + gap - 2) + ' L' + (ax + 5) + ',' + (ay + gap - 9) + ' Z" fill="var(--f1)"/>';
             }
         });
         return wrap(out, top + s.steps.length * (bh + gap) - gap + 14, s.title, s.alt, s.caption);
@@ -162,7 +162,7 @@
                 out += '<circle cx="' + it.x + '" cy="' + it.y + '" r="' + it.r + '" fill="' + (it.fill || "#bfdbfe") + '" stroke="' + (it.stroke || "#60a5fa") + '"/>';
                 if (it.label) out += text(it.x, it.y + 4, it.label, { anchor: "middle", size: it.size || 11, weight: "bold" });
             } else if (it.t === "tree") {
-                out += '<circle cx="' + it.x + '" cy="' + it.y + '" r="' + (it.r || 6) + '" fill="#86efac" stroke="#22c55e"/>';
+                out += '<circle cx="' + it.x + '" cy="' + it.y + '" r="' + (it.r || 6) + '" fill="#86efac" stroke="var(--s2)"/>';
             } else if (it.t === "water") {
                 out += '<rect x="' + it.x + '" y="' + it.y + '" width="' + it.w + '" height="' + it.h + '" fill="#bae6fd" stroke="#7dd3fc"/>';
             } else if (it.t === "line") {
@@ -172,17 +172,17 @@
             } else if (it.t === "path") {
                 out += '<path d="' + it.d + '" fill="' + (it.fill || "none") + '" stroke="' + (it.stroke || "#475569") + '" stroke-width="' + (it.w || 2) + '" stroke-linecap="round" stroke-linejoin="round"' + (it.dash ? ' stroke-dasharray="4 3"' : '') + '/>';
             } else if (it.t === "marker") {
-                out += '<circle cx="' + it.x + '" cy="' + it.y + '" r="10" fill="#1e40af" stroke="#fff" stroke-width="1.5"/>' + text(it.x, it.y + 4, String(it.n), { anchor: "middle", size: 12, weight: "bold", fill: "#fff" });
+                out += '<circle cx="' + it.x + '" cy="' + it.y + '" r="10" fill="var(--f2)" stroke="#fff" stroke-width="1.5"/>' + text(it.x, it.y + 4, String(it.n), { anchor: "middle", size: 12, weight: "bold", fill: "#fff" });
             } else if (it.t === "arrow") {
-                out += '<line x1="' + it.x1 + '" y1="' + it.y1 + '" x2="' + it.x2 + '" y2="' + it.y2 + '" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>';
+                out += '<line x1="' + it.x1 + '" y1="' + it.y1 + '" x2="' + it.x2 + '" y2="' + it.y2 + '" stroke="var(--s3)" stroke-width="2" stroke-dasharray="5 4"/>';
             }
         });
         return out;
     }
 
     function compass(x, y) {
-        return '<g>' + '<circle cx="' + x + '" cy="' + y + '" r="14" fill="#fff" stroke="#9ca3af"/>' +
-            '<path d="M' + x + ',' + (y - 10) + ' L' + (x + 4) + ',' + (y + 2) + ' L' + x + ',' + (y - 1) + ' L' + (x - 4) + ',' + (y + 2) + ' Z" fill="#1f2937"/>' +
+        return '<g>' + '<circle cx="' + x + '" cy="' + y + '" r="14" fill="#fff" stroke="var(--s4)"/>' +
+            '<path d="M' + x + ',' + (y - 10) + ' L' + (x + 4) + ',' + (y + 2) + ' L' + x + ',' + (y - 1) + ' L' + (x - 4) + ',' + (y + 2) + ' Z" fill="var(--f3)"/>' +
             text(x, y - 17, "N", { anchor: "middle", size: 10, weight: "bold" }) + '</g>';
     }
 

@@ -1,0 +1,86 @@
+/* Theme tokens: light values are the site's original colours; dark values follow the BookMyClass dark look. */
+/* Class key: b = backgrounds, t = text, l = borders and lines, f/s = svg fill/stroke. */
+:root{--b1:#f4f7fb;--t1:#1f2937;--b2:#ffffff;--b3:#e5e7eb;--l1:#d1d5db;--l2:#2563eb;--b4:#eff6ff;--b5:#f8fafc;--l3:#e5e7eb;--t2:#2563eb;--b6:#f3f4f6;--t3:#374151;--t4:#1d4ed8;--t5:#4b5563;--l4:#ffffff;--b7:#f1ede5;--l5:#d97706;--b8:#e8e4db;--t6:#4b4338;--b9:#dbeafe;--t7:#1e3a8a;--b10:#eceae4;--b11:#fef3c7;--t8:#92400e;--b12:#e5e1d8;--t9:#8b857a;--l6:#d6cdbd;--t10:#475569;--b13:#f1f5f9;--t11:#334155;--l7:#dbe3ee;--t12:#64748b;--t13:#111827;--l8:#f1f5f9;--t14:#78350f;--t15:#166534;--l9:#16a34a;--b14:#f0fdf4;--l10:#dc2626;--b15:#fef2f2;--t16:#991b1b;--b16:#fffdf8;--l11:#e7e0d4;--b17:#fffbeb;--l12:#f59e0b;--b18:#ecfeff;--l13:#06b6d4;--t17:#155e75;--l14:#22c55e;--b19:#faf5ff;--l15:#a855f7;--t18:#0f172a;--l16:#cbd5e1;--l17:#ef4444;--b20:#eaf1ff;--b21:#f4f0ff;--t19:#1b2b5e;--t20:#44506b;--t21:#0f4cc9;--t22:#475467;--b22:#eceff5;--b23:rgba(245,247,251,.92);--t23:#344054;--b24:#e4e8f0;--t24:#667085;--b25:#e5eeff;--b26:#f1ebff;--t25:#5b6ee1;--t26:#4a5876;--b27:#eef0ff;--t27:#98a2b3;--b28:#f7f9fc;--b29:#f1f6ff;--b30:#e7efff;--b31:#dde3ee;--t28:#1e4fb8;--b32:#cfe0ff;--t29:#1448b0;--b33:#d5f2e3;--t30:#0d6b49;--b34:#fdebc8;--t31:#8a5200;--b35:#fffaf0;--b36:#f3f6fb;--t32:#4b5bb5;--l18:#cfd6e2;--b37:#eef1f6;--b38:#fff6e0;--b39:rgba(255,255,255,.75);--t33:#c8321e;--t34:#3748a8;--b40:rgba(245,247,251,1);--b41:rgba(245,247,251,0);--b42:#fff7e6;--b43:#f1f5fd;--t35:#0f3fa8;--b44:#f5f6ff;--l19:#c7d2fe;--l20:#bfdbfe;--b45:#dcfce7;--b46:#f9fafb;--t36:#6b7280;--b47:#fee2e2;--l21:#93c5fd;--l22:#dfe5ee;--t37:#172b4d;--l23:#e2e8f0;--t38:#1d3557;--l24:#fde68a;--b48:#f8fbff;--l25:#60a5fa;--l26:#86efac;--l27:#fca5a5;--l28:#f3f4f6;--l29:#1e3a8a;--t39:#1e40af;--b49:#eef2ff;--b50:#fffbea;--b51:#ecfdf5;--b52:#fff7ed;--b53:#f6f7fb;--t40:#5453ec;--l30:#e3e6ef;--b54:#eef0fb;--t41:#3b3ab8;--l31:#c9cfe0;--t42:#b3261e;--t43:#1b6b3a;--b55:#e3f5e8;--b56:#fde8e6;--t44:#8a1c14;--l32:#eceff6;--l33:#1d4ed8;--b57:#eef0f8;--l34:#d5d9ea;--t45:#047857;--l35:#a7f3d0;--b58:#d1fae5;--t46:#065f46;--t47:#3730a3;--l36:#fecaca;--t48:#94a3b8;--t49:#4338ca;--t50:#b45309;--l37:#bbf7d0;--f1:#2563eb;--s1:#2563eb;--s2:#22c55e;--f2:#1e40af;--s3:#dc2626;--s4:#9ca3af;--f3:#1f2937;--b59:#f1f3fb}
+:root[data-theme=dark]{--b1:#12142a;--t1:#eef0ff;--b2:#1c1f3d;--b3:#222630;--l1:#313842;--l2:#326ae7;--b4:#112033;--b5:#1a1d38;--l3:#2d315a;--t2:#648fed;--b6:#1d212a;--t3:#9fabbd;--t4:#698ae7;--t5:#9aa0c8;--l4:#333546;--b7:#2f2a20;--l5:#f39425;--b8:#342f24;--t6:#b9b0a3;--b9:#13243a;--t7:#7994df;--b10:#302d22;--b11:#413816;--t8:#ed9d6c;--b12:#353025;--t9:#8185b8;--l6:#453c2b;--t10:#9ca9bb;--b13:#1b232b;--t11:#9babc1;--l7:#323d4d;--t12:#9aa0c8;--t13:#eef0ff;--l8:#314150;--t14:#ea9d72;--t15:#7ee0a3;--l9:#39df76;--b14:#14311d;--l10:#db3e3e;--b15:#321212;--t16:#e37474;--b16:#1c1f3d;--l11:#4a3e29;--b17:#352e12;--l12:#f1a628;--b18:#113234;--l13:#25d5f3;--t17:#78cae3;--l14:#3fd978;--b19:#211031;--l15:#a859f3;--t18:#eef0ff;--l16:#2a3849;--l17:#eb4848;--b20:#121d35;--b21:#1a1133;--t19:#8599d9;--t20:#9aa5bd;--t21:#6391ef;--t22:#9da9ba;--b22:#1e232c;--b23:rgba(18,20,42,.92);--t23:#9ca9c0;--b24:#21262f;--t24:#9da4b3;--b25:#121f37;--b26:#1c1235;--t25:#6f80e1;--t26:#98a4bd;--b27:#111534;--t27:#9ca5b5;--b28:#191f29;--b29:#111d33;--b30:#121e36;--b31:#222832;--t28:#6f94e4;--b32:#15233e;--t29:#6a95ea;--b33:#1f372b;--t30:#73ebbf;--b34:#413216;--t31:#f7bc65;--b35:#332811;--b36:#19202c;--t32:#8690cb;--l18:#2b3648;--b37:#1e232b;--b38:#382d13;--b39:rgba(28,31,61,.75);--t33:#e57a6b;--t34:#7f8cd2;--b40:rgba(18,20,42,1);--b41:rgba(18,20,42,0);--b42:#362b12;--b43:#141d30;--t35:#6892ee;--b44:#101431;--l19:#1b2964;--l20:#1a3b64;--b45:#153921;--b46:#1b1e39;--t36:#9aa0c8;--b47:#381313;--l21:#1a3b61;--l22:#343d4b;--t37:#88a6d9;--l23:#343e4c;--t38:#89a9d5;--l24:#f9e48e;--b48:#101e30;--l25:#64a5f6;--l26:#89ecad;--l27:#611b1b;--l28:#333945;--l29:#466bd2;--t39:#708be3;--b49:#111934;--b50:#352e12;--b51:#143324;--b52:#342511;--b53:#1a1d29;--t40:#6766ea;--l30:#2b334b;--b54:#171b2f;--t41:#7e7dd3;--l31:#2a3249;--t42:#e37670;--t43:#80dca4;--b55:#1d3123;--b56:#361613;--t44:#e77a72;--l32:#333b4e;--l33:#3965df;--b57:#1c1f2c;--l34:#33374c;--t45:#67f6cd;--l35:#225a40;--b58:#173d2a;--t46:#6ef2cd;--t47:#827dd6;--l36:#641b1b;--t48:#98a6b9;--t49:#8079d8;--t50:#f3a162;--l37:#215c36;--f1:#648fed;--s1:#648fed;--s2:#6ee299;--f2:#708be3;--s3:#e46d6d;--s4:#6c70ac;--f3:#9cadc6;--b59:#181c2d}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--b1:#12142a;--t1:#eef0ff;--b2:#1c1f3d;--b3:#222630;--l1:#313842;--l2:#326ae7;--b4:#112033;--b5:#1a1d38;--l3:#2d315a;--t2:#648fed;--b6:#1d212a;--t3:#9fabbd;--t4:#698ae7;--t5:#9aa0c8;--l4:#333546;--b7:#2f2a20;--l5:#f39425;--b8:#342f24;--t6:#b9b0a3;--b9:#13243a;--t7:#7994df;--b10:#302d22;--b11:#413816;--t8:#ed9d6c;--b12:#353025;--t9:#8185b8;--l6:#453c2b;--t10:#9ca9bb;--b13:#1b232b;--t11:#9babc1;--l7:#323d4d;--t12:#9aa0c8;--t13:#eef0ff;--l8:#314150;--t14:#ea9d72;--t15:#7ee0a3;--l9:#39df76;--b14:#14311d;--l10:#db3e3e;--b15:#321212;--t16:#e37474;--b16:#1c1f3d;--l11:#4a3e29;--b17:#352e12;--l12:#f1a628;--b18:#113234;--l13:#25d5f3;--t17:#78cae3;--l14:#3fd978;--b19:#211031;--l15:#a859f3;--t18:#eef0ff;--l16:#2a3849;--l17:#eb4848;--b20:#121d35;--b21:#1a1133;--t19:#8599d9;--t20:#9aa5bd;--t21:#6391ef;--t22:#9da9ba;--b22:#1e232c;--b23:rgba(18,20,42,.92);--t23:#9ca9c0;--b24:#21262f;--t24:#9da4b3;--b25:#121f37;--b26:#1c1235;--t25:#6f80e1;--t26:#98a4bd;--b27:#111534;--t27:#9ca5b5;--b28:#191f29;--b29:#111d33;--b30:#121e36;--b31:#222832;--t28:#6f94e4;--b32:#15233e;--t29:#6a95ea;--b33:#1f372b;--t30:#73ebbf;--b34:#413216;--t31:#f7bc65;--b35:#332811;--b36:#19202c;--t32:#8690cb;--l18:#2b3648;--b37:#1e232b;--b38:#382d13;--b39:rgba(28,31,61,.75);--t33:#e57a6b;--t34:#7f8cd2;--b40:rgba(18,20,42,1);--b41:rgba(18,20,42,0);--b42:#362b12;--b43:#141d30;--t35:#6892ee;--b44:#101431;--l19:#1b2964;--l20:#1a3b64;--b45:#153921;--b46:#1b1e39;--t36:#9aa0c8;--b47:#381313;--l21:#1a3b61;--l22:#343d4b;--t37:#88a6d9;--l23:#343e4c;--t38:#89a9d5;--l24:#f9e48e;--b48:#101e30;--l25:#64a5f6;--l26:#89ecad;--l27:#611b1b;--l28:#333945;--l29:#466bd2;--t39:#708be3;--b49:#111934;--b50:#352e12;--b51:#143324;--b52:#342511;--b53:#1a1d29;--t40:#6766ea;--l30:#2b334b;--b54:#171b2f;--t41:#7e7dd3;--l31:#2a3249;--t42:#e37670;--t43:#80dca4;--b55:#1d3123;--b56:#361613;--t44:#e77a72;--l32:#333b4e;--l33:#3965df;--b57:#1c1f2c;--l34:#33374c;--t45:#67f6cd;--l35:#225a40;--b58:#173d2a;--t46:#6ef2cd;--t47:#827dd6;--l36:#641b1b;--t48:#98a6b9;--t49:#8079d8;--t50:#f3a162;--l37:#215c36;--f1:#648fed;--s1:#648fed;--s2:#6ee299;--f2:#708be3;--s3:#e46d6d;--s4:#6c70ac;--f3:#9cadc6;--b59:#181c2d}}
+
+/* Highlight markers (EST path passage underlines and marks). */
+:root{--hl:#ffd86b;--hl2:#ffe48a}
+:root[data-theme=dark]{--hl:#8a6d1f;--hl2:#8a6d1f}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--hl:#8a6d1f;--hl2:#8a6d1f}}
+
+/* Browser UI (form controls, scrollbars) follows the theme. */
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){color-scheme:dark}}
+
+/* Site-chrome warm variables (header, footer, menu) get a dark family too. */
+:root[data-theme=dark]{
+    --sc-ink:#eef0ff;
+    --sc-muted:#9aa0c8;
+    --sc-paper:#191631;
+    --sc-line:#3a3450;
+    --sc-accent:#7aa7ff;
+    --sc-warm:#d8a37a;
+    --sidebar-bg:#1c1f3d;
+    --sidebar-border:#2d315a;
+}
+@media (prefers-color-scheme: dark){
+    :root:not([data-theme=light]){
+        --sc-ink:#eef0ff;
+        --sc-muted:#9aa0c8;
+        --sc-paper:#191631;
+        --sc-line:#3a3450;
+        --sc-accent:#7aa7ff;
+        --sc-warm:#d8a37a;
+            --sidebar-bg:#1c1f3d;
+        --sidebar-border:#2d315a;
+    }
+}
+
+/* EST path screen variables. */
+:root[data-theme=dark] #est-path-screen{--bg:#12142a;--tx:#eef0ff;--mu:#9aa0c8;--pr:#6ea0ff;--pr2:#16233f;--ok:#34d399;--ok2:#123324;--no:#e57a6b;--no2:#331416;--ln:#2d315a}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]) #est-path-screen{--bg:#12142a;--tx:#eef0ff;--mu:#9aa0c8;--pr:#6ea0ff;--pr2:#16233f;--ok:#34d399;--ok2:#123324;--no:#e57a6b;--no2:#331416;--ln:#2d315a}}
+
+/* EST course lesson accent themes: accents stay, soft panels and heading ink adapt. */
+:root[data-theme=dark] .lx{--soft:#12203a;--ink:#8fb2f5}
+:root[data-theme=dark] .lx-theme-reading{--soft:#123324;--ink:#5fd8c8}
+:root[data-theme=dark] .lx-theme-practice{--soft:#33240f;--ink:#f2a172}
+:root[data-theme=dark] .lx-theme-revision{--soft:#1d1433;--ink:#b18ef2}
+@media (prefers-color-scheme: dark){
+    :root:not([data-theme=light]) .lx{--soft:#12203a;--ink:#8fb2f5}
+    :root:not([data-theme=light]) .lx-theme-reading{--soft:#123324;--ink:#5fd8c8}
+    :root:not([data-theme=light]) .lx-theme-practice{--soft:#33240f;--ink:#f2a172}
+    :root:not([data-theme=light]) .lx-theme-revision{--soft:#1d1433;--ink:#b18ef2}
+}
+
+/* Theme switch (System / Light / Dark), same segmented control as BookMyClass. */
+.pme-theme{display:inline-flex;align-items:center;gap:2px;background:var(--b3,#e5e7eb);border-radius:999px;padding:3px}
+.pme-theme-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;color:var(--t5,#4b5563);font:600 12.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:32px}
+.pme-theme-btn[aria-pressed="true"]{background:var(--b2,#ffffff);color:var(--t1,#1f2937);box-shadow:0 1px 3px rgba(15,23,42,.18)}
+.pme-theme-btn:focus-visible{outline:2px solid var(--t2,#2563eb);outline-offset:2px}
+.pme-theme-svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Sidebar placement: full row in the open drawer, icon stack in the slim rail. */
+.sidebar-theme{padding:6px 10px}
+.sidebar-theme .pme-theme{width:100%;justify-content:space-between}
+.sidebar-theme .pme-theme-btn{flex:1 1 0}
+.course-sidebar:not(.is-open) .sidebar-theme{padding:6px 0}
+.course-sidebar:not(.is-open) .pme-theme{flex-direction:column;background:transparent;gap:4px;padding:0;width:auto}
+.course-sidebar:not(.is-open) .pme-theme-btn{padding:7px;min-height:32px}
+.course-sidebar:not(.is-open) .pme-theme-btn[aria-pressed="false"]{display:none}
+.course-sidebar:not(.is-open) .pme-theme-btn[aria-pressed="true"]{background:transparent;color:var(--sc-muted);box-shadow:none}
+.course-sidebar:not(.is-open) .pme-theme-btn[aria-pressed="true"]:hover{color:var(--sc-accent)}
+@media (max-width: 1099.98px){
+    /* Drawer on phones/tablets is always full width when open: keep the row. */
+    .course-sidebar:not(.is-open) .sidebar-theme{display:none}
+}
+
+/* Account / admin pages top bar. */
+.acc-theme{margin-left:auto}
+@media (max-width:560px){
+.acc-top{flex-wrap:wrap}
+.acc-theme{margin-left:0;width:100%}
+.acc-theme .pme-theme{width:100%;justify-content:space-between}
+.acc-theme .pme-theme-btn{flex:1}
+}

@@ -3,10 +3,10 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin: access codes | PassMyEnglish</title>
 <link rel="icon" href="favicon.ico" sizes="48x48"><meta name="robots" content="noindex">
-<meta name="theme-color" content="#5453EC"><link rel="stylesheet" href="access.css"><link rel="stylesheet" href="hints.css?v=2">
+<meta name="theme-color" content="#5453EC"><script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script><link rel="stylesheet" href="access.css?v=2"><link rel="stylesheet" href="hints.css?v=3"><link rel="stylesheet" href="theme.css?v=2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 </head><body class="acc"><div class="acc-wrap wide">
-<div class="acc-top"><a href="account.html">&larr; My access</a> &middot; <a href="./">Courses</a></div>
+<div class="acc-top"><a href="account.html">&larr; My access</a> &middot; <a href="./">Courses</a> <span class="acc-theme" data-theme-switch></span></div>
 <div class="acc-card" id="gate" hidden><h1>Admin</h1><p id="gatemsg">Sign in as the administrator.</p><button class="acc-btn" id="signin">Sign in with Google</button></div>
 <div id="app" hidden>
   <div class="acc-card"><h2 id="mk-title">Make a code</h2>
@@ -39,7 +39,8 @@
   <div class="acc-card"><h2 id="cd-title">Codes</h2><div class="acc-scroll"><table class="acc-t" id="tcodes"></table></div></div>
   <div class="acc-msg" id="amsg" role="status"></div>
 </div></div>
-<style>.share-code{font:700 1.5rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:#f1f3fb;border-radius:10px;padding:12px;margin:8px 0;word-break:break-all;user-select:all}#sh-msg{text-transform:none;letter-spacing:0;font-size:1rem;margin-top:6px;font-family:inherit}</style>
+<style>.share-code{font:700 1.5rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--b59);border-radius:10px;padding:12px;margin:8px 0;word-break:break-all;user-select:all}#sh-msg{text-transform:none;letter-spacing:0;font-size:1rem;margin-top:6px;font-family:inherit}</style>
+<script src="theme.js?v=1"></script>
 <script src="access.js"></script>
 <script>
 (async function(){
