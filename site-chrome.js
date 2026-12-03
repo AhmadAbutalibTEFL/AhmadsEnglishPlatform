@@ -159,8 +159,7 @@
               '<button type="button" class="sidebar-btn" id="side-signout" data-tip="Sign out" hidden>' + icon("logout") + '<span class="sidebar-text">Sign out</span></button>' +
               navLink('href="admin.html" id="side-admin" data-side-action="admin" hidden', "Admin", "shield") +
               '<div class="sidebar-divider"></div>' +
-              '<div class="sidebar-label">Theme</div>' +
-              '<div class="sidebar-theme" data-theme-switch></div>' +
+              '<div class="sidebar-theme"><div class="sidebar-label">Theme</div><div class="sidebar-theme-ctl" data-theme-switch></div></div>' +
             '</nav>';
 
         if (window.PMETheme) window.PMETheme.renderInto(nav.querySelector("[data-theme-switch]"));

@@ -691,6 +691,8 @@ html { scroll-padding-top: 64px; }
     flex-direction: column;
     gap: 2px;
     padding: 4px 0;
+    flex: 1 0 auto;               /* fill the aside so the theme control can pin to the bottom */
+    min-height: min-content;
 }
 
 .sidebar-links a,
