@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahmad Abutalib · English lessons and exam prep</title>
+<meta name="description" content="One-to-one English lessons with BookMyClass, and EST, IELTS and TOEFL preparation with PassMyEnglish.">
+<meta property="og:title" content="Ahmad Abutalib · English lessons and exam prep">
+<meta property="og:description" content="Book one-to-one lessons, or prepare for EST, IELTS and TOEFL at your own pace.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ahmadabutalibtefl.github.io/AhmadsEnglishPlatform/apple-touch-icon.png">
+<meta name="theme-color" content="#5453EC">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --ink:#111827; --mut:#4b5563; --line:#e5e7eb;
+  --accent:#5453EC; --accent-ink:#ffffff; --warm:#8a4b2a;
+  --shadow:0 10px 30px rgba(30,40,80,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12142a; --card:#1c1f3d; --ink:#eef0ff; --mut:#9aa0c8; --line:#2d315a;
+    --accent:#7b7af5; --accent-ink:#12142a; --warm:#d8a075;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:48px 20px 28px;
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  transition:background .3s ease,color .3s ease;
+}
+.wordmark{opacity:0;transform:translateY(10px);animation:rise .5s ease .05s forwards;text-align:center}
+.wordmark h1{font-family:Georgia,"Times New Roman",Times,serif;font-size:clamp(30px,6vw,42px);font-weight:bold;letter-spacing:.2px}
+.wordmark p{margin-top:10px;color:var(--mut);font-size:clamp(15px,2.6vw,17px);line-height:1.5}
+.cards{
+  margin-top:34px; width:100%; max-width:760px;
+  display:grid; grid-template-columns:1fr 1fr; gap:16px;
+}
+@media (max-width:620px){ .cards{grid-template-columns:1fr} }
+.card{
+  display:flex; flex-direction:column; align-items:flex-start; gap:10px;
+  background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px;
+  box-shadow:var(--shadow); text-decoration:none; color:inherit;
+  opacity:0; transform:translateY(14px);
+  animation:rise .55s ease forwards;
+  transition:transform .18s ease,border-color .18s ease;
+}
+.card:nth-child(1){animation-delay:.18s}
+.card:nth-child(2){animation-delay:.30s}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card:active{transform:translateY(-1px)}
+.card .ic{
+  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);flex:0 0 auto;
+}
+.card .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h2{font-family:Georgia,"Times New Roman",Times,serif;font-size:21px}
+.card .tag{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--warm)}
+.card p{color:var(--mut);font-size:14.5px;line-height:1.55;flex:1}
+.card .go{
+  display:inline-flex;align-items:center;gap:6px;margin-top:4px;
+  font-size:14.5px;font-weight:700;color:var(--accent);
+}
+.card .go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  transition:transform .18s ease}
+.card:hover .go svg{transform:translateX(3px)}
+.foot{margin-top:36px;color:var(--mut);font-size:13px;opacity:0;animation:rise .5s ease .45s forwards;text-align:center}
+.foot a{color:var(--mut)}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  .wordmark,.card,.foot{animation:none;opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+  <header class="wordmark">
+    <h1>Ahmad Abutalib</h1>
+    <p>One-to-one English lessons and exam preparation.</p>
+  </header>
+
+  <main class="cards">
+    <a class="card" href="https://booking-kappa-amber.vercel.app/?t=ahmad-abutalib">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span>
+      <span class="tag">Lessons</span>
+      <h2>BookMyClass</h2>
+      <p>Book one-to-one English lessons in a few taps, see your schedule, and keep track of every lesson.</p>
+      <span class="go">Book a lesson <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="card" href="https://ahmadabutalibtefl.github.io/AhmadsEnglishPlatform/">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 10.5h6M9 14h4"/><path d="M15.5 16.5l1.5 1.5 3-3"/></svg></span>
+      <span class="tag">Exam preparation</span>
+      <h2>PassMyEnglish</h2>
+      <p>Your passport to English. Prepare for EST, IELTS and TOEFL with guided lessons, practice tests and audio.</p>
+      <span class="go">Start preparing <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </main>
+
+  <footer class="foot">
+    Questions? <a href="mailto:ahmadabutalib.elt@gmail.com">ahmadabutalib.elt@gmail.com</a>
+  </footer>
+</body>
+</html>
