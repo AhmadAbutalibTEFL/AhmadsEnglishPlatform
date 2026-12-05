@@ -1,7 +1,7 @@
 /* Activity builders + four demo lessons (different ages and levels). */
 (function(){
 'use strict';
-const {S,$,$$,el,I,pic,loadImg,shuffle,rnd,say,sfx,toast,confetti,COLORS,MAXSTAR,complete}=Object.assign({},window.CR,{complete:window.CR.complete});
+const {S,$,$$,el,I,ISVG,pic,loadImg,shuffle,rnd,say,sfx,toast,confetti,COLORS,MAXSTAR,complete}=Object.assign({},window.CR,{complete:window.CR.complete});
 const CR=window.CR,B=CR.builders;
 /* timers belong to the slide that made them: when the slide is replaced they never fire (stops old timers from drawing random values or changing the new slide) */
 const later=(fn,ms)=>{const ep=CR.epoch;if(CR.fast){fn();return 0}return setTimeout(()=>{if(ep===CR.epoch)fn()},ms)};
@@ -23,7 +23,7 @@ B.flash=(st,idx,d)=>{
   prompt(st,'Flashcards'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);
   let i=0;const seen=new Set();
   const fc=el('div','fc'),card=el('div','fcard');fc.append(card);
-  const nav=el('div','fcnav');const p=el('button','tool','←'),n=el('button','tool','→'),sp=el('button','tool',I('speaker')+' Listen'),cnt=el('span','hintline','');nav.append(p,sp,n,cnt);
+  const nav=el('div','fcnav');const p=el('button','tool','←'),n=el('button','tool','→'),sp=el('button','tool',ISVG('speaker')+' Listen'),cnt=el('span','hintline','');nav.append(p,sp,n,cnt);
   const show=()=>{const c=d.cards[i];card.classList.remove('flip');card.innerHTML=`<div class="front">${pic(c.k)}<span class="hintline">Tap the card</span></div><div class="back"><div class="w">${c.w}</div><div class="ex">${c.ex||''}</div></div>`;cnt.textContent=(i+1)+' / '+d.cards.length;seen.add(i);if(seen.size===d.cards.length)complete(idx)};
   card.onclick=()=>{card.classList.toggle('flip');if(card.classList.contains('flip'))say(d.cards[i].w);sfx.tap()};
   sp.onclick=()=>say(d.cards[i].w+(d.cards[i].ex?'. '+d.cards[i].ex:''));
@@ -127,8 +127,8 @@ B.draw=(st,idx,d)=>{
   const fit=()=>{const r={width:cw.clientWidth,height:cw.clientHeight};if(!r.width)return;const dp=Math.min(devicePixelRatio||1,2);let tmp;if(cv.width){tmp=document.createElement('canvas');tmp.width=cv.width;tmp.height=cv.height;tmp.getContext('2d').drawImage(cv,0,0)}cv.width=Math.round(r.width*dp);cv.height=Math.round(r.height*dp);g.setTransform(dp,0,0,dp,0,0);g.lineCap=g.lineJoin='round';if(tmp)g.drawImage(tmp,0,0,r.width,r.height)};
   const pal=pickPal(c=>{col=c;erase=false;const e=$('#eraserBtn',st);e&&e.classList.remove('on')},p=>{
     [['S',5],['M',10],['L',20]].forEach(([t,s])=>{const b=el('button','tool'+(s===10?' on':''),t);b.dataset.s=s;b.onclick=()=>{size=s;$$('.tool[data-s]',p).forEach(x=>x.classList.toggle('on',x===b))};p.append(b)});
-    const er=el('button','tool',I('eraser'));er.id='eraserBtn';er.setAttribute('aria-label','Eraser');er.onclick=()=>{erase=!erase;er.classList.toggle('on',erase)};
-    const cl=el('button','tool',I('trash'));cl.setAttribute('aria-label','Clear');cl.onclick=()=>{g.clearRect(0,0,cv.width,cv.height);hint.style.display='';strokes=0};p.append(er,cl)});
+    const er=el('button','tool',ISVG('eraser'));er.id='eraserBtn';er.setAttribute('aria-label','Eraser');er.onclick=()=>{erase=!erase;er.classList.toggle('on',erase)};
+    const cl=el('button','tool',ISVG('trash'));cl.setAttribute('aria-label','Clear');cl.onclick=()=>{g.clearRect(0,0,cv.width,cv.height);hint.style.display='';strokes=0};p.append(er,cl)});
   const pt=e=>{const r=cv.getBoundingClientRect();const k=window.CRSC||1;return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}};
   cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);hint.style.display='none';last=pt(e);g.globalCompositeOperation=erase?'destination-out':'source-over';g.fillStyle=col;g.beginPath();g.arc(last.x,last.y,(erase?size*2.5:size)/2,0,7);g.fill();e.preventDefault()});
   cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);g.globalCompositeOperation=erase?'destination-out':'source-over';g.strokeStyle=col;g.lineWidth=erase?size*2.5:size;g.beginPath();g.moveTo(last.x,last.y);g.lineTo(p.x,p.y);g.stroke();last=p});
@@ -207,13 +207,13 @@ B.poll=(st,idx,d)=>{
 B.speaking=(st,idx,d)=>{
   prompt(st,'Speaking'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);
   st.append(el('div','cue',`<h3>${d.topic}</h3>You should say:<ul>${d.points.map(p=>`<li>${p}</li>`).join('')}</ul>`));
-  const tl=el('div','timerline'),bt=el('div','bigtime','1:00'),pre=el('button','tool','Start 1 min prep'),talk=el('button','tool','Start 2 min talk'),rec=el('button','tool',I('rec')+' Record'),au=el('audio');au.controls=true;au.hidden=true;au.style.maxWidth='100%';
+  const tl=el('div','timerline'),bt=el('div','bigtime','1:00'),pre=el('button','tool','Start 1 min prep'),talk=el('button','tool','Start 2 min talk'),rec=el('button','tool',ISVG('rec')+' Record'),au=el('audio');au.controls=true;au.hidden=true;au.style.maxWidth='100%';
   let iv=null,t=0;const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   const run=(sec,done)=>{clearInterval(iv);t=sec;bt.textContent=fmt(t);iv=setInterval(()=>{t--;bt.textContent=fmt(Math.max(0,t));if(t<=0){clearInterval(iv);sfx.alarm();done&&done()}},1000)};
   CR.onLeave(()=>clearInterval(iv));
   pre.onclick=()=>run(60);talk.onclick=()=>{run(120,()=>complete(idx));complete(idx)};
   let mr=null,chunks=[],recording=false;
-  rec.onclick=async()=>{if(!recording){try{const s=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(s);chunks=[];mr.ondataavailable=e=>chunks.push(e.data);mr.onstop=()=>{au.src=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType}));au.hidden=false;s.getTracks().forEach(x=>x.stop())};mr.start();recording=true;rec.classList.add('rec');rec.innerHTML=I('stop')+' Stop'}catch(e){toast('Microphone is not available here')}}else{mr.stop();recording=false;rec.classList.remove('rec');rec.innerHTML=I('rec')+' Record'}};
+  rec.onclick=async()=>{if(!recording){try{const s=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(s);chunks=[];mr.ondataavailable=e=>chunks.push(e.data);mr.onstop=()=>{au.src=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType}));au.hidden=false;s.getTracks().forEach(x=>x.stop())};mr.start();recording=true;rec.classList.add('rec');rec.innerHTML=ISVG('stop')+' Stop'}catch(e){toast('Microphone is not available here')}}else{mr.stop();recording=false;rec.classList.remove('rec');rec.innerHTML=ISVG('rec')+' Record'}};
   tl.append(bt,pre,talk,rec);st.append(tl,au);
 };
 /* writing box */
@@ -251,7 +251,7 @@ B.whiteboard=(st,idx,d)=>{prompt(st,'Whiteboard',d.prompt);const p=el('div','wbp
 /* finish */
 B.finish=(st,idx,d)=>{
   st.classList.add('finish');const cv=el('canvas');cv.id='confetti';
-  const h=el('h1','',d.h||'Great job!'),bs=el('div','bigstars');for(let k=0;k<MAXSTAR;k++)bs.append(el('span',k<S.stars?'on':'',I('star')));
+  const h=el('h1','',d.h||'Great job!'),bs=el('div','bigstars');for(let k=0;k<MAXSTAR;k++)bs.append(el('span',k<S.stars?'on':'',ISVG('star')));
   const p=el('p','',S.stars+' of '+MAXSTAR+' stars. '+(d.p||'See you next lesson!'));p.style.cssText='color:var(--mute);margin:0;font-size:18px';
   const again=el('button','cta','Play again');again.style.alignSelf='center';again.onclick=()=>CR.setLesson(S.L,0);
   const next=el('button','cta ghost','Try another lesson');next.style.alignSelf='center';next.onclick=()=>$('#lessonBtn').click();

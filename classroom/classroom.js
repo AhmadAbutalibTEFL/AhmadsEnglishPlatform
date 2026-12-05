@@ -6,7 +6,7 @@ const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className
 let CRand=()=>Math.random();
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(CRand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const rnd=n=>Math.floor(CRand()*n);
-const MAXSTAR=5;
+const MAXSTAR=10;
 const COLORS=['#e63946','#ff9f1c','#ffd60a','#2a9d4a','#1d9bf0','#7b2ff7','#ff6fb5','#8b5a2b','#1b1e3a'];
 
 /* ---- pictures: Twemoji SVG (CC-BY 4.0) and Kenney animal PNG (CC0), all self-hosted ---- */
@@ -21,6 +21,44 @@ const IC={star:'2b50',mic:'1f3a4',cam:'1f4f7',pen:'270f',hl:'1f58d',eraser:'1f9f
  f1:'1f61e',f2:'1f641',f3:'1f610',f4:'1f60a',f5:'1f60d',tennis:'1f3be',basket:'1f3c0',music:'1f3b5',laptop:'1f4bb',beach:'1f3d6',tent:'1f3d5',calendar:'1f4c5',run:'1f3c3',globe:'1f30d',brain:'1f9e0',muscle:'1f4aa',check:'2705',cross:'274c',pin:'1f4cc',bomb:'1f4a3'};
 const code=k=>IC[k]||k;
 const I=(k,c='')=>`<img class="ic ${c}" src="img/e/${code(k)}.svg" alt="" draggable="false">`;
+/* Designed UI icons: same stroke family as the website sidebar icons (site-chrome.js ICON_PATHS). Emoji stay for lesson pictures and stickers only. */
+const ICV={
+ star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+ mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/>',
+ cam:'<rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 6-3.5v11L15 14"/>',
+ pen:'<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+ tools:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+ hand:'<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+ hl:'<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4Z"/>',
+ line:'<path d="M5 19 19 5"/>',
+ arrow:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+ rect:'<rect x="4" y="6" width="16" height="12" rx="2"/>',
+ ell:'<ellipse cx="12" cy="12" rx="9" ry="6.5"/>',
+ text:'<path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
+ stamp:'<path d="M5 22h14"/><path d="M19.5 13.7A2.5 2.5 0 0 0 17.5 12h-11A2.5 2.5 0 0 0 4 14.5V18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3.5a2.5 2.5 0 0 0-.5-.8Z"/><path d="M14 12V9.5c1.2-1 2-2.4 2-4a4 4 0 0 0-8 0c0 1.6.8 3 2 4V12"/>',
+ eraser:'<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
+ trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+ x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ child:'<path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5S14.6 8 13.5 8c-.8 0-1.5-.4-1.5-1"/>',
+ wheel:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5"/><path d="m19.8 7.5-5.6 3.3"/><path d="m19.8 16.5-5.6-3.3"/><path d="m4.2 16.5 5.6-3.3"/><path d="m4.2 7.5 5.6 3.3"/><path d="M11 1h2l-1 2.4Z" fill="currentColor" stroke="none"/>',
+ timer:'<circle cx="12" cy="13" r="8"/><path d="M12 13l2.5-2.5"/><path d="M9 2h6"/>',
+ dice:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.3" cy="8.3" r="1" fill="currentColor" stroke="none"/><circle cx="15.7" cy="8.3" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="8.3" cy="15.7" r="1" fill="currentColor" stroke="none"/><circle cx="15.7" cy="15.7" r="1" fill="currentColor" stroke="none"/>',
+ score:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+ light:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><circle cx="12" cy="6.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="17.2" r="1.1" fill="currentColor" stroke="none"/>',
+ laser:'<path d="m4 20 5.5-5.5"/><path d="M8 14.5 14.5 8 16 9.5 9.5 16Z"/><path d="m13.5 4 .6 2.1"/><path d="m17.9 9.4 2.1.6"/><path d="m16.5 3 .3 1.6"/>',
+ spot:'<path d="M8 2h8v3c0 2-2 2-2 4v11a2 2 0 0 1-2 2 2 2 0 0 1-2-2V9c0-2-2-2-2-4Z"/><path d="M8 5h8"/><path d="M12 12v3"/>',
+ curtain:'<path d="M3 3h18"/><path d="M5 3c0 7 1.5 13 4 18"/><path d="M5 3h6"/><path d="M19 3c0 7-1.5 13-4 18"/><path d="M19 3h-6"/>',
+ zoom:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.8-4.8"/><path d="M11 8.5v5"/><path d="M8.5 11h5"/>',
+ slides:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+ lessons:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2Z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z"/>',
+ full:'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ speaker:'<path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.5 9.5 0 0 1 0 13"/>',
+ rec:'<circle cx="12" cy="12" r="8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="10.5"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>'
+};
+const ISVG=(k,c='')=>`<svg class="ic icv ${c}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICV[k]||''}</svg>`;
 const ANIMALS=['elephant','giraffe','hippo','monkey','panda','parrot','penguin','rabbit','snake'];
 const pic=(k,cls='')=>{const a=ANIMALS.includes(k);return `<span class="pic ${cls}"><img src="img/${a?'animals/'+k+'.png':'e/'+code(k)+'.svg'}" alt="${k}" draggable="false"></span>`};
 const picSrc=k=>ANIMALS.includes(k)?`img/animals/${k}.png`:`img/e/${code(k)}.svg`;
@@ -40,15 +78,15 @@ function confetti(cv){const r=cv.parentNode.getBoundingClientRect();cv.width=r.w
 
 /* ---- state ---- */
 const S={L:0,i:0,stars:0,done:{},teacher:true,mic:true,cam:true,studentDraw:false,earned:[]};
-const CR=window.CR={S,$,$$,el,I,pic,picSrc,loadImg,shuffle,rnd,say,sfx,tone,toast,confetti,COLORS,MAXSTAR,builders:{},lessons:[]};
+const CR=window.CR={S,$,$$,el,I,ISVG,pic,picSrc,loadImg,shuffle,rnd,say,sfx,tone,toast,confetti,COLORS,MAXSTAR,builders:{},lessons:[]};
 const sk=()=>S.L+':'+S.i;
 
-function renderStars(){const w=$('#stars');w.innerHTML='';for(let k=0;k<MAXSTAR;k++){w.append(el('div','star'+(k<S.stars?' on':''),I('star')))}}
+function renderStars(){const w=$('#stars');w.innerHTML='';for(let k=0;k<MAXSTAR;k++){w.append(el('div','star'+(k<S.stars?' on':''),ISVG('star')))}}
 function flyStar(){const F=$('#frame').getBoundingClientRect(),k=SC();const rl=r=>({left:(r.left-F.left)/k,top:(r.top-F.top)/k,width:r.width/k,height:r.height/k});const wrap=rl($('#slidewrap').getBoundingClientRect());const slot=$$('.star')[Math.min(S.stars,MAXSTAR)-1];if(!slot)return;const t=rl(slot.getBoundingClientRect());
-  const f=el('img','flystar');f.src='img/e/2b50.svg';f.style.left=(wrap.left+wrap.width/2)+'px';f.style.top=(wrap.top+wrap.height/2)+'px';$('#frame').append(f);
+  const f=el('div','flystar');f.innerHTML=ISVG('star');f.style.left=(wrap.left+wrap.width/2)+'px';f.style.top=(wrap.top+wrap.height/2)+'px';$('#frame').append(f);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${t.left+t.width/2-(wrap.left+wrap.width/2)}px,${t.top+t.height/2-(wrap.top+wrap.height/2)}px) scale(.25)`;f.style.opacity='.4'}));
   setTimeout(()=>f.remove(),900)}
-function addStar(){if(S.stars>=MAXSTAR){toast('All 5 stars are full!');return false}S.stars++;renderStars();sfx.star();flyStar();return true}
+function addStar(){if(S.stars>=MAXSTAR){toast('All 10 stars are full!');return false}S.stars++;renderStars();sfx.star();flyStar();return true}
 CR.addStar=addStar;
 function complete(idx){const k=S.L+':'+idx;if(S.done[k])return;S.done[k]=true;addStar();updateNav();setTimeout(()=>toast('Well done! Next slide →'),500)}
 CR.complete=complete;
@@ -144,17 +182,17 @@ function textAt(p,e){const b=$('#slidebody');const inp=el('input','atext');inp.t
 /* annotation toolbar */
 function buildAnnbar(){
   const b=$('#annbar');b.innerHTML='';
-  const tl=[['hand',I('hand'),'Hand: use the slide'],['pen',I('pen'),'Pen'],['hl',I('hl'),'Highlighter'],['line','╱','Line'],['arrow','➜','Arrow'],['rect','▭','Box'],['ell','◯','Circle'],['text','T','Text'],['stamp',I('stamp'),'Stickers'],['eraser',I('eraser'),'Eraser']];
+  const tl=[['hand',ISVG('hand'),'Hand: use the slide'],['pen',ISVG('pen'),'Pen'],['hl',ISVG('hl'),'Highlighter'],['line',ISVG('line'),'Line'],['arrow',ISVG('arrow'),'Arrow'],['rect',ISVG('rect'),'Box'],['ell',ISVG('ell'),'Circle'],['text',ISVG('text'),'Text'],['stamp',ISVG('stamp'),'Stickers'],['eraser',ISVG('eraser'),'Eraser']];
   tl.forEach(([k,h,t])=>{const x=el('button','tool'+(ann.tool===k?' on':''),h);x.title=t;x.setAttribute('aria-label',t);x.dataset.tool=k;x.onclick=()=>setTool(k);b.append(x)});
   b.append(el('i','sep'));
   COLORS.slice(0,7).forEach(c=>{const x=el('button','cdot'+(ann.color===c?' on':''));x.style.background=c;x.setAttribute('aria-label','colour');x.onclick=()=>{ann.color=c;if(ann.tool==='hand'||ann.tool==='eraser')setTool('pen');buildAnnbar()};b.append(x)});
   b.append(el('i','sep'));
   [3,6,12].forEach(s=>{const x=el('button','sdot');x.setAttribute('aria-label','size '+s);x.innerHTML=`<i style="width:${s+4}px;height:${s+4}px;${ann.size===s?'background:var(--accent)':''}"></i>`;x.onclick=()=>{ann.size=s;buildAnnbar()};b.append(x)});
   b.append(el('i','sep'));
-  const u=el('button','tool','↶');u.title='Undo';u.setAttribute('aria-label','Undo');u.onclick=()=>{itemsNow().pop();redraw()};b.append(u);
-  const c=el('button','tool',I('trash'));c.title='Clear slide drawings';c.setAttribute('aria-label','Clear');c.onclick=()=>{ann.items[sk()]=[];redraw()};b.append(c);
-  if(S.teacher){const sd=el('button','tool only-t'+(S.studentDraw?' on':''),I('child'));sd.title='Let the student draw';sd.setAttribute('aria-label','Student can draw');sd.onclick=()=>{S.studentDraw=!S.studentDraw;document.body.classList.toggle('sdraw',S.studentDraw);toast(S.studentDraw?'The student can draw now':'Student drawing is off');buildAnnbar()};b.append(sd)}
-  const x=el('button','tool','✕');x.title='Close pen';x.setAttribute('aria-label','Close');x.onclick=()=>setTool('hand',true);b.append(x);
+  const u=el('button','tool',ISVG('undo'));u.title='Undo';u.setAttribute('aria-label','Undo');u.onclick=()=>{itemsNow().pop();redraw()};b.append(u);
+  const c=el('button','tool',ISVG('trash'));c.title='Clear slide drawings';c.setAttribute('aria-label','Clear');c.onclick=()=>{ann.items[sk()]=[];redraw()};b.append(c);
+  if(S.teacher){const sd=el('button','tool only-t'+(S.studentDraw?' on':''),ISVG('child'));sd.title='Let the student draw';sd.setAttribute('aria-label','Student can draw');sd.onclick=()=>{S.studentDraw=!S.studentDraw;document.body.classList.toggle('sdraw',S.studentDraw);toast(S.studentDraw?'The student can draw now':'Student drawing is off');buildAnnbar()};b.append(sd)}
+  const x=el('button','tool',ISVG('x'));x.title='Close pen';x.setAttribute('aria-label','Close');x.onclick=()=>setTool('hand',true);b.append(x);
   // sticker tray
   let sb=$('#stampbar');if(sb)sb.remove();
   if(ann.tool==='stamp'){sb=el('div','stampbar');sb.id='stampbar';ST.forEach(k=>{const x=el('button',ann.stamp===k?'on':'',I(k));x.onclick=()=>{ann.stamp=k;buildAnnbar()};sb.append(x)});$('#slidebody').append(sb)}
@@ -268,7 +306,7 @@ function lightWidget(bd){const labels={r:'Stop · listen',a:'Get ready',g:'Go ·
 function zoomWidget(bd){const z=el('div','zoomctl');const m=el('button','tool','−'),l=el('b','',Math.round(zoomLevel*100)+'%'),p=el('button','tool','+'),r=el('button','tool','Reset');
   const set=v=>{zoomLevel=Math.max(.6,Math.min(2.5,v));stage.style.zoom=zoomLevel;l.textContent=Math.round(zoomLevel*100)+'%'};m.onclick=()=>set(zoomLevel-.2);p.onclick=()=>set(zoomLevel+.2);r.onclick=()=>set(1);z.append(m,l,p,r);bd.append(z,el('div','hintline','Scroll the slide to move around when zoomed in.'))}
 let zoomLevel=1;
-function overviewWidget(bd){const L=CR.lessons[S.L];const l=el('div','ovlist');L.slides.forEach((s,k)=>{const b=el('button',k===S.i?'cur':'',`<span class="n">${k+1}</span><span>${s.title||s.t}</span><span class="d">${S.done[S.L+':'+k]?I('check'):''}</span>`);b.onclick=()=>{CR.go(k);closeWidget('slides')};l.append(b)});bd.append(l)}
+function overviewWidget(bd){const L=CR.lessons[S.L];const l=el('div','ovlist');L.slides.forEach((s,k)=>{const b=el('button',k===S.i?'cur':'',`<span class="n">${k+1}</span><span>${s.title||s.t}</span><span class="d">${S.done[S.L+':'+k]?ISVG('check'):''}</span>`);b.onclick=()=>{CR.go(k);closeWidget('slides')};l.append(b)});bd.append(l)}
 
 /* overlays: laser, spotlight, curtain */
 let laserOn=false,laserT;
@@ -300,7 +338,7 @@ function toolsSheet(){
    ['lessons','Lessons',()=>{lessonPicker()}],['full','Full screen',()=>{closeModal();fullscreen()}]];
   const s=openModal(`<h2>Teacher tools <button aria-label="Close">✕</button></h2><div class="tgrid"></div>`);
   $('h2 button',s).onclick=closeModal;const g=$('.tgrid',s);
-  L.forEach(([k,n,f])=>{const b=el('button','tbtn',`${I(k)}<span>${n}</span>`);b.dataset.w=k;b.onclick=f;g.append(b)});markTools();
+  L.forEach(([k,n,f])=>{const b=el('button','tbtn',`${ISVG(k)}<span>${n}</span>`);b.dataset.w=k;b.onclick=f;g.append(b)});markTools();
 }
 CR.remoteTool=function(k){const m={wheel:()=>openWidget('wheel','Spin the wheel',b=>{CR.wheel(b)}),timer:()=>openWidget('timer','Timer',timerWidget),dice:()=>openWidget('dice','Dice & coin',diceWidget),score:()=>openWidget('score','Scoreboard',scoreWidget),light:()=>openWidget('light','Traffic light',lightWidget),zoom:()=>openWidget('zoom','Zoom',zoomWidget),slides:()=>openWidget('slides','All slides',overviewWidget),laser:()=>toggleLaser(),spot:()=>toggleSpot(),curtain:()=>toggleCurtain()};if(m[k])m[k]()};
 function lessonPicker(){
@@ -310,12 +348,12 @@ function lessonPicker(){
 function fullscreen(){const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>toast('Full screen is not available here'));else toast('Full screen is not available here')}
 
 /* roles + controls */
-function setRole(t){S.teacher=t;document.body.className=(t?'teacher':'student')+(S.studentDraw?' sdraw':'');$('#rT').setAttribute('aria-pressed',t);$('#rS').setAttribute('aria-pressed',!t);$('#note').hidden=!t;
+function setRole(t){S.teacher=t;const b=document.body;b.classList.toggle('teacher',t);b.classList.toggle('student',!t);b.classList.toggle('sdraw',S.studentDraw);$('#rT').setAttribute('aria-pressed',t);$('#rS').setAttribute('aria-pressed',!t);$('#note').hidden=!t;
   if(!t){closeAllWidgets();if(spotEl)toggleSpot();if(curtain)toggleCurtain();if(laserOn)toggleLaser();$('#annbar').hidden||buildAnnbar()}
   else if(!$('#annbar').hidden)buildAnnbar();
   const u=new URL(location.href);t?u.searchParams.delete('view'):u.searchParams.set('view','student');history.replaceState(null,'',u)}
 CR.setRand=f=>{CRand=f};
-window.CR_BUILD='2026-12-05 sync-audit v12';
+window.CR_BUILD='2026-12-06 stars-icons-role v13';
 CR.boot=function(){
   try{console.info('Classroom build '+window.CR_BUILD);const mk=document.querySelector('.brand .mark');if(mk)mk.title='Build '+window.CR_BUILD}catch(e){}
   fitFrame();const refit=()=>{fitFrame();sizeAnn();redraw()};
@@ -324,8 +362,8 @@ CR.boot=function(){
   if(window.visualViewport)visualViewport.addEventListener('resize',refitLater);
   try{matchMedia('(orientation:landscape)').addEventListener('change',refitLater)}catch(e){}
   addEventListener('pointerdown',function once(){removeEventListener('pointerdown',once,true);try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},true);
-  $('#mic').innerHTML=I('mic');$('#cam').innerHTML=I('cam');$('#penBtn').innerHTML=I('pen');$('#toolsBtn').innerHTML=I('tools');$('#give').innerHTML=I('star')+'<span>Give star</span>';
-  $$('.offtag').forEach(o=>o.innerHTML=I('cross'));
+  $('#mic').innerHTML=ISVG('mic');$('#cam').innerHTML=ISVG('cam');$('#penBtn').innerHTML=ISVG('pen');$('#toolsBtn').innerHTML=ISVG('tools');$('#give').innerHTML=ISVG('star')+'<span>Give star</span>';
+  $$('.offtag').forEach(o=>o.innerHTML=ISVG('x'));
   $('#prev').onclick=()=>CR.go(S.i-1);$('#next').onclick=()=>CR.go(S.i+1);
   $('#give').onclick=()=>{if(addStar())toast('Star for the student!')};
   $('#toolsBtn').onclick=toolsSheet;$('#lessonBtn').onclick=lessonPicker;
