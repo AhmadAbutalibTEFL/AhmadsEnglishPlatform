@@ -5,7 +5,7 @@
 var SB_URL="https://crtxvqamgksiigfpmxvg.supabase.co",SB_KEY="sb_publishable_yzbx9HqvX-fodzJYbVZLnQ_sx8MS_lf";
 var $=function(s){return document.querySelector(s)};
 var DEFAULT_MIN=60; /* lesson length preselected for the teacher: change this one number (choices are 30/45/60) */
-var V={lessons:[],info:null,call:null,joined:false,role:null,sb:null,peerOn:false,full:null,exp:0,endsAt:0,warned:0,timer:null};
+var V={flip:{teacher:false,student:false},lessons:[],info:null,call:null,joined:false,role:null,sb:null,peerOn:false,full:null,exp:0,endsAt:0,warned:0,timer:null};
 function tile(role){return $(role==="teacher"?"#camT":"#camS")}
 function note(t){var n=$("#vidNote");if(!n)return;n.textContent=t||"";n.hidden=!t}
 function ensureUi(){
@@ -23,6 +23,8 @@ function setVideo(role,track,audioTrack){
     track=null}
   if(!track){if(v)v.remove();t.classList.remove("hasvid");return}
   if(!v){v=document.createElement("video");v.autoplay=true;v.playsInline=true;if(role===V.role)v.muted=true;t.prepend(v)}
+  /* own preview is always mirrored (looks like a mirror). The other person is shown flipped only if they asked for it. */
+  v.style.transform=(role===V.role||V.flip[role])?'scaleX(-1)':'';
   if(v._tid!==track.id){v._tid=track.id;v.srcObject=new MediaStream([track].concat(audioTrack&&role!==V.role?[audioTrack]:[]))}t.classList.add("hasvid");v.play&&v.play().catch(function(){});
 }
 function refresh(){
@@ -131,7 +133,7 @@ function endAll(){
   clearCall();note("Video ended");setTimeout(function(){note("")},3000);
 }
 V.start=function(role,room,send){
-  V.role=role;V.send=send;V.room=room;ensureUi();wireButtons();
+  V.role=role;V.send=send;V.room=room;ensureUi();wireButtons();flipUi();
   if(role!=="teacher")return;
   if(!window.supabase){return}
   V.sb=window.supabase.createClient(SB_URL,SB_KEY);
@@ -142,8 +144,18 @@ V.start=function(role,room,send){
   });
 };
 /* Called by the live channel when the other person comes or goes */
-V.peer=function(on){V.peerOn=!!on;refreshTeacherUi();if(on&&V.canStart)lookup()};
+V.peer=function(on){V.peerOn=!!on;if(on)sendFlip();refreshTeacherUi();if(on&&V.canStart)lookup()};
 V.offer=function(){if(V.full&&V.send)V.send({t:"video",url:V.full.url,token:V.full.student,exp:V.full.exp,endsAt:V.full.endsAt})};
+/* "Flip my video": what the other person sees of me is flipped, so writing held up to my camera reads correctly for them. */
+function flipUi(){
+  var mine=tile(V.role);if(!mine)return;var b=$("#flipBtn");
+  if(!b){b=document.createElement("button");b.id="flipBtn";b.type="button";b.className="flipbtn";b.textContent="Flip my video";b.setAttribute("aria-pressed","false");mine.append(b);
+    b.onclick=function(){V.flip[V.role]=!V.flip[V.role];flipUi();sendFlip()}}
+  b.setAttribute("aria-pressed",String(!!V.flip[V.role]));b.classList.toggle("on",!!V.flip[V.role]);
+  b.title="Turn on so text or books you hold up to your camera read the right way round for the other person";
+}
+V.sendFlip=sendFlip;function sendFlip(){V.send&&V.send({t:"vflip",on:!!V.flip[V.role]})}
+V.onFlip=function(m){var other=V.role==="teacher"?"student":"teacher";V.flip[other]=!!m.on;var v=tile(other)&&tile(other).querySelector("video");if(v)v.style.transform=m.on?"scaleX(-1)":""};
 V.stop=function(){if(V.role==="student"){clearCall();note("The teacher ended the video")}};
 window.CRVIDEO=V;
 })();

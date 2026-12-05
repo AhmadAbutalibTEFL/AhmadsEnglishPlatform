@@ -127,7 +127,7 @@ function wireLocal(){
 
 function handle(m){
   if(!m||m.from===role)return;
-  if(m.t==="hello"&&role==="teacher"){window.CRVIDEO&&CRVIDEO.offer();window.CRLESSON&&CRLESSON.offer();
+  if(m.t==="hello"&&role==="teacher"){window.CRVIDEO&&CRVIDEO.sendFlip&&CRVIDEO.sendFlip();window.CRVIDEO&&CRVIDEO.offer();window.CRLESSON&&CRLESSON.offer();
     var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice(),n:evN});return}
   if(m.t==="state"&&role==="student"){
     CR._remoteNav({t:"lesson",L:m.L,i:m.i,seed:m.seed});
@@ -144,6 +144,7 @@ function handle(m){
   if(m.t==="star"){CR.addStar();return}
   if(m.t==="video"){window.CRVIDEO&&CRVIDEO.receive(m);return}
   if(m.t==="sched"){window.CRLESSON&&CRLESSON.receive(m);return}
+  if(m.t==="vflip"){window.CRVIDEO&&CRVIDEO.onFlip(m);return}
   if(m.t==="vidend"){window.CRVIDEO&&CRVIDEO.stop();return}
   if(m.t==="tool"&&role==="student"){CR.remoteTool(m.w);return}
 }
