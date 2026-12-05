@@ -130,6 +130,7 @@ function handle(m){
     CR.ann.items=m.ann||{};CR.renderStars();CR.redraw();
     (m.log||[]).forEach(replay);lastAnn=snapAnn();return}
   if(m.from==="teacher"&&(m.t==="go"||m.t==="lesson")){CR._remoteNav(m);return}
+  if(m.t==="beat"&&role==="student"){if(CR.S.L!==m.L||CR.S.i!==m.i){CR._remoteNav({t:CR.S.L!==m.L?"lesson":"go",L:m.L,i:m.i,seed:m.seed==null?newSeed():m.seed})}return}
   if(m.t==="p"||m.t==="c"||m.t==="i"){replay(m);if(role==="teacher"&&!(m.t==="p"&&m.e==="pointermove"))log.push(m);return}
   if(m.t==="s"){var st=$("#stage");if(st){var prev=replaying;replaying=true;st.scrollTop=m.top*st.scrollHeight;setTimeout(function(){replaying=prev},50)}return}
   if(m.t==="ann"){applyAnn(m);return}
@@ -178,6 +179,13 @@ function start(r,ro){
     CR._goDirect&&0;var S=CR.S;CR.go(S.i)}
   connect();pill();window.CRVIDEO&&CRVIDEO.start(role,room,send);window.CRLESSON&&CRLESSON.start(role,room,send);
   setInterval(watch,120);
+  /* keep both screens on the same slide: the teacher repeats the position, the student follows it */
+  if(role==="teacher")setInterval(function(){if(live&&peerOnline){var S=CR.S;send({t:"beat",L:S.L,i:S.i,seed:lastSeed})}},1500);
+  else{
+    var ask=function(){if(live&&ch)send({t:"hello"})};
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)ask()});
+    addEventListener("online",ask);addEventListener("pageshow",ask);
+  }
 }
 var ALPHA="abcdefghjkmnpqrstuvwxyz23456789";
 function newRoom(){var a=new Uint8Array(10);crypto.getRandomValues(a);var s="";for(var i=0;i<10;i++)s+=ALPHA[a[i]%ALPHA.length];return s}
