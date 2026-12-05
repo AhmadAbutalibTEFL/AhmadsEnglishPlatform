@@ -122,12 +122,12 @@ B.draw=(st,idx,d)=>{
   prompt(st,'Draw',d.prompt);
   let col=COLORS[0],size=10,erase=false,strokes=0,drawing=false,last;
   const cw=el('div','canvaswrap'),cv=el('canvas'),hint=el('div','hint',d.hint||'Use your finger or the mouse');cw.append(cv,hint);const g=cv.getContext('2d');
-  const fit=()=>{const r=cw.getBoundingClientRect();if(!r.width)return;const dp=Math.min(devicePixelRatio||1,2);let tmp;if(cv.width){tmp=document.createElement('canvas');tmp.width=cv.width;tmp.height=cv.height;tmp.getContext('2d').drawImage(cv,0,0)}cv.width=Math.round(r.width*dp);cv.height=Math.round(r.height*dp);g.setTransform(dp,0,0,dp,0,0);g.lineCap=g.lineJoin='round';if(tmp)g.drawImage(tmp,0,0,r.width,r.height)};
+  const fit=()=>{const r={width:cw.clientWidth,height:cw.clientHeight};if(!r.width)return;const dp=Math.min(devicePixelRatio||1,2);let tmp;if(cv.width){tmp=document.createElement('canvas');tmp.width=cv.width;tmp.height=cv.height;tmp.getContext('2d').drawImage(cv,0,0)}cv.width=Math.round(r.width*dp);cv.height=Math.round(r.height*dp);g.setTransform(dp,0,0,dp,0,0);g.lineCap=g.lineJoin='round';if(tmp)g.drawImage(tmp,0,0,r.width,r.height)};
   const pal=pickPal(c=>{col=c;erase=false;const e=$('#eraserBtn',st);e&&e.classList.remove('on')},p=>{
     [['S',5],['M',10],['L',20]].forEach(([t,s])=>{const b=el('button','tool'+(s===10?' on':''),t);b.dataset.s=s;b.onclick=()=>{size=s;$$('.tool[data-s]',p).forEach(x=>x.classList.toggle('on',x===b))};p.append(b)});
     const er=el('button','tool',I('eraser'));er.id='eraserBtn';er.setAttribute('aria-label','Eraser');er.onclick=()=>{erase=!erase;er.classList.toggle('on',erase)};
     const cl=el('button','tool',I('trash'));cl.setAttribute('aria-label','Clear');cl.onclick=()=>{g.clearRect(0,0,cv.width,cv.height);hint.style.display='';strokes=0};p.append(er,cl)});
-  const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  const pt=e=>{const r=cv.getBoundingClientRect();const k=window.CRSC||1;return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}};
   cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);hint.style.display='none';last=pt(e);g.globalCompositeOperation=erase?'destination-out':'source-over';g.fillStyle=col;g.beginPath();g.arc(last.x,last.y,(erase?size*2.5:size)/2,0,7);g.fill();e.preventDefault()});
   cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);g.globalCompositeOperation=erase?'destination-out':'source-over';g.strokeStyle=col;g.lineWidth=erase?size*2.5:size;g.beginPath();g.moveTo(last.x,last.y);g.lineTo(p.x,p.y);g.stroke();last=p});
   const up=()=>{if(!drawing)return;drawing=false;strokes++;if(strokes>=3&&!erase)complete(idx)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -143,11 +143,11 @@ B.count=(st,idx,d)=>{
 B.balloons=(st,idx,d)=>{
   const pr=el('div','prompt','<small>Game</small><span id="bq"></span>');const sky=el('div','sky');const ok=fb('');st.append(pr,sky,ok);
   let round=0,target,words=shuffle(d.words),alive=true;CR.onLeave(()=>alive=false);
-  const spawn=()=>{if(!alive||!sky.isConnected)return;const w=words[(round+sky.children.length)%words.length];const opts=[target,...shuffle(d.words.filter(x=>x!==target)).slice(0,2)];const t=opts[rnd(opts.length)];
+  const spawn=()=>{if(!alive||!sky.isConnected)return;const w=words[(round+sky.children.length)%words.length];const opts=[target,...shuffle(d.words.filter(x=>x!==target)).slice(0,2)];const has=$$('.balloon',sky).some(x=>x.dataset.w===target&&!x.classList.contains('pop'));const t=has?opts[rnd(opts.length)]:target;
     const b=el('button','balloon',`<img src="img/e/1f388.svg" alt="" style="filter:hue-rotate(${rnd(300)}deg)"><span>${t}</span>`);b.style.left=(5+rnd(80))+'%';b.style.animationDuration=(7+rnd(4))+'s';b.dataset.w=t;
     b.onclick=()=>{if(b.dataset.w===target){b.classList.add('pop');sfx.pop();setTimeout(()=>b.remove(),300);round++;ok.textContent=round+' of '+d.rounds;if(round>=d.rounds){ok.textContent='All popped!';complete(idx);$$('.balloon',sky).forEach(x=>x.remove());pr.querySelector('#bq').textContent='Well done!';return}newTarget()}else{shake(b);sfx.bad()}};
     b.addEventListener('animationend',()=>b.remove());sky.append(b)};
-  const newTarget=()=>{target=words[round%words.length];$('#bq',pr).innerHTML=`Pop the word: <b>${target}</b>`;say(target);$$('.balloon',sky).forEach(x=>x.remove())};
+  const newTarget=()=>{target=words[round%words.length];$('#bq',pr).innerHTML=`Pop the word: <b>${target}</b>`;say(target);$$('.balloon',sky).forEach(x=>x.remove());setTimeout(spawn,150)};
   newTarget();for(let k=0;k<3;k++)setTimeout(spawn,k*600);const iv=setInterval(()=>{if(!alive||!sky.isConnected){clearInterval(iv);return}if(round<d.rounds&&sky.children.length<5){spawn()}},1100);CR.onLeave(()=>clearInterval(iv));
 };
 /* memory */
@@ -259,15 +259,15 @@ B.finish=(st,idx,d)=>{
 /* ================= lessons ================= */
 const V=(k,w)=>({k,w});
 CR.lessons=[
-{title:'Animals & Colours',age:'Ages 4 to 6',level:'Pre-A1',icon:'pig',tags:'Flashcards · drag · match · circle · count · colouring · drawing · balloon game',blurb:'First words, tapping, dragging and colouring. Big pictures, short tasks.',slides:[
- {t:'intro',title:'Hello',h:'Hello! Animals & Colours',p:'Tap an animal to hear its name. Say it out loud!',cards:['pig','panda','rabbit','monkey','penguin','giraffe'],note:'Greet the student by name. Tap each animal and let the student repeat. Ask: "Which one is your favourite?"'},
+{title:'Animals & Colours',age:'Ages 4 to 6',level:'Pre-A1',icon:'parrot',tags:'Flashcards · drag · match · circle · count · colouring · drawing · balloon game',blurb:'First words, tapping, dragging and colouring. Big pictures, short tasks.',slides:[
+ {t:'intro',title:'Hello',h:'Hello! Animals & Colours',p:'Tap an animal to hear its name. Say it out loud!',cards:['parrot','panda','rabbit','monkey','penguin','giraffe'],note:'Greet the student by name. Tap each animal and let the student repeat. Ask: "Which one is your favourite?"'},
  {t:'flash',title:'Flashcards',prompt:'Tap the card to flip it.',cards:[{k:'elephant',w:'elephant',ex:'The elephant is big.'},{k:'hippo',w:'hippo',ex:'The hippo is in the water.'},{k:'parrot',w:'parrot',ex:'The parrot can talk.'},{k:'snake',w:'snake',ex:'The snake is long.'}],note:'Flip each card: say the word first, student repeats, then read the sentence together.'},
- {t:'dragmatch',title:'Drag to the word',prompt:'Drag each animal to its word.',items:[['pig','pig'],['panda','panda'],['rabbit','rabbit']],note:'Say the word, student drags. If wrong: "Try again!" with a smile. Ask: "What does a pig say?"'},
+ {t:'dragmatch',title:'Drag to the word',prompt:'Drag each animal to its word.',items:[['parrot','parrot'],['panda','panda'],['rabbit','rabbit']],note:'Say the word, student drags. If wrong: "Try again!" with a smile. Ask: "What does a parrot say?"'},
  {t:'pairs',title:'Match the pairs',prompt:'Tap a word, then its picture.',items:[['monkey','monkey'],['penguin','penguin'],['giraffe','giraffe'],['hippo','hippo']],note:'Say each word together when a pair turns green.'},
  {t:'circle',title:'Circle red things',prompt:'Circle all the <span style="color:#e63946">red</span> things.',items:[['apple',1],['banana',0],['strawberry',1],['frog',0],['car',1],['whale',0]],good:'Yes! The apple, strawberry and car are red.',note:'Say: "Circle all the RED things." Then ask what colour the others are.'},
  {t:'count',title:'Count',prompt:'How many apples?',k:'apple',rounds:3,note:'Count out loud together, pointing with the laser pointer or the pen.'},
- {t:'colour',title:'Colour the animal',prompt:'Pick a colour, then tap a part of the animal.',animals:['pig','rabbit','elephant','giraffe','hippo','penguin'],note:'Ask: "What colour do you want?" Name every colour the student chooses. Try the pen tool to add eyes or a sun.'},
- {t:'balloons',title:'Pop the word',words:['pig','panda','rabbit','monkey'],rounds:4,note:'The word is spoken aloud. Student pops the matching balloon.'},
+ {t:'colour',title:'Colour the animal',prompt:'Pick a colour, then tap a part of the animal.',animals:['parrot','rabbit','elephant','giraffe','hippo','penguin'],note:'Ask: "What colour do you want?" Name every colour the student chooses. Try the pen tool to add eyes or a sun.'},
+ {t:'balloons',title:'Pop the word',words:['parrot','panda','rabbit','monkey'],rounds:4,note:'The word is spoken aloud. Student pops the matching balloon.'},
  {t:'draw',title:'Draw',prompt:'Draw your favourite animal!',note:'Give the student 1 minute. Then ask: "What is it? What colour is it?"'},
  {t:'finish',title:'Finish',h:'Great job!',note:'Celebrate! Use "Give star" for extra effort or good speaking.'}
 ]},

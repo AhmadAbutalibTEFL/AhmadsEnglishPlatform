@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Classroom demo · Ahmad Abutalib</title>
 <meta name="description" content="One-to-one English classroom demo: interactive slides, games, annotation tools, spinning wheel, timer and reward stars.">
 <meta name="theme-color" content="#5453EC">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="classroom.css?v=1">
+<link rel="stylesheet" href="classroom.css?v=2">
 </head>
 <body class="teacher">
+<div id="frame">
 
 <header class="top">
   <div class="brand">
@@ -56,8 +57,9 @@
 <div class="toast" id="toast"></div>
 <div id="modal" class="modal" hidden></div>
 
-<script src="classroom.js?v=1"></script>
-<script src="lessons.js?v=1"></script>
+</div>
+<script src="classroom.js?v=2"></script>
+<script src="lessons.js?v=2"></script>
 <script>CR.boot();</script>
 </body>
 </html>
