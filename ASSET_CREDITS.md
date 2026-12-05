@@ -43,3 +43,7 @@ Check each provider's current terms for publishing generated audio, and record a
 ## Adding a new asset
 
 Before adding a third-party logo, icon, image or font, add a row above with: name, original source URL, rights holder, licence or terms, required attribution, and where it is used. If the terms are unclear, use an original design instead.
+
+## Classroom demo (classroom/)
+- Emoji graphics: Twemoji by Twitter / jdecked fork, CC-BY 4.0. https://github.com/jdecked/twemoji
+- Animal pictures: Kenney Animal Pack, CC0. https://kenney.nl/assets/animal-pack

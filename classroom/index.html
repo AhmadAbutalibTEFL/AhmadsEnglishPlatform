@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Classroom demo · Ahmad Abutalib</title>
+<meta name="description" content="One-to-one English classroom demo: interactive slides, games, annotation tools, spinning wheel, timer and reward stars.">
+<meta name="theme-color" content="#5453EC">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="classroom.css?v=1">
+</head>
+<body class="teacher">
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">A</div>
+    <button class="lessonbtn" id="lessonBtn" aria-haspopup="dialog"><b id="lessonTitle">Lesson</b><span id="lessonSub"></span><i>▾</i></button>
+  </div>
+  <div class="stars" id="stars" aria-label="Stars earned"></div>
+  <div class="role" role="group" aria-label="View as">
+    <button id="rT" aria-pressed="true">Teacher</button>
+    <button id="rS" aria-pressed="false">Student</button>
+  </div>
+</header>
+
+<div class="main">
+  <section class="slidewrap" id="slidewrap">
+    <div class="slidebody" id="slidebody">
+      <div class="stage" id="stage" aria-live="polite"></div>
+      <canvas id="ann" aria-hidden="true"></canvas>
+      <div id="overlays"></div>
+      <div id="widgets"></div>
+      <div class="annbar" id="annbar" hidden></div>
+      <div id="laser" hidden></div>
+    </div>
+    <div class="note" id="note"><b>Teacher:</b><span id="noteText"></span></div>
+  </section>
+  <aside class="side">
+    <div class="cam t" id="camT"><span class="soon">Live video in a later step</span><span class="offtag"></span><div class="av">A</div><span class="name">Teacher</span></div>
+    <div class="cam s" id="camS"><span class="offtag"></span><div class="av">S</div><span class="name">Student</span></div>
+  </aside>
+</div>
+
+<footer class="bar">
+  <button class="cbtn" id="mic" aria-label="Microphone"></button>
+  <button class="cbtn" id="cam" aria-label="Camera"></button>
+  <div class="nav">
+    <button class="nbtn" id="prev" aria-label="Previous slide">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="nbtn" id="next" aria-label="Next slide">→</button>
+  </div>
+  <button class="cbtn" id="penBtn" aria-label="Pen and annotations" title="Pen"></button>
+  <button class="givestar only-t" id="give"></button>
+  <button class="cbtn only-t" id="toolsBtn" aria-label="Tools" title="Tools"></button>
+</footer>
+<div class="toast" id="toast"></div>
+<div id="modal" class="modal" hidden></div>
+
+<script src="classroom.js?v=1"></script>
+<script src="lessons.js?v=1"></script>
+<script>CR.boot();</script>
+</body>
+</html>
