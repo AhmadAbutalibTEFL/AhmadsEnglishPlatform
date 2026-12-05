@@ -70,7 +70,7 @@ const stage=$('#stage');
 CR.go=function(i){
   const L=CR.lessons[S.L];S.i=Math.max(0,Math.min(L.slides.length-1,i));
   cleanupSlide();
-  stage.className='stage';stage.innerHTML='';void stage.offsetWidth;
+  stage.className='stage'+(S.L===0?' v2':'');stage.innerHTML='';void stage.offsetWidth;
   const d=L.slides[S.i];
   const b=CR.builders[d.t];
   if(b)b(stage,S.i,d);
@@ -314,7 +314,10 @@ function setRole(t){S.teacher=t;document.body.className=(t?'teacher':'student')+
   else if(!$('#annbar').hidden)buildAnnbar();
   const u=new URL(location.href);t?u.searchParams.delete('view'):u.searchParams.set('view','student');history.replaceState(null,'',u)}
 CR.setRand=f=>{CRand=f};
+CR.setTheme=(light,quiet)=>{light=!!light;document.documentElement.classList.toggle('light',light);const b=document.getElementById('themeBtn');if(b)b.textContent=light?'☀':'☾';CR.light=light;try{if(!quiet)localStorage.setItem('crLight',light?'1':'0')}catch(e){}};
 CR.boot=function(){
+  try{CR.setTheme(localStorage.getItem('crLight')==='1',true)}catch(e){CR.setTheme(false,true)}
+  const tb=$('#themeBtn');if(tb)tb.onclick=()=>{CR.setTheme(!CR.light);if(CR.themeSend)CR.themeSend(CR.light)};
   fitFrame();const refit=()=>{fitFrame();sizeAnn();redraw()};
   const refitLater=()=>{refit();[100,350,800].forEach(t=>setTimeout(refit,t))};
   addEventListener('orientationchange',refitLater);addEventListener('pageshow',refitLater);

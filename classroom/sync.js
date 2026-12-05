@@ -135,7 +135,7 @@ function handle(m){
     CR.ann.items=m.ann||{};CR.renderStars();CR.redraw();
     (m.log||[]).forEach(replay);evN=m.n||0;beatBad=0;lastAnn=snapAnn();return}
   if(m.from==="teacher"&&(m.t==="go"||m.t==="lesson")){CR._remoteNav(m);return}
-  if(m.t==="beat"&&role==="student"){if(CR.S.L===m.L&&CR.S.i===m.i&&m.n!=null&&m.n!==evN){if(++beatBad>=2){beatBad=0;send({t:"hello"})}}else beatBad=0;
+  if(m.t==="beat"&&role==="student"){if(m.th!=null&&!!m.th!==!!CR.light)CR.setTheme(m.th,true);if(CR.S.L===m.L&&CR.S.i===m.i&&m.n!=null&&m.n!==evN){if(++beatBad>=2){beatBad=0;send({t:"hello"})}}else beatBad=0;
     if(CR.S.L!==m.L||CR.S.i!==m.i){CR._remoteNav({t:CR.S.L!==m.L?"lesson":"go",L:m.L,i:m.i,seed:m.seed==null?newSeed():m.seed})}return}
   if(m.t==="p"||m.t==="c"||m.t==="i"){if(!(m.t==="p"&&m.e==="pointermove"))evN++;replay(m);if(role==="teacher"&&!(m.t==="p"&&m.e==="pointermove"))log.push(m);return}
   if(m.t==="s"){var st=$("#stage");if(st){var prev=replaying;replaying=true;st.scrollTop=m.top*st.scrollHeight;setTimeout(function(){replaying=prev},50)}return}
@@ -144,6 +144,7 @@ function handle(m){
   if(m.t==="star"){CR.addStar();return}
   if(m.t==="video"){window.CRVIDEO&&CRVIDEO.receive(m);return}
   if(m.t==="sched"){window.CRLESSON&&CRLESSON.receive(m);return}
+  if(m.t==="theme"&&role==="student"){CR.setTheme(m.l,true);return}
   if(m.t==="vflip"){window.CRVIDEO&&CRVIDEO.onFlip(m);return}
   if(m.t==="vidend"){window.CRVIDEO&&CRVIDEO.stop();return}
   if(m.t==="tool"&&role==="student"){CR.remoteTool(m.w);return}
@@ -177,7 +178,7 @@ function connect(){
   });
 }
 function start(r,ro){
-  room=r;role=ro;live=true;CR.setRand(streamRand);CR.sSeed=streamSeed;document.body.classList.add("inroom");
+  room=r;role=ro;live=true;CR.themeSend=function(l){send({t:"theme",l:!!l})};CR.setRand(streamRand);CR.sSeed=streamSeed;document.body.classList.add("inroom");
   CR.setRole(role==="teacher");
   var u=new URL(location.href);u.searchParams.set("room",room);u.searchParams.set("role",role);u.searchParams.delete("view");history.replaceState(null,"",u);
   if(role==="teacher"){var cs=$("#camS");if(cs&&!$("#waitS")){var w=document.createElement("span");w.className="wait";w.id="waitS";w.textContent="Waiting for student…";cs.append(w)}
@@ -187,7 +188,7 @@ function start(r,ro){
   connect();pill();window.CRVIDEO&&CRVIDEO.start(role,room,send);window.CRLESSON&&CRLESSON.start(role,room,send);
   setInterval(watch,120);
   /* keep both screens on the same slide: the teacher repeats the position, the student follows it */
-  if(role==="teacher")setInterval(function(){if(live&&peerOnline){var S=CR.S;send({t:"beat",L:S.L,i:S.i,seed:lastSeed,n:evN})}},1500);
+  if(role==="teacher")setInterval(function(){if(live&&peerOnline){var S=CR.S;send({t:"beat",L:S.L,i:S.i,seed:lastSeed,n:evN,th:!!CR.light})}},1500);
   else{
     var ask=function(){if(live&&ch)send({t:"hello"})};
     document.addEventListener("visibilitychange",function(){if(!document.hidden)ask()});
