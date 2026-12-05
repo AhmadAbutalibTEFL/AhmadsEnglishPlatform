@@ -60,6 +60,7 @@ V.start=function(role,room,send){
     var s=r&&r.data&&r.data.session;
     if(!s){note("Sign in on the account page to turn on video");return}
     V.sb.functions.invoke("daily-room",{body:{room:room}}).then(function(res){
+      if(res.data&&res.data.limit){note(res.data.message||"Free video minutes are used up for this month");return}
       if(res.error||!res.data||!res.data.url){note("Video is not set up yet");return}
       V.full=res.data;V.info={url:res.data.url,token:res.data.teacher};$("#vidBtn").hidden=false;V.offer();
     });

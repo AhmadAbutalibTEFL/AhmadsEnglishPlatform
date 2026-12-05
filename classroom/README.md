@@ -12,6 +12,7 @@ Teacher link for reconnecting: `?room=CODE&role=teacher`.
 ## Video (Step 3), needs setup before it works
 1. Create a Daily account (daily.co). Daily's docs say a card on file is required; 10,000 free participant-minutes per month, then $0.004 per participant-minute.
 2. Put the Daily API key in the Supabase secret `DAILY_API_KEY` (never in the page or the repo).
+   Free-minutes brake: before making a room, the function adds up this month's participant-minutes from Daily. At 9,000 or more (or if usage can't be read) it refuses and the classroom shows "free video minutes are used up". The rest of the classroom keeps working. To allow paid minutes on purpose, set the secret `DAILY_ALLOW_PAID` to `true`.
 3. Deploy `supabase/functions/daily-room` (admin only, creates a private room that expires after 3 hours, max 2 people, recording off).
 4. Teacher signs in on the account page, opens the classroom, taps Go live. Both people tap "Turn on camera and mic".
 Until then the camera tiles stay as placeholders and nothing else changes.
