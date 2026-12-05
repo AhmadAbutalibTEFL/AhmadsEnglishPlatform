@@ -143,7 +143,7 @@ B.count=(st,idx,d)=>{
 B.balloons=(st,idx,d)=>{
   const pr=el('div','prompt','<small>Game</small><span id="bq"></span>');const sky=el('div','sky');const ok=fb('');st.append(pr,sky,ok);
   let round=0,target,words=shuffle(d.words),alive=true;CR.onLeave(()=>alive=false);
-  const spawn=()=>{if(!alive||!sky.isConnected)return;const w=words[(round+sky.children.length)%words.length];const opts=[target,...shuffle(d.words.filter(x=>x!==target)).slice(0,2)];const has=$$('.balloon',sky).some(x=>x.dataset.w===target&&!x.classList.contains('pop'));const t=has?opts[rnd(opts.length)]:target;
+  let spawnN=0;const spawn=()=>{if(!alive||!sky.isConnected)return;if(CR.sSeed)CR.sSeed((CR.slideSeed||0)+(++spawnN)*7919);const w=words[(round+sky.children.length)%words.length];const opts=[target,...shuffle(d.words.filter(x=>x!==target)).slice(0,2)];const has=$$('.balloon',sky).some(x=>x.dataset.w===target&&!x.classList.contains('pop'));const t=has?opts[rnd(opts.length)]:target;
     const b=el('button','balloon',`<img src="img/e/1f388.svg" alt="" style="filter:hue-rotate(${rnd(300)}deg)"><span>${t}</span>`);b.style.left=(5+rnd(80))+'%';b.style.animationDuration=(7+rnd(4))+'s';b.dataset.w=t;
     b.onclick=()=>{if(b.dataset.w===target){b.classList.add('pop');sfx.pop();setTimeout(()=>b.remove(),300);round++;ok.textContent=round+' of '+d.rounds;if(round>=d.rounds){ok.textContent='All popped!';complete(idx);$$('.balloon',sky).forEach(x=>x.remove());pr.querySelector('#bq').textContent='Well done!';return}newTarget()}else{shake(b);sfx.bad()}};
     b.addEventListener('animationend',()=>b.remove());sky.append(b)};
