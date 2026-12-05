@@ -133,7 +133,7 @@ function handle(m){
     CR._remoteNav({t:"lesson",L:m.L,i:m.i,seed:m.seed});
     var S2=CR.S;S2.stars=m.stars||0;S2.done=m.done||{};S2.studentDraw=!!m.sd;document.body.classList.toggle("sdraw",S2.studentDraw);
     CR.ann.items=m.ann||{};CR.renderStars();CR.redraw();
-    (m.log||[]).forEach(replay);evN=m.n||0;beatBad=0;lastAnn=snapAnn();return}
+    CR.fast=true;try{(m.log||[]).forEach(replay)}finally{CR.fast=false}evN=m.n||0;beatBad=0;lastAnn=snapAnn();return}
   if(m.from==="teacher"&&(m.t==="go"||m.t==="lesson")){CR._remoteNav(m);return}
   if(m.t==="beat"&&role==="student"){if(CR.S.L===m.L&&CR.S.i===m.i&&m.n!=null&&m.n!==evN){if(++beatBad>=2){beatBad=0;send({t:"hello"})}}else beatBad=0;
     if(CR.S.L!==m.L||CR.S.i!==m.i){CR._remoteNav({t:CR.S.L!==m.L?"lesson":"go",L:m.L,i:m.i,seed:m.seed==null?newSeed():m.seed})}return}

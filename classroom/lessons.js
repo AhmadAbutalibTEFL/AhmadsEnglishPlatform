@@ -3,10 +3,12 @@
 'use strict';
 const {S,$,$$,el,I,pic,loadImg,shuffle,rnd,say,sfx,toast,confetti,COLORS,MAXSTAR,complete}=Object.assign({},window.CR,{complete:window.CR.complete});
 const CR=window.CR,B=CR.builders;
+/* timers belong to the slide that made them: when the slide is replaced they never fire (stops old timers from drawing random values or changing the new slide) */
+const later=(fn,ms)=>{const ep=CR.epoch;if(CR.fast){fn();return 0}return setTimeout(()=>{if(ep===CR.epoch)fn()},ms)};
 const W=(w)=>w; 
 const prompt=(st,small,html)=>st.append(el('div','prompt',`<small>${small}</small>${html}`));
 const fb=(cls,html)=>{const o=el('div','ok '+cls||'');o.innerHTML=html||'';return o};
-const shake=x=>{x.classList.add('shake');setTimeout(()=>x.classList.remove('shake'),400)};
+const shake=x=>{x.classList.add('shake');later(()=>x.classList.remove('shake'),400)};
 const pickPal=(onPick,extra)=>{const p=el('div','palette');COLORS.forEach((c,i)=>{const b=el('button','sw'+(i===0?' on':''));b.style.background=c;b.setAttribute('aria-label','colour '+(i+1));b.onclick=()=>{$$('.sw',p).forEach(x=>x.classList.remove('on'));b.classList.add('on');onPick(c);sfx.tap()};p.append(b)});if(extra)extra(p);onPick(COLORS[0]);return p};
 
 /* intro */
@@ -136,19 +138,20 @@ B.draw=(st,idx,d)=>{
 /* count */
 B.count=(st,idx,d)=>{
   prompt(st,'Count',d.prompt);let round=0,right=0;const box=el('div','countbox'),nb=el('div','numbtns'),ok=fb('');
-  const next=()=>{const n=2+rnd(6);box.innerHTML='';for(let k=0;k<n;k++)box.insertAdjacentHTML('beforeend',pic(d.k));nb.innerHTML='';for(let v=1;v<=8;v++){const b=el('button','numbtn',v);b.onclick=()=>{if(v===n){b.classList.add('good');say(String(n));sfx.good();right++;ok.textContent=right+' of '+d.rounds;if(++round>=d.rounds){ok.textContent='Great counting!';complete(idx)}else setTimeout(next,700)}else{shake(b);sfx.bad()}};nb.append(b)}};
+  const next=()=>{const n=2+rnd(6);box.innerHTML='';for(let k=0;k<n;k++)box.insertAdjacentHTML('beforeend',pic(d.k));nb.innerHTML='';for(let v=1;v<=8;v++){const b=el('button','numbtn',v);b.onclick=()=>{if(v===n){b.classList.add('good');say(String(n));sfx.good();right++;ok.textContent=right+' of '+d.rounds;if(++round>=d.rounds){ok.textContent='Great counting!';complete(idx)}else later(next,700)}else{shake(b);sfx.bad()}};nb.append(b)}};
   st.append(box,nb,ok);next();
 };
 /* balloon pop */
 B.balloons=(st,idx,d)=>{
-  const pr=el('div','prompt','<small>Game</small><span id="bq"></span>');const sky=el('div','sky');const ok=fb('');st.append(pr,sky,ok);
-  let round=0,target,words=shuffle(d.words),alive=true;CR.onLeave(()=>alive=false);
-  let spawnN=0;const spawn=()=>{if(!alive||!sky.isConnected)return;if(CR.sSeed)CR.sSeed((CR.slideSeed||0)+(++spawnN)*7919);const w=words[(round+sky.children.length)%words.length];const opts=[target,...shuffle(d.words.filter(x=>x!==target)).slice(0,2)];const has=$$('.balloon',sky).some(x=>x.dataset.w===target&&!x.classList.contains('pop'));const t=has?opts[rnd(opts.length)]:target;
-    const b=el('button','balloon',`<img src="img/e/1f388.svg" alt="" style="filter:hue-rotate(${rnd(300)}deg)"><span>${t}</span>`);b.style.left=(5+rnd(80))+'%';b.style.animationDuration=(7+rnd(4))+'s';b.dataset.w=t;
-    b.onclick=()=>{if(b.dataset.w===target){b.classList.add('pop');sfx.pop();setTimeout(()=>b.remove(),300);round++;ok.textContent=round+' of '+d.rounds;if(round>=d.rounds){ok.textContent='All popped!';complete(idx);$$('.balloon',sky).forEach(x=>x.remove());pr.querySelector('#bq').textContent='Well done!';return}newTarget()}else{shake(b);sfx.bad()}};
-    b.addEventListener('animationend',()=>b.remove());sky.append(b)};
-  const newTarget=()=>{target=words[round%words.length];$('#bq',pr).innerHTML=`Pop the word: <b>${target}</b>`;say(target);$$('.balloon',sky).forEach(x=>x.remove());setTimeout(spawn,150)};
-  newTarget();for(let k=0;k<3;k++)setTimeout(spawn,k*600);const iv=setInterval(()=>{if(!alive||!sky.isConnected){clearInterval(iv);return}if(round<d.rounds&&sky.children.length<5){spawn()}},1100);CR.onLeave(()=>clearInterval(iv));
+  /* Static, event-driven balloons: no timers, no spawning, so both screens always show the same balloons */
+  const pr=el('div','prompt','<small>Game</small><span id="bq"></span>');const sky=el('div','sky static');const ok=fb('');st.append(pr,sky,ok);
+  let round=0,target;const words=shuffle(d.words);
+  const deal=()=>{target=words[round%words.length];$('#bq',pr).innerHTML=`Pop the word: <b>${target}</b>`;say(target);sky.innerHTML='';
+    const opts=shuffle([target,...shuffle(d.words.filter(x=>x!==target)).slice(0,3)]);
+    opts.forEach((t,k)=>{const b=el('button','balloon',`<img src="img/e/1f388.svg" alt="" style="filter:hue-rotate(${k*85}deg)"><span>${t}</span>`);b.dataset.w=t;b.style.animationDelay=(k*0.4)+'s';
+      b.onclick=()=>{if(b.classList.contains('pop'))return;if(b.dataset.w===target){b.classList.add('pop');sfx.pop();round++;ok.textContent=round+' of '+d.rounds;if(round>=d.rounds){ok.textContent='All popped!';complete(idx);later(()=>{sky.innerHTML='';pr.querySelector('#bq').textContent='Well done!'},350);return}later(deal,450)}else{shake(b);sfx.bad()}};
+      sky.append(b)})};
+  deal();
 };
 /* memory */
 B.memory=(st,idx,d)=>{
@@ -158,7 +161,7 @@ B.memory=(st,idx,d)=>{
     t.onclick=()=>{if(lock||t.classList.contains('up')||t.classList.contains('got'))return;t.classList.add('up');sfx.tap();
       if(!first){first=t;return}moves++;
       if(first.dataset.k===k){[first,t].forEach(x=>x.classList.add('got'));say(k);sfx.good();first=null;if(++got===d.keys.length){ok.textContent='All pairs found in '+moves+' moves!';complete(idx)}}
-      else{lock=true;const a=first;first=null;setTimeout(()=>{a.classList.remove('up');t.classList.remove('up');lock=false;sfx.bad()},900)}};g.append(t)});
+      else{lock=true;const a=first;first=null;later(()=>{a.classList.remove('up');t.classList.remove('up');lock=false;sfx.bad()},900)}};g.append(t)});
   st.append(g,ok);
 };
 /* unjumble the sentence */
@@ -191,7 +194,7 @@ B.reading=(st,idx,d)=>{
 /* find the mistake */
 B.mistake=(st,idx,d)=>{
   prompt(st,'Find the mistake'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const g=el('div','mist'),ok=fb('');let n=0;
-  d.items.forEach(([s,bad,fix])=>{const line=el('div','mline');s.split(' ').forEach((w,i)=>{const x=el('span','w',w);x.onclick=()=>{if(line.classList.contains('right'))return;if(i===bad){x.textContent=fix;x.classList.add('fixed');line.classList.add('right');sfx.good();say(s.split(' ').map((y,j)=>j===bad?fix:y).join(' '));if(++n===d.items.length){ok.textContent='Found them all!';complete(idx)}}else{x.classList.add('miss');shake(x);sfx.bad();setTimeout(()=>x.classList.remove('miss'),500)}};line.append(x,document.createTextNode(' '))});g.append(line)});
+  d.items.forEach(([s,bad,fix])=>{const line=el('div','mline');s.split(' ').forEach((w,i)=>{const x=el('span','w',w);x.onclick=()=>{if(line.classList.contains('right'))return;if(i===bad){x.textContent=fix;x.classList.add('fixed');line.classList.add('right');sfx.good();say(s.split(' ').map((y,j)=>j===bad?fix:y).join(' '));if(++n===d.items.length){ok.textContent='Found them all!';complete(idx)}}else{x.classList.add('miss');shake(x);sfx.bad();later(()=>x.classList.remove('miss'),500)}};line.append(x,document.createTextNode(' '))});g.append(line)});
   st.append(g,ok);
 };
 /* opinion poll */
@@ -234,16 +237,17 @@ B.wheelslide=(st,idx,d)=>{
 };
 /* gameshow quiz with timer + points */
 B.quiz=(st,idx,d)=>{
-  prompt(st,'Quiz game'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const sc=el('div','score','Points: 0'),tm=el('div','qtimer','<i></i>'),qh=el('div','q'),ok=fb('');st.append(sc,tm,qh,ok);
-  let q=0,pts=0,iv=null,left=12;const bar=$('i',tm);
-  const show=()=>{clearInterval(iv);if(q>=d.qs.length){qh.innerHTML='';ok.className='ok';ok.textContent='Final score: '+pts+' points';bar.style.width='0';if(pts>=d.qs.length*5)complete(idx);confetti2();return}
-    const it=d.qs[q];left=12;bar.style.width='100%';qh.innerHTML=`<h3>${it.q}</h3>`;const ops=el('div','opts grid');
-    shuffle(it.o.map((t,i)=>[t,i])).forEach(([t,i])=>{const b=el('button','opt',`<span>${t}</span>`);b.onclick=()=>{clearInterval(iv);if(i===it.a){pts+=10+Math.ceil(left);b.classList.add('right');sfx.good()}else{b.classList.add('wrong');sfx.bad()}sc.textContent='Points: '+pts;q++;setTimeout(show,900)};ops.append(b)});qh.append(ops);
-    iv=setInterval(()=>{left-=.1;bar.style.width=Math.max(0,left/12*100)+'%';if(left<=0){clearInterval(iv);sfx.bad();q++;show()}},100)};
-  const confetti2=()=>{};CR.onLeave(()=>clearInterval(iv));show();
+  /* Same on both screens: no countdown, flat 10 points per right answer */
+  prompt(st,'Quiz game'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const sc=el('div','score','Points: 0'),qh=el('div','q'),ok=fb('');st.append(sc,qh,ok);
+  let q=0,pts=0;
+  const show=()=>{if(q>=d.qs.length){qh.innerHTML='';ok.className='ok';ok.textContent='Final score: '+pts+' points';if(pts>=d.qs.length*5)complete(idx);return}
+    const it=d.qs[q];qh.innerHTML=`<h3>${it.q}</h3>`;const ops=el('div','opts grid');let done=false;
+    shuffle(it.o.map((t,i)=>[t,i])).forEach(([t,i])=>{const b=el('button','opt',`<span>${t}</span>`);b.onclick=()=>{if(done)return;done=true;if(i===it.a){pts+=10;b.classList.add('right');sfx.good()}else{b.classList.add('wrong');sfx.bad()}sc.textContent='Points: '+pts;q++;later(show,900)};ops.append(b)});qh.append(ops)};
+  show();
 };
+
 /* open whiteboard */
-B.whiteboard=(st,idx,d)=>{prompt(st,'Whiteboard',d.prompt);const p=el('div','wbpaper ruled','Pen tools are open: write or draw here. Student can draw when the teacher allows it.');st.append(p);d.keepAnn=true;setTimeout(()=>complete(idx),30000)};
+B.whiteboard=(st,idx,d)=>{prompt(st,'Whiteboard',d.prompt);const p=el('div','wbpaper ruled','Pen tools are open: write or draw here. Student can draw when the teacher allows it.');st.append(p);d.keepAnn=true;later(()=>complete(idx),30000)};
 /* finish */
 B.finish=(st,idx,d)=>{
   st.classList.add('finish');const cv=el('canvas');cv.id='confetti';

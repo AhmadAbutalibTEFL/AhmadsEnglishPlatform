@@ -444,3 +444,8 @@ body.inroom.student #prev,body.inroom.student #next,body.inroom.student .dots bu
 .rothint[hidden]{display:none!important}
 
 .flipbtn{position:absolute;right:8px;bottom:8px;z-index:4;background:rgba(0,0,0,.45);color:#fff;font:700 12px system-ui,sans-serif;border-radius:999px;padding:5px 11px;border:1px solid rgba(255,255,255,.4)}.flipbtn.on{background:#fff;color:#2a2a8a}
+
+.sky.static{display:flex;align-items:center;justify-content:space-around;gap:12px;padding:16px;flex-wrap:wrap}
+.sky.static .balloon{position:relative;bottom:auto;animation:bob 3.2s ease-in-out infinite}
+.sky.static .balloon.pop{animation:popb .3s forwards}
+@keyframes bob{50%{transform:translateY(-14px)}}
