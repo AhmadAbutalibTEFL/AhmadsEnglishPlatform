@@ -121,6 +121,8 @@ Deno.serve(async (req) => {
     const r = await fetch("https://api.daily.co/v1/meetings?room=" + encodeURIComponent(room) + "&limit=100", { headers: DH });
     if (!r.ok) return;
     const j = await r.json();
+    // Daily keeps listing a room as ongoing for ~30s after it closes: settle only once every meeting is over.
+    if ((j.data || []).some((m: { ongoing?: boolean }) => m.ongoing)) return;
     await svc.rpc("classroom_settle", { p_room: room, p_actual_pm: Math.ceil(sumMinutes(j.data || [], Math.floor(Date.now() / 1000))) });
   };
   const settleOld = async () => {
@@ -143,6 +145,8 @@ Deno.serve(async (req) => {
   // Teacher ends the video for everyone: deleting the room ejects both people at once.
   if (body.end === true) {
     await fetch("https://api.daily.co/v1/rooms/" + name, { method: "DELETE", headers: H });
+    // free the rest of the reservation: mark the session as over so the next sweep settles it with Daily's real minutes
+    await svc.from("classroom_sessions").update({ expires_at: new Date().toISOString() }).eq("room", name).eq("status", "open");
     await settleOne(name);
     return json({ ended: true });
   }
@@ -181,7 +185,7 @@ Deno.serve(async (req) => {
     return json({ error: "Not allowed", reason: rv.reason, message: "Classroom video is not switched on for your account yet." }, 403);
   }
   const exp = Math.floor(Date.now() / 1000) + (minutes + GRACE) * 60; // room and tokens expire here
-  const cfg = { max_participants: 2, enable_recording: "off", enable_chat: false, exp, eject_at_room_exp: true };
+  const cfg = { max_participants: 2, enable_chat: false, exp, eject_at_room_exp: true };
   let r = await fetch("https://api.daily.co/v1/rooms", {
     method: "POST", headers: H, body: JSON.stringify({ name, privacy: "private", properties: cfg }),
   });
@@ -204,7 +208,7 @@ Deno.serve(async (req) => {
   const tok = async (isOwner: boolean, user: string) => {
     const t = await fetch("https://api.daily.co/v1/meeting-tokens", {
       method: "POST", headers: H,
-      body: JSON.stringify({ properties: { room_name: name, is_owner: isOwner, user_name: user, exp: roomExp, enable_recording: "off" } }),
+      body: JSON.stringify({ properties: { room_name: name, is_owner: isOwner, user_name: user, exp: roomExp } }),
     });
     if (!t.ok) throw new Error("token " + t.status);
     return (await t.json()).token as string;
