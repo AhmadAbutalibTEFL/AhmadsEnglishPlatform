@@ -7,7 +7,7 @@
 <meta name="description" content="One-to-one English classroom demo: interactive slides, games, annotation tools, spinning wheel, timer and reward stars.">
 <meta name="theme-color" content="#5453EC">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="classroom.css?v=3">
+<link rel="stylesheet" href="classroom.css?v=7">
 </head>
 <body class="teacher">
 <div id="frame">
@@ -41,7 +41,7 @@
     <div class="note" id="note"><b>Teacher:</b><span id="noteText"></span></div>
   </section>
   <aside class="side">
-    <div class="cam t" id="camT"><span class="soon">Live video in a later step</span><span class="offtag"></span><div class="av">A</div><span class="name">Teacher</span></div>
+    <div class="cam t" id="camT"><span class="offtag"></span><div class="av">A</div><span class="name">Teacher</span></div>
     <div class="cam s" id="camS"><span class="offtag"></span><div class="av">S</div><span class="name">Student</span></div>
   </aside>
 </div>
@@ -63,9 +63,12 @@
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
-<script src="sync.js?v=3"></script>
-<script src="classroom.js?v=3"></script>
-<script src="lessons.js?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@daily-co/daily-js@0.95.0/dist/daily-iframe.js" integrity="sha384-msLrigBS7qFvKNKkcY8NqTkfiQqYvj7h70XNgRJmxhUhmwx2RvQ5xehvzUwpdH/2" crossorigin="anonymous"></script>
+<script src="video.js?v=7"></script>
+<script src="lesson.js?v=7"></script>
+<script src="sync.js?v=7"></script>
+<script src="classroom.js?v=7"></script>
+<script src="lessons.js?v=7"></script>
 <script>CR.boot();CRSYNC.init();</script>
 </body>
 </html>

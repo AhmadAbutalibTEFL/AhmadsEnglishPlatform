@@ -1,0 +1,164 @@
+// Creates a private, expiring Daily room for one classroom session and returns two meeting tokens.
+// Only a signed-in admin (public.is_admin()) can call it. The Daily API key stays in the secret DAILY_API_KEY.
+// Secrets: DAILY_API_KEY. Optional DAILY_ALLOW_PAID=true switches the minutes brake off (paid minutes allowed).
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const json = (b: unknown, s = 200) =>
+  new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+
+// ---- free-minutes brake (plain JS, tested separately) ----
+// Hard stop before Daily's free 10,000 participant-minutes/month run out. Daily has no spending cap.
+const LIMIT_MINUTES = 9000;
+function monthStartUnix(now) {
+  const d = new Date(now);
+  return Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000);
+}
+function sumMinutes(meetings, nowSec) {
+  let secs = 0;
+  for (const m of meetings) for (const p of (m.participants || [])) {
+    let d = Number(p.duration) || 0;
+    if (m.ongoing && !d && p.join_time) d = Math.max(0, nowSec - p.join_time); // still in the call
+    secs += d;
+  }
+  return secs / 60;
+}
+// Returns {minutes, ok}. ok=false means usage could not be read (we then refuse, to be safe).
+async function monthlyMinutes(fetchFn, headers, now) {
+  const start = monthStartUnix(now), nowSec = Math.floor(now / 1000);
+  let all = [], after = "";
+  for (let i = 0; i < 20; i++) {
+    const u = "https://api.daily.co/v1/meetings?limit=100&timeframe_start=" + start + (after ? "&starting_after=" + after : "");
+    const r = await fetchFn(u, { headers });
+    if (!r.ok) return { minutes: 0, ok: false };
+    const j = await r.json();
+    const data = j.data || [];
+    all = all.concat(data);
+    if (data.length < 100) return { minutes: sumMinutes(all, nowSec), ok: true };
+    after = data[data.length - 1].id;
+  }
+  return { minutes: sumMinutes(all, nowSec), ok: false };
+}
+// Returns null to allow, or the response body to show when video must stop.
+async function brake(fetchFn, headers, now, allowPaid) {
+  if (allowPaid) return null;
+  const u = await monthlyMinutes(fetchFn, headers, now);
+  if (!u.ok || u.minutes >= LIMIT_MINUTES) {
+    return { limit: true, message: "Free video minutes are used up for this month. The lessons still work without video." };
+  }
+  return null;
+}
+// ---- end brake ----
+
+function serviceKey() {
+  const one = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (one) return one;
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); return String(k.default || Object.values(k)[0] || ""); } catch (_) { return ""; }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "POST only" }, 405);
+  let body: { room?: string; minutes?: number; end?: boolean; lookup?: boolean; booking_id?: string; info?: string } = {};
+  try { body = await req.json(); } catch (_) { /* empty */ }
+  // Public, read-only: the booked time of one lesson, found by its room code (a booking id without dashes).
+  // Returns times only, no names or contact details. Also returns the server clock so both screens agree.
+  if (typeof body.info === "string") {
+    const hex = body.info.toLowerCase();
+    const out: { now: number; found: boolean; start?: string; end?: string; minutes?: number; status?: string } = { now: Date.now(), found: false };
+    if (/^[0-9a-f]{32}$/.test(hex)) {
+      const id = hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+      const svc = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey());
+      const { data } = await svc.from("bookings").select("starts_at,ends_at,status").eq("id", id).maybeSingle();
+      if (data) {
+        out.found = true; out.start = data.starts_at; out.end = data.ends_at; out.status = data.status;
+        out.minutes = Math.round((Date.parse(data.ends_at) - Date.parse(data.starts_at)) / 60e3);
+      }
+    }
+    return json(out);
+  }
+  const auth = req.headers.get("Authorization") || "";
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: auth } },
+  });
+  const { data: ok, error } = await sb.rpc("is_admin");
+  if (error || ok !== true) return json({ error: "Not allowed" }, 403);
+
+  // Lessons around now from the BookMyClass schedule (same Supabase project). Uses the caller's own login,
+  // so row-level security applies: the teacher only sees their own confirmed bookings.
+  const { data: u } = await sb.auth.getUser();
+  const uid = u && u.user ? u.user.id : "";
+  const around = async (id?: string) => {
+    const now = Date.now();
+    let q = sb.from("bookings").select("id,student_name,starts_at,ends_at,status")
+      .eq("teacher_id", uid).eq("status", "confirmed")
+      .gte("starts_at", new Date(now - 15 * 60e3).toISOString()).lte("starts_at", new Date(now + 60 * 60e3).toISOString())
+      .order("starts_at");
+    if (id) q = q.eq("id", id);
+    const { data } = await q;
+    return (data || []).map((b: { id: string; student_name: string; starts_at: string; ends_at: string }) => ({
+      id: b.id, student: b.student_name, startsAt: b.starts_at,
+      minutes: Math.max(5, Math.min(120, Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60e3))),
+    }));
+  };
+  if (body.lookup === true) return json({ now: Date.now(), lessons: uid ? await around() : [] });
+
+  const key = Deno.env.get("DAILY_API_KEY");
+  if (!key) return json({ error: "Video is not set up yet" }, 503);
+  const code = String(body.room || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 32);
+  if (code.length < 6) return json({ error: "Bad room code" }, 400);
+  const name = "class-" + code;
+  const H = { Authorization: "Bearer " + key, "Content-Type": "application/json" };
+  // Teacher ends the video for everyone: deleting the room ejects both people at once.
+  if (body.end === true) {
+    await fetch("https://api.daily.co/v1/rooms/" + name, { method: "DELETE", headers: H });
+    return json({ ended: true });
+  }
+  const stop = await brake(fetch, { Authorization: "Bearer " + key }, Date.now(), Deno.env.get("DAILY_ALLOW_PAID") === "true");
+  if (stop) return json(stop);
+  // Lesson length in minutes (from the schedule, or picked 30/45/60 if no lesson matches). The room closes 5 minutes later: a short goodbye grace.
+  let minutes = Math.min(90, Math.max(15, Math.round(Number(body.minutes)) || 60));
+  if (body.booking_id) { // length comes from the schedule, checked here, never trusted from the browser
+    const [l] = await around(String(body.booking_id));
+    if (!l) return json({ error: "That lesson is not in the schedule window" }, 400);
+    minutes = l.minutes;
+  }
+  const GRACE = 5;
+  const exp = Math.floor(Date.now() / 1000) + (minutes + GRACE) * 60; // room and tokens expire here
+  const cfg = { max_participants: 2, enable_recording: "off", enable_chat: false, exp, eject_at_room_exp: true };
+  let r = await fetch("https://api.daily.co/v1/rooms", {
+    method: "POST", headers: H, body: JSON.stringify({ name, privacy: "private", properties: cfg }),
+  });
+  if (!r.ok && r.status !== 400) return json({ error: "Daily error " + r.status }, 502);
+  // 400 usually means the room already exists (teacher reloaded): reuse it
+  let room = r.ok ? await r.json() : await (await fetch("https://api.daily.co/v1/rooms/" + name, { headers: H })).json();
+  if (!room || !room.url) return json({ error: "Could not create room" }, 502);
+  let roomExp = exp;
+  if (!r.ok) {
+    const old = room.config && room.config.exp;
+    if (old && old > Date.now() / 1000) roomExp = old; // reload during a lesson: keep the original end time
+    else { // an older, expired room with the same code: replace it
+      await fetch("https://api.daily.co/v1/rooms/" + name, { method: "DELETE", headers: H });
+      const r2 = await fetch("https://api.daily.co/v1/rooms", { method: "POST", headers: H, body: JSON.stringify({ name, privacy: "private", properties: cfg }) });
+      if (!r2.ok) return json({ error: "Daily error " + r2.status }, 502);
+      room = await r2.json();
+    }
+  }
+
+  const tok = async (isOwner: boolean, user: string) => {
+    const t = await fetch("https://api.daily.co/v1/meeting-tokens", {
+      method: "POST", headers: H,
+      body: JSON.stringify({ properties: { room_name: name, is_owner: isOwner, user_name: user, exp: roomExp, enable_recording: "off" } }),
+    });
+    if (!t.ok) throw new Error("token " + t.status);
+    return (await t.json()).token as string;
+  };
+  try {
+    return json({ url: room.url, teacher: await tok(true, "teacher"), student: await tok(false, "student"), exp: roomExp, endsAt: roomExp - GRACE * 60 });
+  } catch (e) {
+    return json({ error: String(e) }, 502);
+  }
+});

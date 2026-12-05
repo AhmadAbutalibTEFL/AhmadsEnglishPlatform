@@ -409,3 +409,33 @@ body.inroom.student #prev,body.inroom.student #next,body.inroom.student .dots bu
 .livebox input{width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 14px ui-monospace,Menlo,monospace}
 .livebox .row2{display:flex;gap:8px;flex-wrap:wrap}
 .livebox small{color:var(--mute)}
+
+/* video tiles */
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+.cam.hasvid .av,.cam.hasvid .wait{display:none}
+.cam .name,.cam .offtag{z-index:2}
+.vidbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,40px);z-index:3;background:#fff;color:#2a2a8a;font-weight:700;font-size:13px;border-radius:999px;padding:8px 14px}
+.vidnote{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.45);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+
+.vidpick{position:absolute;left:50%;top:50%;transform:translate(-50%,36px);z-index:4;display:flex;gap:6px;align-items:center;background:#fff;border-radius:999px;padding:6px 10px;font-size:12px;color:#2a2a8a}
+.vidpick span{font-weight:700;margin-right:2px}.vidpick button{border:1px solid #5453EC;background:#fff;color:#5453EC;border-radius:999px;padding:4px 10px;font-weight:700;font-size:12px}.vidpick button.on{background:#5453EC;color:#fff}
+.vidend{position:absolute;right:8px;top:8px;z-index:4;background:#c0392b;color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px}
+.vidpick{flex-wrap:wrap;justify-content:center;border-radius:16px;width:max-content;max-width:92%;box-sizing:border-box}
+.vidpick span,.vidpick button,.vidbtn{white-space:nowrap}
+.vidpick span{flex-basis:100%;text-align:center}
+.vidpick[hidden],.vidend[hidden],.vidbtn[hidden],.vidnote[hidden]{display:none!important}
+
+.lessontimer{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lessontimer[hidden]{display:none}
+.lessontimer.before,.lessontimer.after{background:#fdeceb;color:#c0392b}
+.lessontimer.during{background:#e8f6ef;color:#17794d}
+.lessontimer.last{background:#fff4de;color:#9a6200}
+.lessontimer.off{background:#eee;color:#666}
+.lessontimer .lt-bar{width:56px;height:6px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;display:block}
+.lessontimer .lt-bar[hidden]{display:none}
+.lessontimer .lt-bar u{display:block;height:100%;width:0;background:currentColor;border-radius:99px;text-decoration:none;transition:width 1s linear}
+.top{grid-template-columns:minmax(0,1fr) auto auto}
+.topr{display:flex;align-items:center;gap:8px;white-space:nowrap;flex-wrap:wrap;justify-content:flex-end}
+.livepill{white-space:nowrap}
+@media (max-width:760px){.top{grid-template-columns:minmax(0,1fr) auto}.stars{display:none}.lessontimer .lt-bar{width:34px}.lessontimer{font-size:12px;padding:5px 9px}}
+@media (prefers-color-scheme:dark){.lessontimer.before,.lessontimer.after{background:#4a2321;color:#ff9a90}.lessontimer.during{background:#17382b;color:#7fd8a9}.lessontimer.last{background:#43330f;color:#f2c565}.lessontimer.off{background:#333;color:#bbb}}
