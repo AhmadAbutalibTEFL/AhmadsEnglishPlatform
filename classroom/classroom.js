@@ -110,7 +110,7 @@ function drawItem(it){const w=W(),h=H();cx.save();cx.lineCap='round';cx.lineJoin
   else if(it.k==='text'){cx.font=`700 ${it.f}px system-ui`;cx.textBaseline='top';cx.fillText(it.t,it.a[0]*w,it.a[1]*h)}
   else if(it.k==='stamp'){const im=getImg(picSrc(it.i),()=>redraw());if(im.complete&&im.naturalWidth)cx.drawImage(im,it.a[0]*w-it.z/2,it.a[1]*h-it.z/2,it.z,it.z)}
   cx.restore()}
-function redraw(){cx.clearRect(0,0,W(),H());itemsNow().forEach(drawItem);if(ann.cur)drawItem(ann.cur)}
+function redraw(){cx.clearRect(0,0,W(),H());itemsNow().forEach(drawItem);if(ann.cur)drawItem(ann.cur);if(CR.rcur&&CR.rcurKey===sk())drawItem(CR.rcur)}
 CR.redraw=redraw;
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
 let pid=null;
@@ -165,7 +165,7 @@ function setTool(k,hideBar){
   if(hideBar){bar.hidden=true;const sb=$('#stampbar');if(sb)sb.remove();$('#penBtn').classList.remove('on');return}
   bar.hidden=false;buildAnnbar();
 }
-CR.setTool=setTool;
+CR.setTool=setTool;CR.ann=ann;CR.sk=sk;CR.renderStars=renderStars;CR.setRole=t=>setRole(t);CR.openModal=(h,c)=>openModal(h,c);CR.closeModal2=()=>closeModal();CR.hover=()=>laserOn||!!spotEl;CR.laserOn=()=>laserOn;
 $('#penBtn').onclick=()=>{const bar=$('#annbar');if(bar.hidden)setTool(ann.tool==='hand'?'pen':ann.tool);else setTool('hand',true)};
 
 /* ---- widgets (draggable, like Classroomscreen) ---- */
@@ -300,6 +300,7 @@ function toolsSheet(){
   $('h2 button',s).onclick=closeModal;const g=$('.tgrid',s);
   L.forEach(([k,n,f])=>{const b=el('button','tbtn',`${I(k)}<span>${n}</span>`);b.dataset.w=k;b.onclick=f;g.append(b)});markTools();
 }
+CR.remoteTool=function(k){const m={wheel:()=>openWidget('wheel','Spin the wheel',b=>{CR.wheel(b)}),timer:()=>openWidget('timer','Timer',timerWidget),dice:()=>openWidget('dice','Dice & coin',diceWidget),score:()=>openWidget('score','Scoreboard',scoreWidget),light:()=>openWidget('light','Traffic light',lightWidget),zoom:()=>openWidget('zoom','Zoom',zoomWidget),slides:()=>openWidget('slides','All slides',overviewWidget),laser:()=>toggleLaser(),spot:()=>toggleSpot(),curtain:()=>toggleCurtain()};if(m[k])m[k]()};
 function lessonPicker(){
   const s=openModal(`<h2>Pick a demo lesson <button aria-label="Close">✕</button></h2><div class="lgrid"></div><div class="credit">Pictures: Twemoji by Twitter/jdecked (CC-BY 4.0) and Animal Pack by Kenney (CC0). Everything runs in the browser.</div>`);
   $('h2 button',s).onclick=closeModal;const g=$('.lgrid',s);
