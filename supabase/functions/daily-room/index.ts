@@ -157,7 +157,17 @@ Deno.serve(async (req) => {
   const GRACE = 5;
   // 2) personal minutes: reserve both people for the lesson plus grace. Refuse with what is left.
   const need = (minutes + GRACE) * 2;
+  // Global pool, checked inside the same atomic reservation: our own ledger (open rooms count at their reservation)
+  // against Daily's reported number, whichever is higher. No cap only when paid minutes are explicitly allowed.
+  const allowPaid = Deno.env.get("DAILY_ALLOW_PAID") === "true";
+  let dailyPm = 0;
+  if (!allowPaid) {
+    const um = await monthlyMinutes(fetch, DH, Date.now());
+    if (!um.ok) return json({ limit: true, message: "Free video minutes could not be checked right now. The lessons still work without video." });
+    dailyPm = um.minutes;
+  }
   const { data: rv, error: rvErr } = await svc.rpc("classroom_reserve", {
+    p_global_cap: allowPaid ? null : LIMIT_MINUTES, p_daily_pm: dailyPm,
     p_teacher: uid, p_booking: bid || null, p_room: name, p_planned_min: minutes,
     p_expires: new Date(Date.now() + (minutes + GRACE) * 60e3).toISOString(), p_need_pm: need,
   });
@@ -167,11 +177,9 @@ Deno.serve(async (req) => {
       const left = Math.max(0, Math.floor(Number(rv.left) || 0)), lessons = Math.floor(left / need);
       return json({ limit: true, quota: true, left, need, message: "Your classroom video minutes are used up for now (about " + lessons + " more lesson" + (lessons === 1 ? "" : "s") + " left). Ask Ahmed for more from your dashboard. Lessons still work without video." });
     }
+    if (rv.reason === "global_limit") return json({ limit: true, message: "Free video minutes are used up for this month. The lessons still work without video." });
     return json({ error: "Not allowed", reason: rv.reason, message: "Classroom video is not switched on for your account yet." }, 403);
   }
-  // 3) global brake: the shared free pool. If it stops us, give the reservation back.
-  const stop = await brake(fetch, DH, Date.now(), Deno.env.get("DAILY_ALLOW_PAID") === "true");
-  if (stop) { await svc.rpc("classroom_settle", { p_room: name, p_actual_pm: 0 }); return json(stop); }
   const exp = Math.floor(Date.now() / 1000) + (minutes + GRACE) * 60; // room and tokens expire here
   const cfg = { max_participants: 2, enable_recording: "off", enable_chat: false, exp, eject_at_room_exp: true };
   let r = await fetch("https://api.daily.co/v1/rooms", {
