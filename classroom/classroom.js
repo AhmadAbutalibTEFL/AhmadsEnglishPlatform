@@ -68,6 +68,7 @@ CR.makeDrag=function(chip,zones,canDrop,onDrop){
 /* ---- navigation ---- */
 const stage=$('#stage');
 CR.go=function(i){
+  CR.epoch=(CR.epoch||0)+1;
   const L=CR.lessons[S.L];S.i=Math.max(0,Math.min(L.slides.length-1,i));
   cleanupSlide();
   stage.className='stage';stage.innerHTML='';void stage.offsetWidth;
@@ -75,7 +76,7 @@ CR.go=function(i){
   const b=CR.builders[d.t];
   if(b)b(stage,S.i,d);
   $('#noteText').textContent=d.note||'';
-  $('#note').hidden=!S.teacher;
+  $('#note').hidden=!S.teacher;$('#note').onclick=function(){this.classList.toggle('open')};
   stage.scrollTop=0;stage.style.zoom=zoomLevel;
   sizeAnn();redraw();updateNav();
   if(d.t==='whiteboard'&&S.teacher)setTool('pen');
@@ -303,7 +304,7 @@ function toolsSheet(){
 }
 CR.remoteTool=function(k){const m={wheel:()=>openWidget('wheel','Spin the wheel',b=>{CR.wheel(b)}),timer:()=>openWidget('timer','Timer',timerWidget),dice:()=>openWidget('dice','Dice & coin',diceWidget),score:()=>openWidget('score','Scoreboard',scoreWidget),light:()=>openWidget('light','Traffic light',lightWidget),zoom:()=>openWidget('zoom','Zoom',zoomWidget),slides:()=>openWidget('slides','All slides',overviewWidget),laser:()=>toggleLaser(),spot:()=>toggleSpot(),curtain:()=>toggleCurtain()};if(m[k])m[k]()};
 function lessonPicker(){
-  const s=openModal(`<h2>Pick a demo lesson <button aria-label="Close">✕</button></h2><div class="lgrid"></div><div class="credit">Pictures: Twemoji by Twitter/jdecked (CC-BY 4.0) and Animal Pack by Kenney (CC0). Everything runs in the browser.</div>`);
+  const s=openModal(`<h2>Pick a demo lesson <button aria-label="Close">✕</button></h2><div class="lgrid"></div><div class="credit">Build ${window.CR_BUILD} · Pictures: Twemoji by Twitter/jdecked (CC-BY 4.0) and Animal Pack by Kenney (CC0). Everything runs in the browser.</div>`);
   $('h2 button',s).onclick=closeModal;const g=$('.lgrid',s);
   CR.lessons.forEach((l,k)=>{const b=el('button','lcard'+(k===S.L?' cur':''),`${pic(l.icon)}<span><b>${l.title}</b><small>${l.age} · ${l.level} · ${l.slides.length} slides</small><small>${l.blurb}</small><span class="tags">${l.tags}</span></span>`);b.onclick=()=>{closeModal();CR.setLesson(k,0)};g.append(b)})}
 function fullscreen(){const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>toast('Full screen is not available here'));else toast('Full screen is not available here')}
@@ -314,7 +315,9 @@ function setRole(t){S.teacher=t;document.body.className=(t?'teacher':'student')+
   else if(!$('#annbar').hidden)buildAnnbar();
   const u=new URL(location.href);t?u.searchParams.delete('view'):u.searchParams.set('view','student');history.replaceState(null,'',u)}
 CR.setRand=f=>{CRand=f};
+window.CR_BUILD='2026-12-05 sync-audit v12';
 CR.boot=function(){
+  try{console.info('Classroom build '+window.CR_BUILD);const mk=document.querySelector('.brand .mark');if(mk)mk.title='Build '+window.CR_BUILD}catch(e){}
   fitFrame();const refit=()=>{fitFrame();sizeAnn();redraw()};
   const refitLater=()=>{refit();[100,350,800].forEach(t=>setTimeout(refit,t))};
   addEventListener('orientationchange',refitLater);addEventListener('pageshow',refitLater);
