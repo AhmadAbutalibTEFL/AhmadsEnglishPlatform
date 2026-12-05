@@ -1,5 +1,6 @@
 // Creates a private, expiring Daily room for one classroom session and returns two meeting tokens.
-// Only a signed-in admin (public.is_admin()) can call it. The Daily API key stays in the secret DAILY_API_KEY.
+// Allowed: a signed-in admin, or a teacher the admin switched on (teacher_classroom.enabled) who has minutes left.
+// Gate order: teacher switched on -> personal minutes reserved (trial/monthly) -> global 9,000 brake. The Daily API key stays in the secret DAILY_API_KEY.
 // Secrets: DAILY_API_KEY. Optional DAILY_ALLOW_PAID=true switches the minutes brake off (paid minutes allowed).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
@@ -62,7 +63,7 @@ function serviceKey() {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
-  let body: { room?: string; minutes?: number; end?: boolean; lookup?: boolean; booking_id?: string; info?: string } = {};
+  let body: { room?: string; minutes?: number; usage?: boolean; end?: boolean; lookup?: boolean; booking_id?: string; info?: string } = {};
   try { body = await req.json(); } catch (_) { /* empty */ }
   // Public, read-only: the booked time of one lesson, found by its room code (a booking id without dashes).
   // Returns times only, no names or contact details. Also returns the server clock so both screens agree.
@@ -85,7 +86,12 @@ Deno.serve(async (req) => {
     global: { headers: { Authorization: auth } },
   });
   const { data: ok, error } = await sb.rpc("is_admin");
-  if (error || ok !== true) return json({ error: "Not allowed" }, 403);
+  if (error) return json({ error: "Not allowed" }, 403);
+  const isAdmin = ok === true;
+  if (!isAdmin) { // a teacher may only use the classroom if the admin switched it on for them
+    const { data: me, error: e2 } = await sb.rpc("my_classroom");
+    if (e2 || !me || me.enabled !== true) return json({ error: "Not allowed", reason: "not_enabled", message: "Classroom video is not switched on for your account yet." }, 403);
+  }
 
   // Lessons around now from the BookMyClass schedule (same Supabase project). Uses the caller's own login,
   // so row-level security applies: the teacher only sees their own confirmed bookings.
@@ -108,17 +114,39 @@ Deno.serve(async (req) => {
 
   const key = Deno.env.get("DAILY_API_KEY");
   if (!key) return json({ error: "Video is not set up yet" }, 503);
-  const code = String(body.room || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 32);
+  const svc = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey());
+  const DH = { Authorization: "Bearer " + key };
+  // Settle finished sessions: replace the reservation with the real participant-minutes Daily counted.
+  const settleOne = async (room: string) => {
+    const r = await fetch("https://api.daily.co/v1/meetings?room=" + encodeURIComponent(room) + "&limit=100", { headers: DH });
+    if (!r.ok) return;
+    const j = await r.json();
+    await svc.rpc("classroom_settle", { p_room: room, p_actual_pm: Math.ceil(sumMinutes(j.data || [], Math.floor(Date.now() / 1000))) });
+  };
+  const settleOld = async () => {
+    try { const { data } = await svc.rpc("classroom_to_settle"); for (const x of (data || [])) await settleOne(x.room); } catch (_) { /* next call retries */ }
+  };
+  // Admin-only: this month's total against the free pool, for the dashboard meter.
+  if (body.usage === true) {
+    if (!isAdmin) return json({ error: "Not allowed" }, 403);
+    await settleOld();
+    const u = await monthlyMinutes(fetch, DH, Date.now());
+    return json({ minutes: Math.round(u.minutes), ok: u.ok, pool: 10000, brake: LIMIT_MINUTES, paid_allowed: Deno.env.get("DAILY_ALLOW_PAID") === "true" });
+  }
+  const bid = body.booking_id ? String(body.booking_id).toLowerCase() : "";
+  if (!isAdmin && !/^[0-9a-f-]{36}$/.test(bid)) return json({ error: "Pick a booked lesson to start video" }, 400);
+  // the room code IS the booking id (no dashes) whenever a lesson is given, so one booking = one room
+  const code = String(bid ? bid.replace(/-/g, "") : body.room || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 32);
   if (code.length < 6) return json({ error: "Bad room code" }, 400);
   const name = "class-" + code;
   const H = { Authorization: "Bearer " + key, "Content-Type": "application/json" };
   // Teacher ends the video for everyone: deleting the room ejects both people at once.
   if (body.end === true) {
     await fetch("https://api.daily.co/v1/rooms/" + name, { method: "DELETE", headers: H });
+    await settleOne(name);
     return json({ ended: true });
   }
-  const stop = await brake(fetch, { Authorization: "Bearer " + key }, Date.now(), Deno.env.get("DAILY_ALLOW_PAID") === "true");
-  if (stop) return json(stop);
+  await settleOld();
   // Lesson length in minutes (from the schedule, or picked 30/45/60 if no lesson matches). The room closes 5 minutes later: a short goodbye grace.
   let minutes = Math.min(90, Math.max(15, Math.round(Number(body.minutes)) || 60));
   if (body.booking_id) { // length comes from the schedule, checked here, never trusted from the browser
@@ -127,6 +155,23 @@ Deno.serve(async (req) => {
     minutes = l.minutes;
   }
   const GRACE = 5;
+  // 2) personal minutes: reserve both people for the lesson plus grace. Refuse with what is left.
+  const need = (minutes + GRACE) * 2;
+  const { data: rv, error: rvErr } = await svc.rpc("classroom_reserve", {
+    p_teacher: uid, p_booking: bid || null, p_room: name, p_planned_min: minutes,
+    p_expires: new Date(Date.now() + (minutes + GRACE) * 60e3).toISOString(), p_need_pm: need,
+  });
+  if (rvErr || !rv) return json({ error: "Could not check your minutes" }, 502);
+  if (rv.ok !== true) {
+    if (rv.reason === "insufficient") {
+      const left = Math.max(0, Math.floor(Number(rv.left) || 0)), lessons = Math.floor(left / need);
+      return json({ limit: true, quota: true, left, need, message: "Your classroom video minutes are used up for now (about " + lessons + " more lesson" + (lessons === 1 ? "" : "s") + " left). Ask Ahmed for more from your dashboard. Lessons still work without video." });
+    }
+    return json({ error: "Not allowed", reason: rv.reason, message: "Classroom video is not switched on for your account yet." }, 403);
+  }
+  // 3) global brake: the shared free pool. If it stops us, give the reservation back.
+  const stop = await brake(fetch, DH, Date.now(), Deno.env.get("DAILY_ALLOW_PAID") === "true");
+  if (stop) { await svc.rpc("classroom_settle", { p_room: name, p_actual_pm: 0 }); return json(stop); }
   const exp = Math.floor(Date.now() / 1000) + (minutes + GRACE) * 60; // room and tokens expire here
   const cfg = { max_participants: 2, enable_recording: "off", enable_chat: false, exp, eject_at_room_exp: true };
   let r = await fetch("https://api.daily.co/v1/rooms", {
