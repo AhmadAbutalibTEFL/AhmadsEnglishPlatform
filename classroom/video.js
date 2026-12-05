@@ -17,9 +17,13 @@ function ensureUi(){
 }
 function setVideo(role,track,audioTrack){
   var t=tile(role);if(!t)return;var v=t.querySelector("video");
+  if(track&&track.muted){
+    /* track exists but sends no picture yet (camera covered, starting, or paused): show the avatar, not a black box */
+    if(!track._crw){track._crw=1;track.addEventListener("unmute",function(){refresh()});track.addEventListener("mute",function(){refresh()})}
+    track=null}
   if(!track){if(v)v.remove();t.classList.remove("hasvid");return}
   if(!v){v=document.createElement("video");v.autoplay=true;v.playsInline=true;if(role===V.role)v.muted=true;t.prepend(v)}
-  v.srcObject=new MediaStream([track].concat(audioTrack&&role!==V.role?[audioTrack]:[]));t.classList.add("hasvid");v.play&&v.play().catch(function(){});
+  if(v._tid!==track.id){v._tid=track.id;v.srcObject=new MediaStream([track].concat(audioTrack&&role!==V.role?[audioTrack]:[]))}t.classList.add("hasvid");v.play&&v.play().catch(function(){});
 }
 function refresh(){
   if(!V.call)return;var ps=V.call.participants();

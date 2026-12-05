@@ -98,7 +98,7 @@ const ST=['thumbs','heart','star','party','clap','medal','fire','sparkle','bulb'
 const itemsNow=()=>ann.items[sk()]||(ann.items[sk()]=[]);
 function annClearAll(){ann.items={}}
 const SC=()=>window.CRSC||1;
-function fitFrame(){const f=document.getElementById('frame');const W=innerWidth,H=innerHeight;const k=Math.min(W/1440,H/810);window.CRSC=k;f.style.transform=`translate(${(W-1440*k)/2}px,${(H-810*k)/2}px) scale(${k})`}
+function fitFrame(){const f=document.getElementById('frame');const vv=window.visualViewport;const W=Math.round((vv&&vv.width)||innerWidth),H=Math.round((vv&&vv.height)||innerHeight);const hint=document.getElementById('rotHint');if(hint)hint.hidden=!(W<H&&W<700);const k=Math.min(W/1440,H/810);window.CRSC=k;f.style.transform=`translate(${(W-1440*k)/2}px,${(H-810*k)/2}px) scale(${k})`}
 function sizeAnn(){const b=$('#slidebody');const d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(b.clientWidth*d);cv.height=Math.round(b.clientHeight*d);cx.setTransform(d,0,0,d,0,0)}
 function W(){return $('#slidebody').clientWidth}function H(){return $('#slidebody').clientHeight}
 function drawItem(it){const w=W(),h=H();cx.save();cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=cx.fillStyle=it.c;
@@ -313,7 +313,12 @@ function setRole(t){S.teacher=t;document.body.className=(t?'teacher':'student')+
   else if(!$('#annbar').hidden)buildAnnbar();
   const u=new URL(location.href);t?u.searchParams.delete('view'):u.searchParams.set('view','student');history.replaceState(null,'',u)}
 CR.boot=function(){
-  fitFrame();addEventListener('orientationchange',()=>setTimeout(()=>{fitFrame();sizeAnn();redraw()},200));
+  fitFrame();const refit=()=>{fitFrame();sizeAnn();redraw()};
+  const refitLater=()=>{refit();[100,350,800].forEach(t=>setTimeout(refit,t))};
+  addEventListener('orientationchange',refitLater);addEventListener('pageshow',refitLater);
+  if(window.visualViewport)visualViewport.addEventListener('resize',refitLater);
+  try{matchMedia('(orientation:landscape)').addEventListener('change',refitLater)}catch(e){}
+  addEventListener('pointerdown',function once(){removeEventListener('pointerdown',once,true);try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},true);
   $('#mic').innerHTML=I('mic');$('#cam').innerHTML=I('cam');$('#penBtn').innerHTML=I('pen');$('#toolsBtn').innerHTML=I('tools');$('#give').innerHTML=I('star')+'<span>Give star</span>';
   $$('.offtag').forEach(o=>o.innerHTML=I('cross'));
   $('#prev').onclick=()=>CR.go(S.i-1);$('#next').onclick=()=>CR.go(S.i+1);
