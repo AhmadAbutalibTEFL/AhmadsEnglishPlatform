@@ -3,8 +3,9 @@
 'use strict';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const rnd=n=>Math.floor(Math.random()*n);
+let CRand=()=>Math.random();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(CRand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=n=>Math.floor(CRand()*n);
 const MAXSTAR=5;
 const COLORS=['#e63946','#ff9f1c','#ffd60a','#2a9d4a','#1d9bf0','#7b2ff7','#ff6fb5','#8b5a2b','#1b1e3a'];
 
@@ -34,7 +35,7 @@ const sfx={good(){tone(660,.12);tone(880,.18,'sine',.15,.1)},bad(){tone(200,.2,'
 function say(w,lang){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang=lang||'en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2300)}
 function confetti(cv){const r=cv.parentNode.getBoundingClientRect();cv.width=r.width;cv.height=r.height;const x=cv.getContext('2d');
-  const P=Array.from({length:90},()=>({x:r.width/2,y:r.height*.45,vx:(Math.random()-.5)*12,vy:-Math.random()*13-3,c:COLORS[rnd(COLORS.length)],s:5+Math.random()*7,r:Math.random()*6}));
+  const P=Array.from({length:90},()=>({x:r.width/2,y:r.height*.45,vx:(Math.random()-.5)*12,vy:-Math.random()*13-3,c:COLORS[Math.floor(Math.random()*COLORS.length)],s:5+Math.random()*7,r:Math.random()*6}));
   let f=0;(function step(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++f<130&&cv.isConnected)requestAnimationFrame(step);else x.clearRect(0,0,cv.width,cv.height)})();sfx.star()}
 
 /* ---- state ---- */
@@ -98,7 +99,7 @@ const ST=['thumbs','heart','star','party','clap','medal','fire','sparkle','bulb'
 const itemsNow=()=>ann.items[sk()]||(ann.items[sk()]=[]);
 function annClearAll(){ann.items={}}
 const SC=()=>window.CRSC||1;
-function fitFrame(){const f=document.getElementById('frame');const vv=window.visualViewport;const W=Math.round((vv&&vv.width)||innerWidth),H=Math.round((vv&&vv.height)||innerHeight);const hint=document.getElementById('rotHint');if(hint)hint.hidden=!(W<H&&W<700);const k=Math.min(W/1440,H/810);window.CRSC=k;f.style.transform=`translate(${(W-1440*k)/2}px,${(H-810*k)/2}px) scale(${k})`}
+function fitFrame(){const f=document.getElementById('frame');const vv=window.visualViewport;const W=Math.round((vv&&vv.width)||innerWidth),H=Math.round((vv&&vv.height)||innerHeight);const hint=document.getElementById('rotHint');if(hint){if(!hint._c){hint._c=1;hint.onclick=()=>{hint._x=1;hint.hidden=true}}hint.hidden=!!hint._x||!(W<H&&W<700)}const k=Math.min(W/1440,H/810);window.CRSC=k;f.style.transform=`translate(${(W-1440*k)/2}px,${(H-810*k)/2}px) scale(${k})`}
 function sizeAnn(){const b=$('#slidebody');const d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(b.clientWidth*d);cv.height=Math.round(b.clientHeight*d);cx.setTransform(d,0,0,d,0,0)}
 function W(){return $('#slidebody').clientWidth}function H(){return $('#slidebody').clientHeight}
 function drawItem(it){const w=W(),h=H();cx.save();cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=cx.fillStyle=it.c;
@@ -216,7 +217,7 @@ CR.wheel=function(host,opts={}){
   function drawPointer(){draw();}
   function spin(){if(spinning||items.length<2)return;spinning=true;res.textContent='…';const n=items.length,a=2*Math.PI/n;const win=rnd(n);
     // pointer is at the top (-90deg). segment k centre angle = rot + k*a + a/2 must equal -PI/2 (mod 2PI)
-    let target=-Math.PI/2-(win*a+a/2+(Math.random()-.5)*a*.7);const cur=rot%(2*Math.PI);let delta=target-cur;while(delta<0)delta+=2*Math.PI;delta+=2*Math.PI*(4+rnd(3));
+    let target=-Math.PI/2-(win*a+a/2+(CRand()-.5)*a*.7);const cur=rot%(2*Math.PI);let delta=target-cur;while(delta<0)delta+=2*Math.PI;delta+=2*Math.PI*(4+rnd(3));
     const start=rot,dur=3600+rnd(1200),t0=performance.now();let lastSeg=-1;
     (function step(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3.2);rot=start+delta*e;draw();
       const seg=Math.floor((((-Math.PI/2-rot)%(2*Math.PI))+4*Math.PI)%(2*Math.PI)/a);if(seg!==lastSeg){lastSeg=seg;if(p<1)sfx.tick()}
@@ -258,7 +259,7 @@ function diceWidget(bd){
   function roll(){area.innerHTML='';const v=[1+rnd(6)];if(two)v.push(1+rnd(6));v.forEach(n=>{const d=mk(n);d.classList.add('roll');area.append(d)});out.textContent='= '+v.reduce((a,b)=>a+b,0);sfx.tick();setTimeout(sfx.good,300)}
   const bt=el('button','cta','Roll');bt.style.alignSelf='center';bt.onclick=roll;area.onclick=roll;
   const tg=el('button','tool','Two dice: off');tg.onclick=()=>{two=!two;tg.textContent='Two dice: '+(two?'on':'off');tg.classList.toggle('on',two);roll()};
-  const coin=el('div','coin','?');let flips=0;coin.onclick=()=>{flips++;coin.style.transform=`rotateY(${flips*900}deg)`;setTimeout(()=>{coin.textContent=Math.random()<.5?'Heads':'Tails';coin.style.fontSize='20px';sfx.good()},700)};
+  const coin=el('div','coin','?');let flips=0;coin.onclick=()=>{flips++;coin.style.transform=`rotateY(${flips*900}deg)`;setTimeout(()=>{coin.textContent=CRand()<.5?'Heads':'Tails';coin.style.fontSize='20px';sfx.good()},700)};
   area.append(mk(1));bd.append(area,out,bt,tg,el('div','hintline','Coin flip (tap)'),coin);
 }
 function scoreWidget(bd){const sb=el('div','sb');[['Teacher'],['Student']].forEach(([nm])=>{const d=el('div');const inp=el('input');inp.value=nm;inp.setAttribute('aria-label','name');const n=el('div','n','0');let v=0;const pm=el('div','pm');const m=el('button','','−'),p=el('button','','+');m.onclick=()=>{v=Math.max(0,v-1);n.textContent=v};p.onclick=()=>{v++;n.textContent=v;sfx.good()};pm.append(m,p);d.append(inp,n,pm);sb.append(d)});bd.append(sb)}
@@ -312,6 +313,7 @@ function setRole(t){S.teacher=t;document.body.className=(t?'teacher':'student')+
   if(!t){closeAllWidgets();if(spotEl)toggleSpot();if(curtain)toggleCurtain();if(laserOn)toggleLaser();$('#annbar').hidden||buildAnnbar()}
   else if(!$('#annbar').hidden)buildAnnbar();
   const u=new URL(location.href);t?u.searchParams.delete('view'):u.searchParams.set('view','student');history.replaceState(null,'',u)}
+CR.setRand=f=>{CRand=f};
 CR.boot=function(){
   fitFrame();const refit=()=>{fitFrame();sizeAnn();redraw()};
   const refitLater=()=>{refit();[100,350,800].forEach(t=>setTimeout(refit,t))};

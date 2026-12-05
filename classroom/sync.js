@@ -8,6 +8,11 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var origRandom=Math.random.bind(Math),seedState=null;
 function useSeed(s){seedState=(s==null)?null:(s>>>0)}
 Math.random=function(){if(seedState==null)return origRandom();seedState=(seedState+0x6D2B79F5)>>>0;var t=seedState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+/* content randomness (counts, shuffles, dice, wheel) comes from one stream seeded by the teacher's slide seed, so both screens draw the same values */
+var streamState=1;
+function streamSeed(s){streamState=(s>>>0)||1}
+function streamRand(){streamState=(streamState+0x6D2B79F5)>>>0;var t=streamState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+var evN=0,beatBad=0;
 var newSeed=function(){return Math.floor(origRandom()*4294967295)};
 /* synthetic pointer ids cannot be captured: ignore that error */
 ["setPointerCapture","releasePointerCapture"].forEach(function(n){var o=Element.prototype[n];Element.prototype[n]=function(){try{return o.apply(this,arguments)}catch(e){}}});
@@ -36,7 +41,7 @@ function onPtr(e){
     if(!pressed&&!CR.hover())return;
     m.d=pressed?1:0;pending=m;if(!pendT)pendT=setTimeout(flushMove,33);return}
   m.seed=newSeed();useSeed(m.seed);setTimeout(function(){useSeed(null)},0);
-  flushMove();send(m);
+  flushMove();send(m);evN++;
   if(e.type!=="pointermove")log.push(m);
   if(log.length>1500)log.shift();
 }
@@ -44,12 +49,12 @@ function onClick(e){
   if(!live||replaying||!e.isTrusted)return;
   var pt=pathOf(e.target);if(!pt)return;
   var F=frameRect(),k=sc();var m={t:"c",pt:pt,x:(e.clientX-F.left)/k,y:(e.clientY-F.top)/k,seed:newSeed()};useSeed(m.seed);setTimeout(function(){useSeed(null)},0);
-  flushMove();send(m);log.push(m);if(log.length>1500)log.shift();
+  flushMove();send(m);evN++;log.push(m);if(log.length>1500)log.shift();
 }
 function onInput(e){
   if(!live||replaying||!e.isTrusted)return;
   var pt=pathOf(e.target);if(!pt)return;
-  var m={t:"i",pt:pt,v:e.target.value};send(m);
+  var m={t:"i",pt:pt,v:e.target.value};send(m);evN++;
   for(var i=log.length-1;i>=0;i--){if(log[i].t==="i"&&JSON.stringify(log[i].pt)===JSON.stringify(pt)){log.splice(i,1);break}}
   log.push(m);
 }
@@ -74,7 +79,7 @@ function replay(m){
 /* ---- navigation, with a shared seed ---- */
 function wrapNav(){
   var goO=CR.go,setLessonO=CR.setLesson,remote=false,nest=false;
-  function seeded(fn){var s=newSeed();lastSeed=s;useSeed(s);try{fn()}finally{useSeed(null)};return s}
+  function seeded(fn){var s=newSeed();lastSeed=s;useSeed(s);streamSeed(s);CR.slideSeed=s;evN=0;try{fn()}finally{useSeed(null)};return s}
   CR.go=function(i){
     if(!live){return goO(i)}
     if(role==="student"&&!remote)return;
@@ -89,7 +94,7 @@ function wrapNav(){
     log.length=0;var s;nest=true;try{seeded(function(){setLessonO(n,slide)})}finally{nest=false}s=lastSeed;send({t:"lesson",L:n,i:CR.S.i,seed:s});
   };
   CR._remoteNav=function(m){remote=true;try{
-    useSeed(m.seed);lastSeed=m.seed;
+    useSeed(m.seed);streamSeed(m.seed);CR.slideSeed=m.seed;evN=0;lastSeed=m.seed;
     if(m.t==="lesson"||CR.S.L!==m.L){CR._lessonDirect(m.L,m.i)}else{goO(m.i)}
   }finally{useSeed(null);remote=false}};
   CR._lessonDirect=function(n,slide){setLessonO(n,slide)};
@@ -123,15 +128,16 @@ function wireLocal(){
 function handle(m){
   if(!m||m.from===role)return;
   if(m.t==="hello"&&role==="teacher"){window.CRVIDEO&&CRVIDEO.offer();window.CRLESSON&&CRLESSON.offer();
-    var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice()});return}
+    var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice(),n:evN});return}
   if(m.t==="state"&&role==="student"){
     CR._remoteNav({t:"lesson",L:m.L,i:m.i,seed:m.seed});
     var S2=CR.S;S2.stars=m.stars||0;S2.done=m.done||{};S2.studentDraw=!!m.sd;document.body.classList.toggle("sdraw",S2.studentDraw);
     CR.ann.items=m.ann||{};CR.renderStars();CR.redraw();
-    (m.log||[]).forEach(replay);lastAnn=snapAnn();return}
+    (m.log||[]).forEach(replay);evN=m.n||0;beatBad=0;lastAnn=snapAnn();return}
   if(m.from==="teacher"&&(m.t==="go"||m.t==="lesson")){CR._remoteNav(m);return}
-  if(m.t==="beat"&&role==="student"){if(CR.S.L!==m.L||CR.S.i!==m.i){CR._remoteNav({t:CR.S.L!==m.L?"lesson":"go",L:m.L,i:m.i,seed:m.seed==null?newSeed():m.seed})}return}
-  if(m.t==="p"||m.t==="c"||m.t==="i"){replay(m);if(role==="teacher"&&!(m.t==="p"&&m.e==="pointermove"))log.push(m);return}
+  if(m.t==="beat"&&role==="student"){if(CR.S.L===m.L&&CR.S.i===m.i&&m.n!=null&&m.n!==evN){if(++beatBad>=2){beatBad=0;send({t:"hello"})}}else beatBad=0;
+    if(CR.S.L!==m.L||CR.S.i!==m.i){CR._remoteNav({t:CR.S.L!==m.L?"lesson":"go",L:m.L,i:m.i,seed:m.seed==null?newSeed():m.seed})}return}
+  if(m.t==="p"||m.t==="c"||m.t==="i"){if(!(m.t==="p"&&m.e==="pointermove"))evN++;replay(m);if(role==="teacher"&&!(m.t==="p"&&m.e==="pointermove"))log.push(m);return}
   if(m.t==="s"){var st=$("#stage");if(st){var prev=replaying;replaying=true;st.scrollTop=m.top*st.scrollHeight;setTimeout(function(){replaying=prev},50)}return}
   if(m.t==="ann"){applyAnn(m);return}
   if(m.t==="misc"){CR.S.studentDraw=!!m.sd;document.body.classList.toggle("sdraw",CR.S.studentDraw);return}
@@ -160,7 +166,7 @@ function connect(){
     Object.keys(st).forEach(function(k){if(k.indexOf(other+"-")===0)on=true});
     var was=peerOnline;peerOnline=on;pill();window.CRVIDEO&&CRVIDEO.peer&&CRVIDEO.peer(on);
     if(on&&!was){
-      if(role==="teacher"){CR.toast("Student connected");window.CRVIDEO&&CRVIDEO.offer();window.CRLESSON&&CRLESSON.offer();var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice()})}
+      if(role==="teacher"){CR.toast("Student connected");window.CRVIDEO&&CRVIDEO.offer();window.CRLESSON&&CRLESSON.offer();var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice(),n:evN})}
       else CR.toast("Teacher connected")}
     if(!on&&was)CR.toast((role==="teacher"?"Student":"Teacher")+" left");
   });
@@ -170,7 +176,7 @@ function connect(){
   });
 }
 function start(r,ro){
-  room=r;role=ro;live=true;document.body.classList.add("inroom");
+  room=r;role=ro;live=true;CR.setRand(streamRand);CR.sSeed=streamSeed;document.body.classList.add("inroom");
   CR.setRole(role==="teacher");
   var u=new URL(location.href);u.searchParams.set("room",room);u.searchParams.set("role",role);u.searchParams.delete("view");history.replaceState(null,"",u);
   if(role==="teacher"){var cs=$("#camS");if(cs&&!$("#waitS")){var w=document.createElement("span");w.className="wait";w.id="waitS";w.textContent="Waiting for student…";cs.append(w)}
@@ -180,7 +186,7 @@ function start(r,ro){
   connect();pill();window.CRVIDEO&&CRVIDEO.start(role,room,send);window.CRLESSON&&CRLESSON.start(role,room,send);
   setInterval(watch,120);
   /* keep both screens on the same slide: the teacher repeats the position, the student follows it */
-  if(role==="teacher")setInterval(function(){if(live&&peerOnline){var S=CR.S;send({t:"beat",L:S.L,i:S.i,seed:lastSeed})}},1500);
+  if(role==="teacher")setInterval(function(){if(live&&peerOnline){var S=CR.S;send({t:"beat",L:S.L,i:S.i,seed:lastSeed,n:evN})}},1500);
   else{
     var ask=function(){if(live&&ch)send({t:"hello"})};
     document.addEventListener("visibilitychange",function(){if(!document.hidden)ask()});
