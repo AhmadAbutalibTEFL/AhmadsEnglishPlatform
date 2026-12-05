@@ -7,7 +7,7 @@
 <meta name="description" content="One-to-one English classroom demo: interactive slides, games, annotation tools, spinning wheel, timer and reward stars.">
 <meta name="theme-color" content="#5453EC">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="classroom.css?v=2">
+<link rel="stylesheet" href="classroom.css?v=3">
 </head>
 <body class="teacher">
 <div id="frame">
@@ -18,9 +18,13 @@
     <button class="lessonbtn" id="lessonBtn" aria-haspopup="dialog"><b id="lessonTitle">Lesson</b><span id="lessonSub"></span><i>▾</i></button>
   </div>
   <div class="stars" id="stars" aria-label="Stars earned"></div>
-  <div class="role" role="group" aria-label="View as">
-    <button id="rT" aria-pressed="true">Teacher</button>
-    <button id="rS" aria-pressed="false">Student</button>
+  <div class="topr">
+    <button class="livebtn" id="liveBtn" type="button">Go live</button>
+    <span class="livepill" id="livePill" hidden></span>
+    <div class="role" role="group" aria-label="View as">
+      <button id="rT" aria-pressed="true">Teacher</button>
+      <button id="rS" aria-pressed="false">Student</button>
+    </div>
   </div>
 </header>
 
@@ -58,8 +62,10 @@
 <div id="modal" class="modal" hidden></div>
 
 </div>
-<script src="classroom.js?v=2"></script>
-<script src="lessons.js?v=2"></script>
-<script>CR.boot();</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="sync.js?v=3"></script>
+<script src="classroom.js?v=3"></script>
+<script src="lessons.js?v=3"></script>
+<script>CR.boot();CRSYNC.init();</script>
 </body>
 </html>

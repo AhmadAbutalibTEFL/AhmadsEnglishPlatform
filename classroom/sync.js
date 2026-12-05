@@ -1,0 +1,203 @@
+/* Live sync: one teacher and one student see and use the same classroom.
+   Uses Supabase Realtime Broadcast only (no database tables). Messages are not stored. */
+(function(){
+"use strict";
+var SB_URL="https://crtxvqamgksiigfpmxvg.supabase.co",SB_KEY="sb_publishable_yzbx9HqvX-fodzJYbVZLnQ_sx8MS_lf";
+var $=function(s,r){return (r||document).querySelector(s)};
+/* ---- seeded random so both screens build identical slides ---- */
+var origRandom=Math.random.bind(Math),seedState=null;
+function useSeed(s){seedState=(s==null)?null:(s>>>0)}
+Math.random=function(){if(seedState==null)return origRandom();seedState=(seedState+0x6D2B79F5)>>>0;var t=seedState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+var newSeed=function(){return Math.floor(origRandom()*4294967295)};
+/* synthetic pointer ids cannot be captured: ignore that error */
+["setPointerCapture","releasePointerCapture"].forEach(function(n){var o=Element.prototype[n];Element.prototype[n]=function(){try{return o.apply(this,arguments)}catch(e){}}});
+
+var CR=null,ch=null,room=null,role=null,live=false,replaying=false,peerOnline=false,myId=Math.random().toString(36).slice(2,8);
+var log=[],lastSeed=null,lastAnn="",lastMisc="";
+var ROOTS={stage:"#stage",overlays:"#overlays",widgets:"#widgets"};
+function frameRect(){return $("#frame").getBoundingClientRect()}
+function sc(){return window.CRSC||1}
+function send(m){if(!live||!ch)return;m.from=role;try{ch.send({type:"broadcast",event:"m",payload:m})}catch(e){}}
+
+function pathOf(t){var n=t,idx=[];while(n&&n.parentElement){idx.push(Array.prototype.indexOf.call(n.parentElement.children,n));var pid=n.parentElement.id;for(var k in ROOTS){if(ROOTS[k]==="#"+pid)return{r:k,p:idx.reverse()}}n=n.parentElement}return null}
+function find(pt){var root=$(ROOTS[pt.r]);if(!root)return null;var n=root;for(var i=0;i<pt.p.length;i++){n=n.children[pt.p[i]];if(!n)return null}return n}
+
+/* ---- mirror taps, drags and typing inside the slide, tools and overlays ---- */
+var pending=null,pendT=null,pressed=false;
+function flushMove(){pendT=null;if(pending){send(pending);pending=null}}
+function onPtr(e){
+  if(!live||replaying||!e.isTrusted)return;
+  var pt=pathOf(e.target);if(!pt)return;
+  var F=frameRect(),k=sc();
+  var m={t:"p",e:e.type,pt:pt,x:(e.clientX-F.left)/k,y:(e.clientY-F.top)/k};
+  if(e.type==="pointerdown")pressed=true;
+  if(e.type==="pointerup"||e.type==="pointercancel")pressed=false;
+  if(e.type==="pointermove"){
+    if(!pressed&&!CR.hover())return;
+    m.d=pressed?1:0;pending=m;if(!pendT)pendT=setTimeout(flushMove,33);return}
+  m.seed=newSeed();useSeed(m.seed);setTimeout(function(){useSeed(null)},0);
+  flushMove();send(m);
+  if(e.type!=="pointermove")log.push(m);
+  if(log.length>1500)log.shift();
+}
+function onClick(e){
+  if(!live||replaying||!e.isTrusted)return;
+  var pt=pathOf(e.target);if(!pt)return;
+  var F=frameRect(),k=sc();var m={t:"c",pt:pt,x:(e.clientX-F.left)/k,y:(e.clientY-F.top)/k,seed:newSeed()};useSeed(m.seed);setTimeout(function(){useSeed(null)},0);
+  flushMove();send(m);log.push(m);if(log.length>1500)log.shift();
+}
+function onInput(e){
+  if(!live||replaying||!e.isTrusted)return;
+  var pt=pathOf(e.target);if(!pt)return;
+  var m={t:"i",pt:pt,v:e.target.value};send(m);
+  for(var i=log.length-1;i>=0;i--){if(log[i].t==="i"&&JSON.stringify(log[i].pt)===JSON.stringify(pt)){log.splice(i,1);break}}
+  log.push(m);
+}
+function onScroll(e){if(!live||replaying||e.target.id!=="stage")return;send({t:"s",top:e.target.scrollTop/(e.target.scrollHeight||1)})}
+function replay(m){
+  var prev=replaying;replaying=true;
+  try{
+    if(m.seed!=null)useSeed(m.seed);
+    var t=find(m.pt);if(!t)return;
+    if(m.t==="p"){
+      var F=frameRect(),k=sc();
+      t.dispatchEvent(new PointerEvent(m.e,{bubbles:true,cancelable:true,composed:true,pointerId:4242,pointerType:"mouse",isPrimary:true,button:0,buttons:(m.e==="pointerup"||m.e==="pointercancel"||(m.e==="pointermove"&&!m.d))?0:1,clientX:F.left+m.x*k,clientY:F.top+m.y*k}));
+    }else if(m.t==="c"){
+      var F2=frameRect(),k2=sc();t.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window,clientX:F2.left+(m.x||0)*k2,clientY:F2.top+(m.y||0)*k2}));
+    }else if(m.t==="i"){
+      t.value=m.v;t.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+  }catch(err){}
+  finally{useSeed(null);replaying=prev}
+}
+
+/* ---- navigation, with a shared seed ---- */
+function wrapNav(){
+  var goO=CR.go,setLessonO=CR.setLesson,remote=false,nest=false;
+  function seeded(fn){var s=newSeed();lastSeed=s;useSeed(s);try{fn()}finally{useSeed(null)};return s}
+  CR.go=function(i){
+    if(!live){return goO(i)}
+    if(role==="student"&&!remote)return;
+    if(role==="student"){return goO(i)}
+    if(nest)return goO(i);
+    log.length=0;var s=seeded(function(){goO(i)});send({t:"go",L:CR.S.L,i:CR.S.i,seed:s});
+  };
+  CR.setLesson=function(n,slide){
+    if(!live)return setLessonO(n,slide);
+    if(role==="student"&&!remote)return;
+    if(role==="student")return setLessonO(n,slide);
+    log.length=0;var s;nest=true;try{seeded(function(){setLessonO(n,slide)})}finally{nest=false}s=lastSeed;send({t:"lesson",L:n,i:CR.S.i,seed:s});
+  };
+  CR._remoteNav=function(m){remote=true;try{
+    useSeed(m.seed);lastSeed=m.seed;
+    if(m.t==="lesson"||CR.S.L!==m.L){CR._lessonDirect(m.L,m.i)}else{goO(m.i)}
+  }finally{useSeed(null);remote=false}};
+  CR._lessonDirect=function(n,slide){setLessonO(n,slide)};
+  CR._goDirect=goO;
+}
+
+/* ---- annotations, stars, student-draw flag: watched and sent as snapshots ---- */
+function snapAnn(){var A=CR.ann,key=CR.sk();return JSON.stringify({key:key,items:A.items[key]||[],cur:A.cur||null})}
+function watch(){
+  if(!live)return;
+  var a=snapAnn();
+  if(a!==lastAnn){lastAnn=a;var o=JSON.parse(a);send({t:"ann",key:o.key,items:o.items,cur:o.cur})}
+  var misc=JSON.stringify([CR.S.studentDraw]);
+  if(misc!==lastMisc){lastMisc=misc;send({t:"misc",sd:CR.S.studentDraw})}
+}
+function applyAnn(m){
+  var A=CR.ann;
+  A.items[m.key]=m.items||[];CR.rcur=m.cur;CR.rcurKey=m.key;
+  if(m.key===CR.sk()){lastAnn=snapAnn();CR.redraw()}
+}
+
+/* ---- laser, stars, tools ---- */
+function wireLocal(){
+  var give=$("#give");if(give)give.addEventListener("click",function(){if(live&&role==="teacher")send({t:"star"})},true);
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest(".tbtn[data-w]");
+    if(b&&live&&role==="teacher"&&e.isTrusted){var k=b.dataset.w;if(["wheel","timer","dice","score","light","zoom","slides","laser","spot","curtain"].indexOf(k)>=0)send({t:"tool",w:k})}
+  },true);
+}
+
+function handle(m){
+  if(!m||m.from===role)return;
+  if(m.t==="hello"&&role==="teacher"){
+    var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice()});return}
+  if(m.t==="state"&&role==="student"){
+    CR._remoteNav({t:"lesson",L:m.L,i:m.i,seed:m.seed});
+    var S2=CR.S;S2.stars=m.stars||0;S2.done=m.done||{};S2.studentDraw=!!m.sd;document.body.classList.toggle("sdraw",S2.studentDraw);
+    CR.ann.items=m.ann||{};CR.renderStars();CR.redraw();
+    (m.log||[]).forEach(replay);lastAnn=snapAnn();return}
+  if(m.from==="teacher"&&(m.t==="go"||m.t==="lesson")){CR._remoteNav(m);return}
+  if(m.t==="p"||m.t==="c"||m.t==="i"){replay(m);if(role==="teacher"&&!(m.t==="p"&&m.e==="pointermove"))log.push(m);return}
+  if(m.t==="s"){var st=$("#stage");if(st){var prev=replaying;replaying=true;st.scrollTop=m.top*st.scrollHeight;setTimeout(function(){replaying=prev},50)}return}
+  if(m.t==="ann"){applyAnn(m);return}
+  if(m.t==="misc"){CR.S.studentDraw=!!m.sd;document.body.classList.toggle("sdraw",CR.S.studentDraw);return}
+  if(m.t==="star"){CR.addStar();return}
+  if(m.t==="tool"&&role==="student"){CR.remoteTool(m.w);return}
+}
+
+/* ---- presence + UI ---- */
+function pill(){
+  var p=$("#livePill");if(!p)return;p.hidden=false;
+  var txt;p.className="livepill";
+  if(role==="teacher"){txt=peerOnline?"Live · student connected":"Live · waiting for student";p.classList.add(peerOnline?"on":"wait")}
+  else{txt=peerOnline?"Live · teacher connected":"Waiting for teacher…";p.classList.add(peerOnline?"on":"wait")}
+  p.textContent=txt;
+  var w=$("#waitS");if(role==="teacher"&&w)w.hidden=peerOnline;
+}
+function connect(){
+  var sb=window.supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:40}},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  ch=sb.channel("classroom-"+room,{config:{broadcast:{self:false,ack:false},presence:{key:role+"-"+myId}}});
+  ch.on("broadcast",{event:"m"},function(r){handle(r.payload)});
+  ch.on("presence",{event:"sync"},function(){
+    var st=ch.presenceState(),other=role==="teacher"?"student":"teacher",on=false;
+    Object.keys(st).forEach(function(k){if(k.indexOf(other+"-")===0)on=true});
+    var was=peerOnline;peerOnline=on;pill();
+    if(on&&!was){
+      if(role==="teacher"){CR.toast("Student connected");var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice()})}
+      else CR.toast("Teacher connected")}
+    if(!on&&was)CR.toast((role==="teacher"?"Student":"Teacher")+" left");
+  });
+  ch.subscribe(function(status){
+    if(status==="SUBSCRIBED"){ch.track({role:role,at:Date.now()});if(role==="student")send({t:"hello"});}
+    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){var p=$("#livePill");if(p){p.hidden=false;p.className="livepill wait";p.textContent="Reconnecting…"}}
+  });
+}
+function start(r,ro){
+  room=r;role=ro;live=true;document.body.classList.add("inroom");
+  CR.setRole(role==="teacher");
+  var u=new URL(location.href);u.searchParams.set("room",room);u.searchParams.set("role",role);u.searchParams.delete("view");history.replaceState(null,"",u);
+  if(role==="teacher"){var cs=$("#camS");if(cs&&!$("#waitS")){var w=document.createElement("span");w.className="wait";w.id="waitS";w.textContent="Waiting for student…";cs.append(w)}
+    $("#liveBtn").textContent="Invite student";
+    /* rebuild the current slide with a shared seed so both screens match */
+    CR._goDirect&&0;var S=CR.S;CR.go(S.i)}
+  connect();pill();
+  setInterval(watch,120);
+}
+var ALPHA="abcdefghjkmnpqrstuvwxyz23456789";
+function newRoom(){var a=new Uint8Array(10);crypto.getRandomValues(a);var s="";for(var i=0;i<10;i++)s+=ALPHA[a[i]%ALPHA.length];return s}
+function link(role){var u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("room",room);u.searchParams.set("role",role);return u.toString()}
+function inviteSheet(){
+  var s=CR.openModal('<h2>Invite your student <button aria-label="Close">✕</button></h2><div class="livebox"><small>Send this link. They open it in any browser on a phone, tablet or computer. No app and no account.</small><input id="stuLink" readonly><div class="row2"><button class="cta" id="cpy" type="button">Copy link</button><button class="tool" id="shr" type="button" style="display:none">Share…</button></div><small>The link works only for this class. Anyone who has it can join, so send it to your student only. Nothing is recorded or saved.</small></div>');
+  s.querySelector("h2 button").onclick=CR.closeModal2;
+  var inp=s.querySelector("#stuLink");inp.value=link("student");
+  s.querySelector("#cpy").onclick=function(){try{navigator.clipboard.writeText(inp.value).then(function(){CR.toast("Link copied")},function(){inp.select();document.execCommand("copy");CR.toast("Link copied")})}catch(e){inp.select();document.execCommand("copy");CR.toast("Link copied")}};
+  if(navigator.share){var b=s.querySelector("#shr");b.style.display="";b.textContent="Share…";b.onclick=function(){navigator.share({title:"Join my English class",url:inp.value}).catch(function(){})}}
+}
+function init(){
+  CR=window.CR;wrapNav();wireLocal();
+  ["pointerdown","pointermove","pointerup","pointercancel"].forEach(function(t){document.addEventListener(t,onPtr,true)});
+  document.addEventListener("click",onClick,true);document.addEventListener("input",onInput,true);document.addEventListener("scroll",onScroll,true);
+  var q=new URLSearchParams(location.search),r=q.get("room"),ro=q.get("role");
+  var btn=$("#liveBtn");
+  if(!window.supabase){if(btn)btn.hidden=true;return}
+  if(r&&/^[a-z0-9]{6,32}$/.test(r)){start(r,ro==="teacher"?"teacher":"student");if(role==="teacher")btn.onclick=inviteSheet;else btn.hidden=true}
+  else btn.onclick=function(){room=newRoom();start(room,"teacher");btn.onclick=inviteSheet;inviteSheet()};
+}
+window.CR_SYNC={useSeed:useSeed};
+Object.defineProperty(window,"CR_SYNC_READY",{value:true});
+/* CR is created later by classroom.js, so expose init through a stub object */
+window.CRSYNC={init:init};
+})();
