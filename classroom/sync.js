@@ -136,6 +136,7 @@ function handle(m){
   if(m.t==="misc"){CR.S.studentDraw=!!m.sd;document.body.classList.toggle("sdraw",CR.S.studentDraw);return}
   if(m.t==="star"){CR.addStar();return}
   if(m.t==="video"){window.CRVIDEO&&CRVIDEO.receive(m);return}
+  if(m.t==="vidend"){window.CRVIDEO&&CRVIDEO.stop();return}
   if(m.t==="tool"&&role==="student"){CR.remoteTool(m.w);return}
 }
 
@@ -155,7 +156,7 @@ function connect(){
   ch.on("presence",{event:"sync"},function(){
     var st=ch.presenceState(),other=role==="teacher"?"student":"teacher",on=false;
     Object.keys(st).forEach(function(k){if(k.indexOf(other+"-")===0)on=true});
-    var was=peerOnline;peerOnline=on;pill();
+    var was=peerOnline;peerOnline=on;pill();window.CRVIDEO&&CRVIDEO.peer&&CRVIDEO.peer(on);
     if(on&&!was){
       if(role==="teacher"){CR.toast("Student connected");window.CRVIDEO&&CRVIDEO.offer();var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice()})}
       else CR.toast("Teacher connected")}

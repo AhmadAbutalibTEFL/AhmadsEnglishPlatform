@@ -63,38 +63,79 @@ Deno.serve(async (req) => {
   const { data: ok, error } = await sb.rpc("is_admin");
   if (error || ok !== true) return json({ error: "Not allowed" }, 403);
 
+  let body: { room?: string; minutes?: number; end?: boolean; lookup?: boolean; booking_id?: string } = {};
+  try { body = await req.json(); } catch (_) { /* empty */ }
+  // Lessons around now from the BookMyClass schedule (same Supabase project). Uses the caller's own login,
+  // so row-level security applies: the teacher only sees their own confirmed bookings.
+  const { data: u } = await sb.auth.getUser();
+  const uid = u && u.user ? u.user.id : "";
+  const around = async (id?: string) => {
+    const now = Date.now();
+    let q = sb.from("bookings").select("id,student_name,starts_at,ends_at,status")
+      .eq("teacher_id", uid).eq("status", "confirmed")
+      .gte("starts_at", new Date(now - 15 * 60e3).toISOString()).lte("starts_at", new Date(now + 60 * 60e3).toISOString())
+      .order("starts_at");
+    if (id) q = q.eq("id", id);
+    const { data } = await q;
+    return (data || []).map((b: { id: string; student_name: string; starts_at: string; ends_at: string }) => ({
+      id: b.id, student: b.student_name, startsAt: b.starts_at,
+      minutes: Math.max(5, Math.min(120, Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60e3))),
+    }));
+  };
+  if (body.lookup === true) return json({ lessons: uid ? await around() : [] });
+
   const key = Deno.env.get("DAILY_API_KEY");
   if (!key) return json({ error: "Video is not set up yet" }, 503);
-  const H0 = { Authorization: "Bearer " + key };
-  const stop = await brake(fetch, H0, Date.now(), Deno.env.get("DAILY_ALLOW_PAID") === "true");
-  if (stop) return json(stop);
-  let body: { room?: string } = {};
-  try { body = await req.json(); } catch (_) { /* empty */ }
   const code = String(body.room || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 32);
   if (code.length < 6) return json({ error: "Bad room code" }, 400);
-
   const name = "class-" + code;
-  const exp = Math.floor(Date.now() / 1000) + 3 * 3600; // room and tokens expire after 3 hours
   const H = { Authorization: "Bearer " + key, "Content-Type": "application/json" };
+  // Teacher ends the video for everyone: deleting the room ejects both people at once.
+  if (body.end === true) {
+    await fetch("https://api.daily.co/v1/rooms/" + name, { method: "DELETE", headers: H });
+    return json({ ended: true });
+  }
+  const stop = await brake(fetch, { Authorization: "Bearer " + key }, Date.now(), Deno.env.get("DAILY_ALLOW_PAID") === "true");
+  if (stop) return json(stop);
+  // Lesson length in minutes (from the schedule, or picked 30/45/60 if no lesson matches). The room closes 5 minutes later: a short goodbye grace.
+  let minutes = Math.min(90, Math.max(15, Math.round(Number(body.minutes)) || 60));
+  if (body.booking_id) { // length comes from the schedule, checked here, never trusted from the browser
+    const [l] = await around(String(body.booking_id));
+    if (!l) return json({ error: "That lesson is not in the schedule window" }, 400);
+    minutes = l.minutes;
+  }
+  const GRACE = 5;
+  const exp = Math.floor(Date.now() / 1000) + (minutes + GRACE) * 60; // room and tokens expire here
   const cfg = { max_participants: 2, enable_recording: "off", enable_chat: false, exp, eject_at_room_exp: true };
   let r = await fetch("https://api.daily.co/v1/rooms", {
     method: "POST", headers: H, body: JSON.stringify({ name, privacy: "private", properties: cfg }),
   });
   if (!r.ok && r.status !== 400) return json({ error: "Daily error " + r.status }, 502);
   // 400 usually means the room already exists (teacher reloaded): reuse it
-  const room = r.ok ? await r.json() : await (await fetch("https://api.daily.co/v1/rooms/" + name, { headers: H })).json();
+  let room = r.ok ? await r.json() : await (await fetch("https://api.daily.co/v1/rooms/" + name, { headers: H })).json();
   if (!room || !room.url) return json({ error: "Could not create room" }, 502);
+  let roomExp = exp;
+  if (!r.ok) {
+    const old = room.config && room.config.exp;
+    if (old && old > Date.now() / 1000) roomExp = old; // reload during a lesson: keep the original end time
+    else { // an older, expired room with the same code: replace it
+      await fetch("https://api.daily.co/v1/rooms/" + name, { method: "DELETE", headers: H });
+      const r2 = await fetch("https://api.daily.co/v1/rooms", { method: "POST", headers: H, body: JSON.stringify({ name, privacy: "private", properties: cfg }) });
+      if (!r2.ok) return json({ error: "Daily error " + r2.status }, 502);
+      room = await r2.json();
+    }
+  }
 
   const tok = async (isOwner: boolean, user: string) => {
     const t = await fetch("https://api.daily.co/v1/meeting-tokens", {
       method: "POST", headers: H,
-      body: JSON.stringify({ properties: { room_name: name, is_owner: isOwner, user_name: user, exp, enable_recording: "off" } }),
+      body: JSON.stringify({ properties: { room_name: name, is_owner: isOwner, user_name: user, exp: roomExp, enable_recording: "off" } }),
     });
     if (!t.ok) throw new Error("token " + t.status);
     return (await t.json()).token as string;
   };
   try {
-    return json({ url: room.url, teacher: await tok(true, "teacher"), student: await tok(false, "student"), exp });
+    return json({ url: room.url, teacher: await tok(true, "teacher"), student: await tok(false, "student"), exp: roomExp, endsAt: roomExp - GRACE * 60 });
   } catch (e) {
     return json({ error: String(e) }, 502);
   }

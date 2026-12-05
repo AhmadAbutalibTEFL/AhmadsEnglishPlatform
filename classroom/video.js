@@ -4,7 +4,8 @@
 "use strict";
 var SB_URL="https://crtxvqamgksiigfpmxvg.supabase.co",SB_KEY="sb_publishable_yzbx9HqvX-fodzJYbVZLnQ_sx8MS_lf";
 var $=function(s){return document.querySelector(s)};
-var V={info:null,call:null,joined:false,role:null,sb:null};
+var DEFAULT_MIN=60; /* lesson length preselected for the teacher: change this one number (choices are 30/45/60) */
+var V={lessons:[],info:null,call:null,joined:false,role:null,sb:null,peerOn:false,full:null,exp:0,endsAt:0,warned:0,timer:null};
 function tile(role){return $(role==="teacher"?"#camT":"#camS")}
 function note(t){var n=$("#vidNote");if(!n)return;n.textContent=t||"";n.hidden=!t}
 function ensureUi(){
@@ -35,6 +36,7 @@ function join(){
   try{
     V.call=window.DailyIframe.createCallObject({subscribeToTracksAutomatically:true});
     ["participant-joined","participant-updated","participant-left","track-started","track-stopped"].forEach(function(e){V.call.on(e,refresh)});
+    V.call.on("left-meeting",function(){if(V.call&&V.exp&&Date.now()/1000>=V.exp-2)clearCall()});
     V.call.on("error",function(){note("Video problem. Reload the page to try again.");V.joined=false});
     V.call.on("camera-error",function(){CR.toast("Camera or mic is blocked. Allow it in your browser, then tap the button again.");$("#vidBtn").hidden=false;V.joined=false;try{V.call.destroy()}catch(e){}});
     V.call.join({url:V.info.url,token:V.info.token,userName:V.role,startVideoOff:false,startAudioOff:false}).then(refresh,function(){note("Could not join video");V.joined=false;$("#vidBtn").hidden=false});
@@ -48,24 +50,94 @@ function wireButtons(){
 /* Student side: token arrives from the teacher */
 V.receive=function(m){
   if(V.role!=="student"||!m||!m.url||!m.token)return;
+  if(V.joined)return;
   V.info={url:m.url,token:m.token};ensureUi();$("#vidBtn").hidden=false;note("");
+  if(m.exp)startClock(m.exp,m.endsAt||m.exp-300);
 };
-/* Teacher side: ask the function for a room, then offer it to the student */
+/* Lesson clock: both sides get a gentle heads-up, then Daily itself closes the room at exp */
+function clearCall(){
+  if(V.timer){clearInterval(V.timer);V.timer=null}
+  if(V.call){try{V.call.leave()}catch(e){}try{V.call.destroy()}catch(e){}V.call=null}
+  V.joined=false;V.info=null;V.full=null;V.exp=0;V.endsAt=0;V.warned=0;
+  setVideo("teacher",null);setVideo("student",null);
+  var b=$("#vidBtn");if(b)b.hidden=true;var e=$("#vidEnd");if(e)e.hidden=true;
+  refreshTeacherUi();
+}
+function startClock(exp,endsAt){
+  V.exp=exp;V.endsAt=endsAt;V.warned=0;if(V.timer)clearInterval(V.timer);
+  V.timer=setInterval(function(){
+    var n=Date.now()/1000;
+    if(n>=V.exp){note("Video lesson ended");setTimeout(function(){note("")},5000);clearCall();return}
+    if(n>=V.endsAt&&V.warned<2){V.warned=2;CR.toast("Lesson time is up. Time to say goodbye, video closes in a few minutes.")}
+    else if(n>=V.endsAt-300&&V.warned<1){V.warned=1;CR.toast("About 5 minutes left in the video lesson")}
+  },1000);
+}
+/* Teacher side: nothing exists until the teacher starts a video lesson with the student present */
+function lessonText(l){return l.minutes+" min lesson + 5 extra"}
+function ensureTeacherUi(){
+  if($("#vidStart")||V.role!=="teacher")return;var m=tile("teacher");if(!m)return;
+  var st=document.createElement("button");st.id="vidStart";st.className="vidbtn";st.type="button";st.hidden=true;st.textContent="Start video lesson";
+  var pk=document.createElement("div");pk.id="vidPick";pk.className="vidpick";pk.hidden=true;
+  var en=document.createElement("button");en.id="vidEnd";en.className="vidend";en.type="button";en.hidden=true;en.textContent="End video";
+  st.onclick=function(){onStart()};
+  en.onclick=function(){endAll()};
+  m.append(st,pk,en);
+}
+function refreshTeacherUi(){
+  if(V.role!=="teacher")return;ensureTeacherUi();var st=$("#vidStart"),pk=$("#vidPick");if(!st)return;
+  var active=!!V.full;st.hidden=active||!V.peerOn||!V.canStart;if(st.hidden&&pk)pk.hidden=true;
+  if(!st.hidden){var L=V.lessons||[];st.textContent=L.length===1?"Start video · "+(L[0].student||"lesson")+", "+lessonText(L[0]):"Start video lesson"}
+}
+/* Ask the schedule (BookMyClass bookings) which lesson is on now: starting from 15 min ago to 60 min ahead */
+function lookup(){
+  if(!V.sb)return Promise.resolve([]);
+  return V.sb.functions.invoke("daily-room",{body:{lookup:true}}).then(function(r){V.lessons=(r.data&&r.data.lessons)||[];refreshTeacherUi();return V.lessons},function(){V.lessons=[];return[]});
+}
+function pickRow(pk,text,fn,on){var o=document.createElement("button");o.type="button";o.textContent=text;if(on)o.className="on";o.onclick=fn;pk.append(o)}
+function onStart(){
+  var pk=$("#vidPick");if(!pk.hidden){pk.hidden=true;return}
+  note("Checking your schedule…");
+  lookup().then(function(L){
+    note("");
+    if(L.length===1){begin({booking_id:L[0].id,minutes:L[0].minutes});return}
+    pk.textContent="";var lab=document.createElement("span");
+    if(L.length>1){lab.textContent="Which lesson?";pk.append(lab);
+      L.forEach(function(l){var t=new Date(l.startsAt);var hm=("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2);
+        pickRow(pk,hm+" "+(l.student||"")+" · "+lessonText(l),function(){begin({booking_id:l.id,minutes:l.minutes})})})}
+    else{lab.textContent="No lesson found. Length:";pk.append(lab);
+      [30,45,60].forEach(function(mn){pickRow(pk,mn+" min",function(){begin({minutes:mn})},mn===DEFAULT_MIN)})}
+    pk.hidden=false;
+  });
+}
+function begin(opts){
+  if(V.full||!V.peerOn)return;$("#vidPick").hidden=true;$("#vidStart").hidden=true;note("Starting video…");
+  V.sb.functions.invoke("daily-room",{body:{room:V.room,minutes:opts.minutes,booking_id:opts.booking_id}}).then(function(res){
+    var d=res.data;
+    if(d&&d.limit){note(d.message||"Free video minutes are used up for this month");return}
+    if(res.error||!d||!d.url){note("Video is not set up yet");refreshTeacherUi();return}
+    V.full=d;V.info={url:d.url,token:d.teacher};note("");
+    startClock(d.exp,d.endsAt);$("#vidEnd").hidden=false;V.offer();join();
+  },function(){note("Video is not available");refreshTeacherUi()});
+}
+function endAll(){
+  var room=V.room;V.send&&V.send({t:"vidend"});
+  V.sb&&V.sb.functions.invoke("daily-room",{body:{room:room,end:true}}).then(function(){},function(){});
+  clearCall();note("Video ended");setTimeout(function(){note("")},3000);
+}
 V.start=function(role,room,send){
-  V.role=role;V.send=send;ensureUi();wireButtons();
+  V.role=role;V.send=send;V.room=room;ensureUi();wireButtons();
   if(role!=="teacher")return;
   if(!window.supabase){return}
   V.sb=window.supabase.createClient(SB_URL,SB_KEY);
   V.sb.auth.getSession().then(function(r){
     var s=r&&r.data&&r.data.session;
     if(!s){note("Sign in on the account page to turn on video");return}
-    V.sb.functions.invoke("daily-room",{body:{room:room}}).then(function(res){
-      if(res.data&&res.data.limit){note(res.data.message||"Free video minutes are used up for this month");return}
-      if(res.error||!res.data||!res.data.url){note("Video is not set up yet");return}
-      V.full=res.data;V.info={url:res.data.url,token:res.data.teacher};$("#vidBtn").hidden=false;V.offer();
-    });
+    V.canStart=true;refreshTeacherUi();lookup();
   });
 };
-V.offer=function(){if(V.full&&V.send)V.send({t:"video",url:V.full.url,token:V.full.student})};
+/* Called by the live channel when the other person comes or goes */
+V.peer=function(on){V.peerOn=!!on;refreshTeacherUi();if(on&&V.canStart)lookup()};
+V.offer=function(){if(V.full&&V.send)V.send({t:"video",url:V.full.url,token:V.full.student,exp:V.full.exp,endsAt:V.full.endsAt})};
+V.stop=function(){if(V.role==="student"){clearCall();note("The teacher ended the video")}};
 window.CRVIDEO=V;
 })();

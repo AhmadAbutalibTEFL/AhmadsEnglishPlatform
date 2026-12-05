@@ -416,3 +416,11 @@ body.inroom.student #prev,body.inroom.student #next,body.inroom.student .dots bu
 .cam .name,.cam .offtag{z-index:2}
 .vidbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,40px);z-index:3;background:#fff;color:#2a2a8a;font-weight:700;font-size:13px;border-radius:999px;padding:8px 14px}
 .vidnote{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.45);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+
+.vidpick{position:absolute;left:50%;top:50%;transform:translate(-50%,36px);z-index:4;display:flex;gap:6px;align-items:center;background:#fff;border-radius:999px;padding:6px 10px;font-size:12px;color:#2a2a8a}
+.vidpick span{font-weight:700;margin-right:2px}.vidpick button{border:1px solid #5453EC;background:#fff;color:#5453EC;border-radius:999px;padding:4px 10px;font-weight:700;font-size:12px}.vidpick button.on{background:#5453EC;color:#fff}
+.vidend{position:absolute;right:8px;top:8px;z-index:4;background:#c0392b;color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px}
+.vidpick{flex-wrap:wrap;justify-content:center;border-radius:16px;width:max-content;max-width:92%;box-sizing:border-box}
+.vidpick span,.vidpick button,.vidbtn{white-space:nowrap}
+.vidpick span{flex-basis:100%;text-align:center}
+.vidpick[hidden],.vidend[hidden],.vidbtn[hidden],.vidnote[hidden]{display:none!important}

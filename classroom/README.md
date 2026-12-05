@@ -16,3 +16,8 @@ Teacher link for reconnecting: `?room=CODE&role=teacher`.
 3. Deploy `supabase/functions/daily-room` (admin only, creates a private room that expires after 3 hours, max 2 people, recording off).
 4. Teacher signs in on the account page, opens the classroom, taps Go live. Both people tap "Turn on camera and mic".
 Until then the camera tiles stay as placeholders and nothing else changes.
+
+### Video rules (usage caps)
+- No Daily room exists until the teacher taps **Start video** while the student is in the classroom. The student cannot start video.
+- Length comes from the BookMyClass schedule: the function reads the teacher's confirmed `bookings` starting from 15 minutes ago to 60 minutes ahead and uses `ends_at - starts_at`, plus 5 minutes goodbye grace. One match is used straight away, several let the teacher tap one, none shows a 30/45/60 picker (preselected length: `DEFAULT_MIN` at the top of `video.js`).
+- Both sides get a toast 5 minutes before the lesson end and at the end. Daily closes the room itself at the end of the grace time. The teacher can tap **End video** to close it for both at once.
