@@ -177,7 +177,7 @@ function connect(){
   });
 }
 function start(r,ro){
-  room=r;role=ro;live=true;CR.setRand(streamRand);CR.sSeed=streamSeed;document.body.classList.add("inroom");
+  room=r;role=ro;live=true;CR.setRand(streamRand);CR.sSeed=streamSeed;document.body.classList.add("inroom");document.body.classList.add(ro==="student"?"as-student":"as-teacher");
   CR.setRole(role==="teacher");
   var u=new URL(location.href);u.searchParams.set("room",room);u.searchParams.set("role",role);u.searchParams.delete("view");history.replaceState(null,"",u);
   if(role==="teacher"){var cs=$("#camS");if(cs&&!$("#waitS")){var w=document.createElement("span");w.className="wait";w.id="waitS";w.textContent="Waiting for student…";cs.append(w)}
