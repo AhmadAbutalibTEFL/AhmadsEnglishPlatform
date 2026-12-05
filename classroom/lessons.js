@@ -1,0 +1,305 @@
+/* Activity builders + four demo lessons (different ages and levels). */
+(function(){
+'use strict';
+const {S,$,$$,el,I,pic,loadImg,shuffle,rnd,say,sfx,toast,confetti,COLORS,MAXSTAR,complete}=Object.assign({},window.CR,{complete:window.CR.complete});
+const CR=window.CR,B=CR.builders;
+const W=(w)=>w; 
+const prompt=(st,small,html)=>st.append(el('div','prompt',`<small>${small}</small>${html}`));
+const fb=(cls,html)=>{const o=el('div','ok '+cls||'');o.innerHTML=html||'';return o};
+const shake=x=>{x.classList.add('shake');setTimeout(()=>x.classList.remove('shake'),400)};
+const pickPal=(onPick,extra)=>{const p=el('div','palette');COLORS.forEach((c,i)=>{const b=el('button','sw'+(i===0?' on':''));b.style.background=c;b.setAttribute('aria-label','colour '+(i+1));b.onclick=()=>{$$('.sw',p).forEach(x=>x.classList.remove('on'));b.classList.add('on');onPick(c);sfx.tap()};p.append(b)});if(extra)extra(p);onPick(COLORS[0]);return p};
+
+/* intro */
+B.intro=(st,idx,d)=>{
+  st.append(el('div','hero',`<h1>${d.h}</h1><p>${d.p}</p>`));
+  const g=el('div','vocab');
+  d.cards.forEach(k=>{const w=typeof k==='string'?k:k[1],key=typeof k==='string'?k:k[0];const b=el('button','vcard',`${pic(key)}<span>${w}</span>`);b.onclick=()=>{say(w);sfx.tap();b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')};g.append(b)});
+  st.append(g);
+};
+/* flashcards */
+B.flash=(st,idx,d)=>{
+  prompt(st,'Flashcards'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);
+  let i=0;const seen=new Set();
+  const fc=el('div','fc'),card=el('div','fcard');fc.append(card);
+  const nav=el('div','fcnav');const p=el('button','tool','←'),n=el('button','tool','→'),sp=el('button','tool',I('speaker')+' Listen'),cnt=el('span','hintline','');nav.append(p,sp,n,cnt);
+  const show=()=>{const c=d.cards[i];card.classList.remove('flip');card.innerHTML=`<div class="front">${pic(c.k)}<span class="hintline">Tap the card</span></div><div class="back"><div class="w">${c.w}</div><div class="ex">${c.ex||''}</div></div>`;cnt.textContent=(i+1)+' / '+d.cards.length;seen.add(i);if(seen.size===d.cards.length)complete(idx)};
+  card.onclick=()=>{card.classList.toggle('flip');if(card.classList.contains('flip'))say(d.cards[i].w);sfx.tap()};
+  sp.onclick=()=>say(d.cards[i].w+(d.cards[i].ex?'. '+d.cards[i].ex:''));
+  p.onclick=()=>{i=(i+d.cards.length-1)%d.cards.length;show()};n.onclick=()=>{i=(i+1)%d.cards.length;show()};
+  st.append(fc,nav);show();
+};
+/* drag to word */
+B.dragmatch=(st,idx,d)=>{
+  prompt(st,'Drag and drop',d.prompt);
+  const tg=el('div','targets');tg.dataset.z='';
+  d.items.forEach(([k,w])=>{const z=el('div','drop',`<span>${w}</span>`);z.dataset.zone=1;z.dataset.w=w;tg.append(z)});
+  const tray=el('div','row tray');let done=0;const ok=fb('');
+  shuffle(d.items).forEach(([k,w])=>{const c=el('div','chip',pic(k));c.dataset.w=w;tray.append(c);
+    CR.makeDrag(c,st,(ch,z)=>!z.classList.contains('full')&&z.dataset.w===ch.dataset.w,(ch,z)=>{z.prepend(ch);ch.dataset.locked=1;ch.style.transform='';z.classList.add('full');if(++done===d.items.length){ok.textContent='All matched!';complete(idx)}})});
+  st.append(tg,tray,ok);
+};
+/* sort into 2 buckets */
+B.sort=(st,idx,d)=>{
+  prompt(st,'Sort it'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);
+  const tg=el('div','targets');d.cats.forEach(c=>{const z=el('div','drop bucket',`<div class="bl">${c}</div><div class="stack"></div>`);z.dataset.zone=1;z.dataset.cat=c;tg.append(z)});
+  const tray=el('div','row tray');let done=0;const ok=fb('');
+  shuffle(d.items).forEach(([k,cat,w])=>{const c=el('div','chip',pic(k)+(w?`<span style="font-size:14px">${w}</span>`:''));c.dataset.cat=cat;c.dataset.w=w||k;tray.append(c);
+    CR.makeDrag(c,st,(ch,z)=>z.dataset.cat===ch.dataset.cat,(ch,z)=>{$('.stack',z).append(ch);ch.dataset.locked=1;ch.style.transform='';if(++done===d.items.length){ok.textContent='Sorted!';complete(idx)}})});
+  st.append(tg,tray,ok);
+};
+/* match pairs */
+B.pairs=(st,idx,d)=>{
+  prompt(st,'Match the pairs',d.prompt);
+  const m=el('div','match'),L=el('div','col'),R=el('div','col');
+  shuffle(d.items).forEach(([k,w])=>{const b=el('button','mbtn',w);b.dataset.k=w;L.append(b)});
+  shuffle(d.items).forEach(([k,w])=>{const b=el('button','mbtn',pic(k));b.dataset.k=w;R.append(b)});
+  m.append(L,R);const ok=fb('');st.append(m,ok);
+  let sel=null,n=0;const pc=['#2a9d4a','#1d9bf0','#ff9f1c','#7b2ff7','#ff6fb5'];
+  m.addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(!b||b.classList.contains('done'))return;
+    if(b.parentNode===L)say(b.dataset.k);
+    if(!sel||sel.parentNode===b.parentNode){if(sel)sel.classList.remove('sel');sel=b;b.classList.add('sel');sfx.tap();return}
+    if(sel.dataset.k===b.dataset.k){const c=pc[n++];[sel,b].forEach(x=>{x.classList.remove('sel');x.classList.add('done');x.style.borderColor=c;x.style.background='color-mix(in srgb,'+c+' 18%,transparent)'});sel=null;sfx.good();if(n===d.items.length){ok.textContent='Perfect match!';complete(idx)}}
+    else{sfx.bad();const a=sel;sel=null;[a,b].forEach(x=>{x.classList.remove('sel');shake(x)})}});
+};
+/* circle */
+B.circle=(st,idx,d)=>{
+  prompt(st,'Circle',d.prompt);
+  const g=el('div','items');
+  shuffle(d.items).forEach(([k,r])=>{const b=el('button','item',pic(k));b.dataset.r=r;b.onclick=()=>{b.classList.toggle('on');sfx.tap()};g.append(b)});
+  const ok=fb(''),cta=el('button','cta','Check');
+  cta.onclick=()=>{const bad=$$('.item',g).filter(b=>(b.dataset.r==='1')!==b.classList.contains('on'));
+    if(!bad.length){ok.className='ok';ok.textContent=d.good;sfx.good();complete(idx)}else{ok.className='ok bad';ok.textContent='Almost! Look again.';sfx.bad();bad.forEach(shake)}};
+  st.append(g,cta,ok);
+};
+/* multiple choice (one or more questions) */
+B.mcq=(st,idx,d)=>{
+  prompt(st,'Tick the answer'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);
+  const wrap=el('div','q');
+  d.qs.forEach(q=>{const box=el('div','q',`<h3>${q.q}</h3>${q.k?pic(q.k,'qpic'):''}`);const ops=el('div','opts');
+    shuffle(q.o.map((t,i)=>[t,i])).forEach(([t,i])=>{const b=el('button','opt',`<span class="box"></span><span>${t}</span>`);b.dataset.c=i===q.a?1:0;
+      b.onclick=()=>{$$('.opt',ops).forEach(x=>{x.classList.remove('on','wrong');x.firstChild.textContent=''});b.classList.add('on');b.firstChild.textContent='✓';sfx.tap()};ops.append(b)});
+    box.append(ops);wrap.append(box)});
+  const ok=fb(''),cta=el('button','cta','Check');
+  cta.onclick=()=>{let all=true;$$('.opts',wrap).forEach(ops=>{const on=$('.opt.on',ops);if(!on||on.dataset.c!=='1'){all=false;if(on){on.classList.add('wrong');shake(on)}}else on.classList.add('right')});
+    if(all){ok.className='ok';ok.textContent='All correct!';sfx.good();complete(idx)}else{ok.className='ok bad';ok.textContent='Try again: pick one answer for each question.';sfx.bad()}};
+  st.append(wrap,cta,ok);
+};
+/* true / false */
+B.tf=(st,idx,d)=>{
+  prompt(st,'True or false?'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);
+  const g=el('div','q');
+  d.items.forEach(([t,a,k])=>{const r=el('div','tfrow',`${k?pic(k):''}<span class="s">${t}</span>`);const b=el('div','b');
+    [['T','True',true],['F','False',false]].forEach(([l,n,v])=>{const x=el('button','tfb',n==='True'?'✓':'✗');x.setAttribute('aria-label',n);x.dataset.v=v?1:0;x.onclick=()=>{$$('.tfb',b).forEach(y=>y.classList.remove('on'));x.classList.add('on');r.dataset.a=v?1:0;sfx.tap()};b.append(x)});
+    r.dataset.ok=a?1:0;r.append(b);g.append(r)});
+  const ok=fb(''),cta=el('button','cta','Check');
+  cta.onclick=()=>{let all=true;$$('.tfrow',g).forEach(r=>{r.classList.remove('right','wrongrow');if(r.dataset.a===r.dataset.ok)r.classList.add('right');else{all=false;if(r.dataset.a!==undefined)r.classList.add('wrongrow')}});
+    if(all){ok.className='ok';ok.textContent='All correct!';sfx.good();complete(idx)}else{ok.className='ok bad';ok.textContent='Check the red ones and answer all of them.';sfx.bad()}};
+  st.append(g,cta,ok);
+};
+/* colour an animal: tap to fill an area (flood fill on a royalty-free picture) */
+B.colour=(st,idx,d)=>{
+  prompt(st,'Colour',d.prompt);
+  let cur=COLORS[0],name=d.animals[0],filled=0;
+  const cb=el('div','colorbox');const cv=el('canvas');cb.append(cv);const g=cv.getContext('2d',{willReadFrequently:true});
+  const load=()=>{filled=0;loadImg(`img/animals/${name}.png`,im=>{const s=Math.min(1.6,360/im.naturalWidth);cv.width=Math.round(im.naturalWidth*s);cv.height=Math.round(im.naturalHeight*s);g.clearRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height)})};
+  const pal=pickPal(c=>cur=c);
+  const ap=el('div','animalpick');d.animals.forEach(a=>{const b=el('button',a===name?'on':'',pic(a));b.onclick=()=>{name=a;$$('button',ap).forEach(x=>x.classList.toggle('on',x===b));load()};ap.append(b)});
+  const ok=fb('');
+  cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)*cv.width/r.width),y=Math.floor((e.clientY-r.top)*cv.height/r.height);
+    if(fill(x,y,cur)){sfx.good();if(++filled>=3){ok.textContent='Beautiful colours!';complete(idx)}}else{sfx.bad()}});
+  function fill(sx,sy,hex){const w=cv.width,h=cv.height,im=g.getImageData(0,0,w,h),dt=im.data;const i0=(sy*w+sx)*4;const r0=dt[i0],g0=dt[i0+1],b0=dt[i0+2],a0=dt[i0+3];
+    if(a0<40||(r0+g0+b0)/3<55)return false;const nr=parseInt(hex.slice(1,3),16),ng=parseInt(hex.slice(3,5),16),nb=parseInt(hex.slice(5,7),16);if(Math.abs(r0-nr)+Math.abs(g0-ng)+Math.abs(b0-nb)<20)return false;
+    const tol=70,seen=new Uint8Array(w*h),stack=[sx,sy];const match=i=>dt[i+3]>40&&Math.abs(dt[i]-r0)+Math.abs(dt[i+1]-g0)+Math.abs(dt[i+2]-b0)<tol;
+    while(stack.length){const y=stack.pop(),x=stack.pop();if(x<0||y<0||x>=w||y>=h)continue;const p=y*w+x;if(seen[p])continue;const i=p*4;if(!match(i))continue;seen[p]=1;
+      const lum=(dt[i]+dt[i+1]+dt[i+2])/3/Math.max(1,(r0+g0+b0)/3);const f=Math.max(.75,Math.min(1.15,lum));dt[i]=Math.min(255,nr*f);dt[i+1]=Math.min(255,ng*f);dt[i+2]=Math.min(255,nb*f);stack.push(x+1,y,x-1,y,x,y+1,x,y-1)}
+    for(let p=0;p<w*h;p++){if(seen[p])continue;const x=p%w,y=(p/w)|0;let near=false;if(x>0&&seen[p-1])near=true;else if(x<w-1&&seen[p+1])near=true;else if(y>0&&seen[p-w])near=true;else if(y<h-1&&seen[p+w])near=true;
+      if(near&&dt[p*4+3]>40&&(dt[p*4]+dt[p*4+1]+dt[p*4+2])/3>=55){const i=p*4;dt[i]=(dt[i]+nr)/2;dt[i+1]=(dt[i+1]+ng)/2;dt[i+2]=(dt[i+2]+nb)/2}}
+    g.putImageData(im,0,0);return true}
+  st.append(pal,ap,cb,ok);load();
+};
+/* free draw */
+B.draw=(st,idx,d)=>{
+  prompt(st,'Draw',d.prompt);
+  let col=COLORS[0],size=10,erase=false,strokes=0,drawing=false,last;
+  const cw=el('div','canvaswrap'),cv=el('canvas'),hint=el('div','hint',d.hint||'Use your finger or the mouse');cw.append(cv,hint);const g=cv.getContext('2d');
+  const fit=()=>{const r=cw.getBoundingClientRect();if(!r.width)return;const dp=Math.min(devicePixelRatio||1,2);let tmp;if(cv.width){tmp=document.createElement('canvas');tmp.width=cv.width;tmp.height=cv.height;tmp.getContext('2d').drawImage(cv,0,0)}cv.width=Math.round(r.width*dp);cv.height=Math.round(r.height*dp);g.setTransform(dp,0,0,dp,0,0);g.lineCap=g.lineJoin='round';if(tmp)g.drawImage(tmp,0,0,r.width,r.height)};
+  const pal=pickPal(c=>{col=c;erase=false;const e=$('#eraserBtn',st);e&&e.classList.remove('on')},p=>{
+    [['S',5],['M',10],['L',20]].forEach(([t,s])=>{const b=el('button','tool'+(s===10?' on':''),t);b.dataset.s=s;b.onclick=()=>{size=s;$$('.tool[data-s]',p).forEach(x=>x.classList.toggle('on',x===b))};p.append(b)});
+    const er=el('button','tool',I('eraser'));er.id='eraserBtn';er.setAttribute('aria-label','Eraser');er.onclick=()=>{erase=!erase;er.classList.toggle('on',erase)};
+    const cl=el('button','tool',I('trash'));cl.setAttribute('aria-label','Clear');cl.onclick=()=>{g.clearRect(0,0,cv.width,cv.height);hint.style.display='';strokes=0};p.append(er,cl)});
+  const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);hint.style.display='none';last=pt(e);g.globalCompositeOperation=erase?'destination-out':'source-over';g.fillStyle=col;g.beginPath();g.arc(last.x,last.y,(erase?size*2.5:size)/2,0,7);g.fill();e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);g.globalCompositeOperation=erase?'destination-out':'source-over';g.strokeStyle=col;g.lineWidth=erase?size*2.5:size;g.beginPath();g.moveTo(last.x,last.y);g.lineTo(p.x,p.y);g.stroke();last=p});
+  const up=()=>{if(!drawing)return;drawing=false;strokes++;if(strokes>=3&&!erase)complete(idx)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  st.append(pal,cw);const ro=new ResizeObserver(fit);ro.observe(cw);CR.onLeave(()=>ro.disconnect());
+};
+/* count */
+B.count=(st,idx,d)=>{
+  prompt(st,'Count',d.prompt);let round=0,right=0;const box=el('div','countbox'),nb=el('div','numbtns'),ok=fb('');
+  const next=()=>{const n=2+rnd(6);box.innerHTML='';for(let k=0;k<n;k++)box.insertAdjacentHTML('beforeend',pic(d.k));nb.innerHTML='';for(let v=1;v<=8;v++){const b=el('button','numbtn',v);b.onclick=()=>{if(v===n){b.classList.add('good');say(String(n));sfx.good();right++;ok.textContent=right+' of '+d.rounds;if(++round>=d.rounds){ok.textContent='Great counting!';complete(idx)}else setTimeout(next,700)}else{shake(b);sfx.bad()}};nb.append(b)}};
+  st.append(box,nb,ok);next();
+};
+/* balloon pop */
+B.balloons=(st,idx,d)=>{
+  const pr=el('div','prompt','<small>Game</small><span id="bq"></span>');const sky=el('div','sky');const ok=fb('');st.append(pr,sky,ok);
+  let round=0,target,words=shuffle(d.words),alive=true;CR.onLeave(()=>alive=false);
+  const spawn=()=>{if(!alive||!sky.isConnected)return;const w=words[(round+sky.children.length)%words.length];const opts=[target,...shuffle(d.words.filter(x=>x!==target)).slice(0,2)];const t=opts[rnd(opts.length)];
+    const b=el('button','balloon',`<img src="img/e/1f388.svg" alt="" style="filter:hue-rotate(${rnd(300)}deg)"><span>${t}</span>`);b.style.left=(5+rnd(80))+'%';b.style.animationDuration=(7+rnd(4))+'s';b.dataset.w=t;
+    b.onclick=()=>{if(b.dataset.w===target){b.classList.add('pop');sfx.pop();setTimeout(()=>b.remove(),300);round++;ok.textContent=round+' of '+d.rounds;if(round>=d.rounds){ok.textContent='All popped!';complete(idx);$$('.balloon',sky).forEach(x=>x.remove());pr.querySelector('#bq').textContent='Well done!';return}newTarget()}else{shake(b);sfx.bad()}};
+    b.addEventListener('animationend',()=>b.remove());sky.append(b)};
+  const newTarget=()=>{target=words[round%words.length];$('#bq',pr).innerHTML=`Pop the word: <b>${target}</b>`;say(target);$$('.balloon',sky).forEach(x=>x.remove())};
+  newTarget();for(let k=0;k<3;k++)setTimeout(spawn,k*600);const iv=setInterval(()=>{if(!alive||!sky.isConnected){clearInterval(iv);return}if(round<d.rounds&&sky.children.length<5){spawn()}},1100);CR.onLeave(()=>clearInterval(iv));
+};
+/* memory */
+B.memory=(st,idx,d)=>{
+  prompt(st,'Memory game',d.prompt);const g=el('div','mem'),ok=fb('');
+  const tiles=shuffle([...d.keys,...d.keys]);let first=null,lock=false,got=0,moves=0;
+  tiles.forEach(k=>{const t=el('button','tile',`<span class="q">?</span><img src="${CR.picSrc(k)}" alt="${k}">`);t.dataset.k=k;
+    t.onclick=()=>{if(lock||t.classList.contains('up')||t.classList.contains('got'))return;t.classList.add('up');sfx.tap();
+      if(!first){first=t;return}moves++;
+      if(first.dataset.k===k){[first,t].forEach(x=>x.classList.add('got'));say(k);sfx.good();first=null;if(++got===d.keys.length){ok.textContent='All pairs found in '+moves+' moves!';complete(idx)}}
+      else{lock=true;const a=first;first=null;setTimeout(()=>{a.classList.remove('up');t.classList.remove('up');lock=false;sfx.bad()},900)}};g.append(t)});
+  st.append(g,ok);
+};
+/* unjumble the sentence */
+B.unjumble=(st,idx,d)=>{
+  prompt(st,'Build the sentence'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const wrap=el('div','q'),ok=fb('');let solved=0;
+  d.items.forEach(s=>{const ans=el('div','ans'),bank=el('div','row');const ws=s.split(' ');
+    shuffle(ws.map((w,i)=>[w,i])).forEach(([w,i])=>{const c=el('button','wchip',w);c.dataset.i=i;c.onclick=()=>{if(c.classList.contains('used'))return;c.classList.add('used');const a=el('button','wchip',w);a.dataset.i=i;a.onclick=()=>{a.remove();c.classList.remove('used')};ans.append(a);say(w);sfx.tap()};bank.append(c)});
+    const chk=el('button','tool','Check');chk.onclick=()=>{const got=$$('.wchip',ans).map(x=>x.textContent).join(' ');if(got===s){if(!ans.dataset.ok){ans.dataset.ok=1;ans.style.borderColor='var(--good)';ans.style.borderStyle='solid';sfx.good();say(s);if(++solved===d.items.length){ok.textContent='All sentences built!';complete(idx)}}}else{shake(ans);sfx.bad()}};
+    wrap.append(ans,bank,chk)});
+  st.append(wrap,ok);
+};
+/* fill the gaps */
+B.gap=(st,idx,d)=>{
+  prompt(st,'Fill the gaps'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const g=el('div','gaps');const blanks=[];let sel=null;
+  d.items.forEach(it=>{const line=el('div','gline');const parts=it.t.split('___');parts.forEach((p,i)=>{line.append(document.createTextNode(p));if(i<parts.length-1){const b=el('button','blank','');b.dataset.a=it.a;b.onclick=()=>{if(b.textContent){const c=$$('.wchip.used').find(x=>x.textContent===b.textContent);c&&c.classList.remove('used');b.textContent='';b.classList.remove('right','wrongb')}sel&&sel.classList.remove('sel');sel=b;b.classList.add('sel')};blanks.push(b);line.append(b)}});g.append(line)});
+  const bank=el('div','row');shuffle(d.items.map(i=>i.a).concat(d.extra||[])).forEach(w=>{const c=el('button','wchip',w);c.onclick=()=>{if(c.classList.contains('used'))return;const b=sel&&!sel.textContent?sel:blanks.find(x=>!x.textContent);if(!b)return;b.textContent=w;b.classList.remove('sel','wrongb');c.classList.add('used');sel=null;say(w);sfx.tap()};bank.append(c)});
+  const ok=fb(''),cta=el('button','cta','Check');
+  cta.onclick=()=>{let all=true;blanks.forEach(b=>{b.classList.remove('right','wrongb');if(b.textContent===b.dataset.a)b.classList.add('right');else{all=false;b.classList.add('wrongb')}});if(all){ok.className='ok';ok.textContent='Perfect!';sfx.good();complete(idx)}else{ok.className='ok bad';ok.textContent='Red gaps need another word. Tap a red gap to change it.';sfx.bad()}};
+  st.append(g,bank,cta,ok);
+};
+/* read and highlight */
+B.reading=(st,idx,d)=>{
+  prompt(st,'Reading'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const p=el('div','passage');
+  d.text.split(/(\s+)/).forEach(tok=>{if(!tok.trim()){p.append(document.createTextNode(tok));return}const clean=tok.replace(/[^\w'-]/g,'').toLowerCase();const s=el('span','w',tok);s.dataset.c=clean;s.onclick=()=>{s.classList.toggle('hl');if(s.classList.contains('hl'))say(clean);sfx.tap()};p.append(s)});
+  const ok=fb(''),cta=el('button','cta','Check highlights');
+  cta.onclick=()=>{const hl=$$('.w.hl',p).map(x=>x.dataset.c);const ok1=d.targets.every(t=>hl.includes(t))&&hl.every(h=>d.targets.includes(h));
+    if(ok1){ok.className='ok';ok.textContent='Yes! '+d.good;sfx.good();complete(idx)}else{ok.className='ok bad';ok.textContent=hl.length<d.targets.length?'Find more words ('+d.targets.length+' in total).':'Not quite. Tap a word again to remove the highlight.';sfx.bad()}};
+  st.append(p,cta,ok);
+};
+/* find the mistake */
+B.mistake=(st,idx,d)=>{
+  prompt(st,'Find the mistake'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const g=el('div','mist'),ok=fb('');let n=0;
+  d.items.forEach(([s,bad,fix])=>{const line=el('div','mline');s.split(' ').forEach((w,i)=>{const x=el('span','w',w);x.onclick=()=>{if(line.classList.contains('right'))return;if(i===bad){x.textContent=fix;x.classList.add('fixed');line.classList.add('right');sfx.good();say(s.split(' ').map((y,j)=>j===bad?fix:y).join(' '));if(++n===d.items.length){ok.textContent='Found them all!';complete(idx)}}else{x.classList.add('miss');shake(x);sfx.bad();setTimeout(()=>x.classList.remove('miss'),500)}};line.append(x,document.createTextNode(' '))});g.append(line)});
+  st.append(g,ok);
+};
+/* opinion poll */
+B.poll=(st,idx,d)=>{
+  prompt(st,'Opinion poll'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const g=el('div','poll');const ok=fb('');let n=0;
+  d.items.forEach(s=>{const r=el('div','',`<div class="pstate">${s}</div>`);const f=el('div','faces');['f1','f2','f3','f4','f5'].forEach((k,i)=>{const b=el('button','face',pic(k));b.setAttribute('aria-label',['Strongly disagree','Disagree','Not sure','Agree','Strongly agree'][i]);b.onclick=()=>{if(!r.dataset.a)n++;r.dataset.a=1;$$('.face',f).forEach(x=>x.classList.toggle('on',x===b));sfx.tap();if(n===d.items.length){ok.textContent='Thanks! Now explain one of your answers.';complete(idx)}};f.append(b)});r.append(f);g.append(r)});
+  st.append(g,el('div','hintline','Strongly disagree ← → Strongly agree'),ok);
+};
+/* speaking cue card with timers and recording */
+B.speaking=(st,idx,d)=>{
+  prompt(st,'Speaking'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);
+  st.append(el('div','cue',`<h3>${d.topic}</h3>You should say:<ul>${d.points.map(p=>`<li>${p}</li>`).join('')}</ul>`));
+  const tl=el('div','timerline'),bt=el('div','bigtime','1:00'),pre=el('button','tool','Start 1 min prep'),talk=el('button','tool','Start 2 min talk'),rec=el('button','tool',I('rec')+' Record'),au=el('audio');au.controls=true;au.hidden=true;au.style.maxWidth='100%';
+  let iv=null,t=0;const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const run=(sec,done)=>{clearInterval(iv);t=sec;bt.textContent=fmt(t);iv=setInterval(()=>{t--;bt.textContent=fmt(Math.max(0,t));if(t<=0){clearInterval(iv);sfx.alarm();done&&done()}},1000)};
+  CR.onLeave(()=>clearInterval(iv));
+  pre.onclick=()=>run(60);talk.onclick=()=>{run(120,()=>complete(idx));complete(idx)};
+  let mr=null,chunks=[],recording=false;
+  rec.onclick=async()=>{if(!recording){try{const s=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(s);chunks=[];mr.ondataavailable=e=>chunks.push(e.data);mr.onstop=()=>{au.src=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType}));au.hidden=false;s.getTracks().forEach(x=>x.stop())};mr.start();recording=true;rec.classList.add('rec');rec.innerHTML=I('stop')+' Stop'}catch(e){toast('Microphone is not available here')}}else{mr.stop();recording=false;rec.classList.remove('rec');rec.innerHTML=I('rec')+' Record'}};
+  tl.append(bt,pre,talk,rec);st.append(tl,au);
+};
+/* writing box */
+B.write=(st,idx,d)=>{
+  prompt(st,'Writing'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const ta=el('textarea','wr');ta.placeholder=d.ph||'Write here…';const wc=el('div','wc','0 / '+d.min+' words');
+  ta.oninput=()=>{const n=(ta.value.trim().match(/\S+/g)||[]).length;wc.textContent=n+' / '+d.min+' words';if(n>=d.min){wc.style.color='var(--good)';complete(idx)}else wc.style.color=''};
+  st.append(ta,wc);
+};
+/* dialogue with read-aloud */
+B.dialogue=(st,idx,d)=>{
+  prompt(st,'Dialogue'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const g=el('div','dlg');const played=new Set();let swap=false;
+  const lines=d.lines.map((l,i)=>{const r=el('div','dline'+(i%2?' r':''),`<span class="pic av">${pic(l.who).replace(/^<span class="pic ">/,'').replace(/<\/span>$/,'')}</span>`);const b=el('button','bubble',`<small>${l.name}</small>${l.t}`);b.onclick=()=>{say(l.t);b.classList.add('played');played.add(i);if(played.size===d.lines.length)complete(idx)};r.append(b);g.append(r);return b});
+  const sw=el('button','tool','Student reads: ' +d.lines[0].name);sw.onclick=()=>{swap=!swap;lines.forEach((b,i)=>b.classList.toggle('you',(i%2===0)===!swap));sw.textContent='Student reads: '+d.lines[swap?1:0].name;sfx.tap()};
+  lines.forEach((b,i)=>b.classList.toggle('you',i%2===0));
+  st.append(g,sw);
+};
+/* spin and answer */
+B.wheelslide=(st,idx,d)=>{
+  prompt(st,'Spin the wheel'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const host=el('div','');host.style.cssText='display:grid;gap:10px;justify-items:center';st.append(host);
+  CR.wheel(host,{items:d.items.map(([t,i])=>({t,i})),fixed:true,onResult:it=>complete(idx)});
+};
+/* gameshow quiz with timer + points */
+B.quiz=(st,idx,d)=>{
+  prompt(st,'Quiz game'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const sc=el('div','score','Points: 0'),tm=el('div','qtimer','<i></i>'),qh=el('div','q'),ok=fb('');st.append(sc,tm,qh,ok);
+  let q=0,pts=0,iv=null,left=12;const bar=$('i',tm);
+  const show=()=>{clearInterval(iv);if(q>=d.qs.length){qh.innerHTML='';ok.className='ok';ok.textContent='Final score: '+pts+' points';bar.style.width='0';if(pts>=d.qs.length*5)complete(idx);confetti2();return}
+    const it=d.qs[q];left=12;bar.style.width='100%';qh.innerHTML=`<h3>${it.q}</h3>`;const ops=el('div','opts grid');
+    shuffle(it.o.map((t,i)=>[t,i])).forEach(([t,i])=>{const b=el('button','opt',`<span>${t}</span>`);b.onclick=()=>{clearInterval(iv);if(i===it.a){pts+=10+Math.ceil(left);b.classList.add('right');sfx.good()}else{b.classList.add('wrong');sfx.bad()}sc.textContent='Points: '+pts;q++;setTimeout(show,900)};ops.append(b)});qh.append(ops);
+    iv=setInterval(()=>{left-=.1;bar.style.width=Math.max(0,left/12*100)+'%';if(left<=0){clearInterval(iv);sfx.bad();q++;show()}},100)};
+  const confetti2=()=>{};CR.onLeave(()=>clearInterval(iv));show();
+};
+/* open whiteboard */
+B.whiteboard=(st,idx,d)=>{prompt(st,'Whiteboard',d.prompt);const p=el('div','wbpaper ruled','Pen tools are open: write or draw here. Student can draw when the teacher allows it.');st.append(p);d.keepAnn=true;setTimeout(()=>complete(idx),30000)};
+/* finish */
+B.finish=(st,idx,d)=>{
+  st.classList.add('finish');const cv=el('canvas');cv.id='confetti';
+  const h=el('h1','',d.h||'Great job!'),bs=el('div','bigstars');for(let k=0;k<MAXSTAR;k++)bs.append(el('span',k<S.stars?'on':'',I('star')));
+  const p=el('p','',S.stars+' of '+MAXSTAR+' stars. '+(d.p||'See you next lesson!'));p.style.cssText='color:var(--mute);margin:0;font-size:18px';
+  const again=el('button','cta','Play again');again.style.alignSelf='center';again.onclick=()=>CR.setLesson(S.L,0);
+  const next=el('button','cta ghost','Try another lesson');next.style.alignSelf='center';next.onclick=()=>$('#lessonBtn').click();
+  const rw=el('div','row');rw.style.justifyContent='center';rw.append(again,next);
+  st.append(cv,h,bs,p,rw,el('div','credit','Pictures: Twemoji (CC-BY 4.0) and Kenney Animal Pack (CC0).'));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>confetti(cv)));
+};
+
+/* ================= lessons ================= */
+const V=(k,w)=>({k,w});
+CR.lessons=[
+{title:'Animals & Colours',age:'Ages 4 to 6',level:'Pre-A1',icon:'pig',tags:'Flashcards · drag · match · circle · count · colouring · drawing · balloon game',blurb:'First words, tapping, dragging and colouring. Big pictures, short tasks.',slides:[
+ {t:'intro',title:'Hello',h:'Hello! Animals & Colours',p:'Tap an animal to hear its name. Say it out loud!',cards:['pig','panda','rabbit','monkey','penguin','giraffe'],note:'Greet the student by name. Tap each animal and let the student repeat. Ask: "Which one is your favourite?"'},
+ {t:'flash',title:'Flashcards',prompt:'Tap the card to flip it.',cards:[{k:'elephant',w:'elephant',ex:'The elephant is big.'},{k:'hippo',w:'hippo',ex:'The hippo is in the water.'},{k:'parrot',w:'parrot',ex:'The parrot can talk.'},{k:'snake',w:'snake',ex:'The snake is long.'}],note:'Flip each card: say the word first, student repeats, then read the sentence together.'},
+ {t:'dragmatch',title:'Drag to the word',prompt:'Drag each animal to its word.',items:[['pig','pig'],['panda','panda'],['rabbit','rabbit']],note:'Say the word, student drags. If wrong: "Try again!" with a smile. Ask: "What does a pig say?"'},
+ {t:'pairs',title:'Match the pairs',prompt:'Tap a word, then its picture.',items:[['monkey','monkey'],['penguin','penguin'],['giraffe','giraffe'],['hippo','hippo']],note:'Say each word together when a pair turns green.'},
+ {t:'circle',title:'Circle red things',prompt:'Circle all the <span style="color:#e63946">red</span> things.',items:[['apple',1],['banana',0],['strawberry',1],['frog',0],['car',1],['whale',0]],good:'Yes! The apple, strawberry and car are red.',note:'Say: "Circle all the RED things." Then ask what colour the others are.'},
+ {t:'count',title:'Count',prompt:'How many apples?',k:'apple',rounds:3,note:'Count out loud together, pointing with the laser pointer or the pen.'},
+ {t:'colour',title:'Colour the animal',prompt:'Pick a colour, then tap a part of the animal.',animals:['pig','rabbit','elephant','giraffe','hippo','penguin'],note:'Ask: "What colour do you want?" Name every colour the student chooses. Try the pen tool to add eyes or a sun.'},
+ {t:'balloons',title:'Pop the word',words:['pig','panda','rabbit','monkey'],rounds:4,note:'The word is spoken aloud. Student pops the matching balloon.'},
+ {t:'draw',title:'Draw',prompt:'Draw your favourite animal!',note:'Give the student 1 minute. Then ask: "What is it? What colour is it?"'},
+ {t:'finish',title:'Finish',h:'Great job!',note:'Celebrate! Use "Give star" for extra effort or good speaking.'}
+]},
+{title:'Food & Likes',age:'Ages 7 to 9',level:'A1',icon:'pizza',tags:'Memory · sorting · sentence builder · true/false · wheel · quiz game',blurb:'Food words, "I like…" sentences and games with points.',slides:[
+ {t:'intro',title:'Food time',h:'Food & Likes',p:'Tap a picture to hear the word.',cards:['pizza','apple','icecream','bread','carrot','milk'],note:'Ask: "What did you eat today?" Let the student answer with a food word.'},
+ {t:'memory',title:'Memory',prompt:'Find the matching pairs. Say the word each time.',keys:['pizza','apple','burger','cake','carrot','bread'],note:'The student says the word when they find a pair.'},
+ {t:'sort',title:'Sort: fruit or not',lvl:'A1',prompt:'Drag each food to the right box.',cats:['Fruit','Not fruit'],items:[['apple','Fruit','apple'],['banana','Fruit','banana'],['orange','Fruit','orange'],['pizza','Not fruit','pizza'],['bread','Not fruit','bread'],['burger','Not fruit','burger']],note:'Say each word. Ask: "Is it a fruit?"'},
+ {t:'unjumble',title:'Build sentences',lvl:'A1',prompt:'Tap the words in the right order.',items:['I like pizza','She does not like carrots'],note:'Read each sentence aloud after the student builds it. Swap the food word and repeat.'},
+ {t:'tf',title:'True or false',lvl:'A1',prompt:'Tap ✓ or ✗ for each sentence.',items:[['An apple is a fruit.',1,'apple'],['Pizza is a fruit.',0,'pizza'],['Milk is white.',1,'milk'],['Ice cream is hot.',0,'icecream']],note:'Ask the student to correct each false sentence aloud.'},
+ {t:'wheelslide',title:'Spin and ask',lvl:'A1',prompt:'Spin the wheel. Ask: "Do you like …?"',items:[['pizza','pizza'],['carrot','carrot'],['cake','cake'],['burger','burger'],['milk','milk'],['bread','bread']],note:'Student asks you "Do you like …?", then you ask them. Answer: "Yes, I do." or "No, I don\'t."'},
+ {t:'quiz',title:'Quiz game',lvl:'A1',prompt:'Fast answers get more points!',qs:[{q:'Which one is a fruit?',o:['Apple','Pizza','Bread','Burger'],a:0},{q:'What colour is milk?',o:['Red','White','Green','Blue'],a:1},{q:'"I ___ ice cream."',o:['like','likes','liking','liked'],a:0},{q:'Which one is a vegetable?',o:['Cake','Apple','Carrot','Milk'],a:2}],note:'Let the student answer alone first. Add bonus points on the scoreboard tool if you like.'},
+ {t:'finish',title:'Finish',h:'Delicious work!',note:'Spin the wheel for a reward before you say goodbye.'}
+]},
+{title:'Weekend Plans',age:'Ages 11 to 14',level:'A2 to B1',icon:'monkey',tags:'Dialogue · gap fill · reading highlight · find the mistake · opinion poll · whiteboard',blurb:'Talking about plans with "going to". Grammar, reading and opinions.',slides:[
+ {t:'intro',title:'Warm up',h:'Weekend Plans',p:'What do you usually do at the weekend? Tap a picture, then talk.',cards:[['football','play football'],['movie','watch a film'],['beach','go to the beach'],['book','read a book'],['bike','ride a bike'],['guitar','play guitar']],note:'Warm-up: ask "What are you going to do this weekend?" Use the wheel for random questions.'},
+ {t:'dialogue',title:'Dialogue',lvl:'A2',prompt:'Tap each line to listen. Then read it with your teacher.',lines:[{who:'panda',name:'Mia',t:'What are you going to do on Saturday?'},{who:'monkey',name:'Sam',t:'I am going to play football with my friends.'},{who:'panda',name:'Mia',t:'That sounds fun! Is it going to rain?'},{who:'monkey',name:'Sam',t:'No, it is going to be sunny. Do you want to come?'}],note:'Read once as a model, then swap roles with the button. Ask follow-up questions about their own weekend.'},
+ {t:'gap',title:'Fill the gaps',lvl:'A2',prompt:'Tap a gap, then tap a word.',items:[{t:'I am ___ to visit my grandmother.',a:'going'},{t:'She ___ going to study tonight.',a:'is'},{t:'We ___ going to watch a film.',a:'are'},{t:'They are going ___ swim in the sea.',a:'to'}],extra:['do','at'],note:'Explain: be + going to + verb. Ask for one example about tomorrow.'},
+ {t:'reading',title:'Reading',lvl:'B1',prompt:'Read the text. Tap and highlight all the <b>free-time activities</b>.',text:'Last weekend Lina went hiking with her cousins. In the evening they cooked pasta and played chess. On Sunday she went swimming and then watched a film at home.',targets:['hiking','cooked','played','swimming','watched'],good:'These are all activities from the text.',note:'Tap a word to hear it. Ask: "Which one would you like to try?" Use the pen to underline the verbs.'},
+ {t:'mistake',title:'Find the mistake',lvl:'B1',prompt:'Tap the wrong word in each sentence.',items:[['She go to school every day.',1,'goes'],['They is going to the cinema.',1,'are'],['I am going to meet my friend yesterday.',5,'tomorrow']],note:'Student taps the mistake and says the correct sentence aloud.'},
+ {t:'poll',title:'Opinion poll',lvl:'B1',prompt:'How much do you agree?',items:['Weekends are for relaxing, not for homework.','It is better to go out than to stay at home.','Everyone should do some sport every week.'],note:'Pick one answer and ask "Why?". Encourage "I think… because…".'},
+ {t:'whiteboard',title:'Whiteboard',prompt:'Plan your perfect weekend. Draw or write it.',note:'Student draws or writes 3 activities. The pen and sticker tools are open.'},
+ {t:'finish',title:'Finish',h:'Nice work!',note:'Give a star for the best sentence.'}
+]},
+{title:'IELTS Speaking & Reading',age:'Adults and exam prep',level:'B2',icon:'giraffe',tags:'Cue card + timers + recording · highlight · gap fill · writing · opinions',blurb:'Exam-style speaking card with prep timer, keyword reading, writing.',slides:[
+ {t:'intro',title:'Overview',h:'IELTS Practice',p:'Speaking Part 2, key-word reading, grammar and short writing.',cards:[['book','Reading'],['mic','Speaking'],['pin','Writing'],['bulb','Vocabulary']],note:'Explain the plan: speaking card, reading skills, grammar gaps, short writing.'},
+ {t:'speaking',title:'Speaking Part 2',lvl:'B2',prompt:'Use the 1 minute to prepare, then speak for up to 2 minutes.',topic:'Describe a place you would like to visit.',points:['where it is','how you know about it','what you would do there','and why you want to go'],note:'Start the 1 minute prep. Student may note keywords with the pen. Then 2 minute talk. Record it to play back and discuss.'},
+ {t:'reading',title:'Key words',lvl:'B2',prompt:'Highlight the 4 <b>key words</b> that carry the main idea.',text:'Urban gardens are becoming increasingly popular in large cities. Residents use rooftops and empty plots to grow vegetables, which reduces food costs and strengthens community bonds.',targets:['gardens','rooftops','vegetables','community'],good:'Key nouns found.',note:'Key words are usually nouns and verbs that carry meaning. Ask the student to say the main idea in one sentence.'},
+ {t:'mcq',title:'Comprehension',lvl:'B2',prompt:'Read again. Choose the best answer.',qs:[{q:'What is the main benefit mentioned?',o:['Lower food costs and stronger community','Less traffic','Faster internet','More tourism'],a:0},{q:'Where do residents grow food?',o:['In schools','On rooftops and empty plots','Only in villages','In factories'],a:1}],note:'Ask the student to find the sentence that proves each answer.'},
+ {t:'gap',title:'Academic words',lvl:'B2',prompt:'Complete each sentence with the best word.',items:[{t:'The new law will ___ pollution in cities.',a:'reduce'},{t:'There has been a sharp ___ in house prices.',a:'increase'},{t:'Governments should ___ in public transport.',a:'invest'}],extra:['avoid','decrease'],note:'Ask for a synonym of each word.'},
+ {t:'poll',title:'Discussion',lvl:'B2',prompt:'How far do you agree?',items:['Cities should ban cars from the centre.','Working from home is better for everyone.'],note:'Use the answers for an opinion paragraph. Ask for reasons and examples.'},
+ {t:'write',title:'Short writing',lvl:'B2',prompt:'In your opinion, how can big cities become greener? Write at least 25 words.',min:25,ph:'Write your answer here…',note:'Check structure: opinion, reason, example. Use the pen tool on screen share to mark corrections.'},
+ {t:'finish',title:'Finish',h:'Well done!',note:'Review three new words and set homework.'}
+]}
+];
+})();
