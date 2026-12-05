@@ -22,7 +22,7 @@ function setVideo(role,track,audioTrack){
     if(!track._crw){track._crw=1;track.addEventListener("unmute",function(){refresh()});track.addEventListener("mute",function(){refresh()})}
     track=null}
   if(!track){if(v)v.remove();t.classList.remove("hasvid");return}
-  if(!v){v=document.createElement("video");v.autoplay=true;v.playsInline=true;if(role===V.role)v.muted=true;t.prepend(v)}
+  if(!v){v=document.createElement("video");v.autoplay=true;v.playsInline=true;if(role===V.role){v.muted=true;v.style.transform='scaleX(-1)'}t.prepend(v)}
   if(v._tid!==track.id){v._tid=track.id;v.srcObject=new MediaStream([track].concat(audioTrack&&role!==V.role?[audioTrack]:[]))}t.classList.add("hasvid");v.play&&v.play().catch(function(){});
 }
 function refresh(){
