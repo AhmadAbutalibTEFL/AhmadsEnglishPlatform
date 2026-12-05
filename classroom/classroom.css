@@ -409,3 +409,10 @@ body.inroom.student #prev,body.inroom.student #next,body.inroom.student .dots bu
 .livebox input{width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 14px ui-monospace,Menlo,monospace}
 .livebox .row2{display:flex;gap:8px;flex-wrap:wrap}
 .livebox small{color:var(--mute)}
+
+/* video tiles */
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+.cam.hasvid .av,.cam.hasvid .wait{display:none}
+.cam .name,.cam .offtag{z-index:2}
+.vidbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,40px);z-index:3;background:#fff;color:#2a2a8a;font-weight:700;font-size:13px;border-radius:999px;padding:8px 14px}
+.vidnote{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.45);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap}
