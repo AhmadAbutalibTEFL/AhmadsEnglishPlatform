@@ -21,3 +21,7 @@ Until then the camera tiles stay as placeholders and nothing else changes.
 - No Daily room exists until the teacher taps **Start video** while the student is in the classroom. The student cannot start video.
 - Length comes from the BookMyClass schedule: the function reads the teacher's confirmed `bookings` starting from 15 minutes ago to 60 minutes ahead and uses `ends_at - starts_at`, plus 5 minutes goodbye grace. One match is used straight away, several let the teacher tap one, none shows a 30/45/60 picker (preselected length: `DEFAULT_MIN` at the top of `video.js`).
 - Both sides get a toast 5 minutes before the lesson end and at the end. Daily closes the room itself at the end of the grace time. The teacher can tap **End video** to close it for both at once.
+
+### Booked-lesson link and lesson clock
+- A booked lesson's classroom link is stable: the room code is the booking id without dashes (`?room=<id>&role=student` or `role=teacher`). BookMyClass shows and emails it.
+- `lesson.js` shows the booked time on both screens: a red countdown before the start, "Minute X of Y" during the lesson (amber in the last 5 minutes), red "over" after the end. Alerts come 5 min before the end, at the end and 5 min after. Times come from the booking (the function's public `info` action returns times only, no names) or from the lesson the teacher matched. Set `STUDENT_SEES_TIMER=false` in `lesson.js` to show the timer to the teacher only, as Zoom and LearnCube do.

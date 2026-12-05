@@ -53,9 +53,33 @@ async function brake(fetchFn, headers, now, allowPaid) {
 }
 // ---- end brake ----
 
+function serviceKey() {
+  const one = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (one) return one;
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); return String(k.default || Object.values(k)[0] || ""); } catch (_) { return ""; }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
+  let body: { room?: string; minutes?: number; end?: boolean; lookup?: boolean; booking_id?: string; info?: string } = {};
+  try { body = await req.json(); } catch (_) { /* empty */ }
+  // Public, read-only: the booked time of one lesson, found by its room code (a booking id without dashes).
+  // Returns times only, no names or contact details. Also returns the server clock so both screens agree.
+  if (typeof body.info === "string") {
+    const hex = body.info.toLowerCase();
+    const out: { now: number; found: boolean; start?: string; end?: string; minutes?: number; status?: string } = { now: Date.now(), found: false };
+    if (/^[0-9a-f]{32}$/.test(hex)) {
+      const id = hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+      const svc = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey());
+      const { data } = await svc.from("bookings").select("starts_at,ends_at,status").eq("id", id).maybeSingle();
+      if (data) {
+        out.found = true; out.start = data.starts_at; out.end = data.ends_at; out.status = data.status;
+        out.minutes = Math.round((Date.parse(data.ends_at) - Date.parse(data.starts_at)) / 60e3);
+      }
+    }
+    return json(out);
+  }
   const auth = req.headers.get("Authorization") || "";
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: auth } },
@@ -63,8 +87,6 @@ Deno.serve(async (req) => {
   const { data: ok, error } = await sb.rpc("is_admin");
   if (error || ok !== true) return json({ error: "Not allowed" }, 403);
 
-  let body: { room?: string; minutes?: number; end?: boolean; lookup?: boolean; booking_id?: string } = {};
-  try { body = await req.json(); } catch (_) { /* empty */ }
   // Lessons around now from the BookMyClass schedule (same Supabase project). Uses the caller's own login,
   // so row-level security applies: the teacher only sees their own confirmed bookings.
   const { data: u } = await sb.auth.getUser();
@@ -82,7 +104,7 @@ Deno.serve(async (req) => {
       minutes: Math.max(5, Math.min(120, Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60e3))),
     }));
   };
-  if (body.lookup === true) return json({ lessons: uid ? await around() : [] });
+  if (body.lookup === true) return json({ now: Date.now(), lessons: uid ? await around() : [] });
 
   const key = Deno.env.get("DAILY_API_KEY");
   if (!key) return json({ error: "Video is not set up yet" }, 503);

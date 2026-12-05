@@ -424,3 +424,18 @@ body.inroom.student #prev,body.inroom.student #next,body.inroom.student .dots bu
 .vidpick span,.vidpick button,.vidbtn{white-space:nowrap}
 .vidpick span{flex-basis:100%;text-align:center}
 .vidpick[hidden],.vidend[hidden],.vidbtn[hidden],.vidnote[hidden]{display:none!important}
+
+.lessontimer{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lessontimer[hidden]{display:none}
+.lessontimer.before,.lessontimer.after{background:#fdeceb;color:#c0392b}
+.lessontimer.during{background:#e8f6ef;color:#17794d}
+.lessontimer.last{background:#fff4de;color:#9a6200}
+.lessontimer.off{background:#eee;color:#666}
+.lessontimer .lt-bar{width:56px;height:6px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;display:block}
+.lessontimer .lt-bar[hidden]{display:none}
+.lessontimer .lt-bar u{display:block;height:100%;width:0;background:currentColor;border-radius:99px;text-decoration:none;transition:width 1s linear}
+.top{grid-template-columns:minmax(0,1fr) auto auto}
+.topr{display:flex;align-items:center;gap:8px;white-space:nowrap;flex-wrap:wrap;justify-content:flex-end}
+.livepill{white-space:nowrap}
+@media (max-width:760px){.top{grid-template-columns:minmax(0,1fr) auto}.stars{display:none}.lessontimer .lt-bar{width:34px}.lessontimer{font-size:12px;padding:5px 9px}}
+@media (prefers-color-scheme:dark){.lessontimer.before,.lessontimer.after{background:#4a2321;color:#ff9a90}.lessontimer.during{background:#17382b;color:#7fd8a9}.lessontimer.last{background:#43330f;color:#f2c565}.lessontimer.off{background:#333;color:#bbb}}

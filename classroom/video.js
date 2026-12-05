@@ -67,7 +67,7 @@ function startClock(exp,endsAt){
   V.exp=exp;V.endsAt=endsAt;V.warned=0;if(V.timer)clearInterval(V.timer);
   V.timer=setInterval(function(){
     var n=Date.now()/1000;
-    if(n>=V.exp){note("Video lesson ended");setTimeout(function(){note("")},5000);clearCall();return}
+    if(n>=V.exp){note("Video lesson ended");setTimeout(function(){var n=$("#vidNote");if(n&&n.textContent==="Video lesson ended")note("")},5000);clearCall();return}
     if(n>=V.endsAt&&V.warned<2){V.warned=2;CR.toast("Lesson time is up. Time to say goodbye, video closes in a few minutes.")}
     else if(n>=V.endsAt-300&&V.warned<1){V.warned=1;CR.toast("About 5 minutes left in the video lesson")}
   },1000);
@@ -91,7 +91,7 @@ function refreshTeacherUi(){
 /* Ask the schedule (BookMyClass bookings) which lesson is on now: starting from 15 min ago to 60 min ahead */
 function lookup(){
   if(!V.sb)return Promise.resolve([]);
-  return V.sb.functions.invoke("daily-room",{body:{lookup:true}}).then(function(r){V.lessons=(r.data&&r.data.lessons)||[];refreshTeacherUi();return V.lessons},function(){V.lessons=[];return[]});
+  return V.sb.functions.invoke("daily-room",{body:{lookup:true}}).then(function(r){V.lessons=(r.data&&r.data.lessons)||[];refreshTeacherUi();var mine=V.lessons.filter(function(l){return String(l.id).replace(/-/g,"")===V.room})[0];window.CRLESSON&&CRLESSON.matched(mine||(V.lessons.length===1?V.lessons[0]:null),r.data&&r.data.now);return V.lessons},function(){V.lessons=[];return[]});
 }
 function pickRow(pk,text,fn,on){var o=document.createElement("button");o.type="button";o.textContent=text;if(on)o.className="on";o.onclick=fn;pk.append(o)}
 function onStart(){
@@ -99,6 +99,8 @@ function onStart(){
   note("Checking your schedule…");
   lookup().then(function(L){
     note("");
+    var mine=L.filter(function(l){return String(l.id).replace(/-/g,"")===V.room})[0];
+    if(mine){begin({booking_id:mine.id,minutes:mine.minutes});return}
     if(L.length===1){begin({booking_id:L[0].id,minutes:L[0].minutes});return}
     pk.textContent="";var lab=document.createElement("span");
     if(L.length>1){lab.textContent="Which lesson?";pk.append(lab);

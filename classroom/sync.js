@@ -122,7 +122,7 @@ function wireLocal(){
 
 function handle(m){
   if(!m||m.from===role)return;
-  if(m.t==="hello"&&role==="teacher"){window.CRVIDEO&&CRVIDEO.offer();
+  if(m.t==="hello"&&role==="teacher"){window.CRVIDEO&&CRVIDEO.offer();window.CRLESSON&&CRLESSON.offer();
     var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice()});return}
   if(m.t==="state"&&role==="student"){
     CR._remoteNav({t:"lesson",L:m.L,i:m.i,seed:m.seed});
@@ -136,6 +136,7 @@ function handle(m){
   if(m.t==="misc"){CR.S.studentDraw=!!m.sd;document.body.classList.toggle("sdraw",CR.S.studentDraw);return}
   if(m.t==="star"){CR.addStar();return}
   if(m.t==="video"){window.CRVIDEO&&CRVIDEO.receive(m);return}
+  if(m.t==="sched"){window.CRLESSON&&CRLESSON.receive(m);return}
   if(m.t==="vidend"){window.CRVIDEO&&CRVIDEO.stop();return}
   if(m.t==="tool"&&role==="student"){CR.remoteTool(m.w);return}
 }
@@ -158,7 +159,7 @@ function connect(){
     Object.keys(st).forEach(function(k){if(k.indexOf(other+"-")===0)on=true});
     var was=peerOnline;peerOnline=on;pill();window.CRVIDEO&&CRVIDEO.peer&&CRVIDEO.peer(on);
     if(on&&!was){
-      if(role==="teacher"){CR.toast("Student connected");window.CRVIDEO&&CRVIDEO.offer();var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice()})}
+      if(role==="teacher"){CR.toast("Student connected");window.CRVIDEO&&CRVIDEO.offer();window.CRLESSON&&CRLESSON.offer();var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice()})}
       else CR.toast("Teacher connected")}
     if(!on&&was)CR.toast((role==="teacher"?"Student":"Teacher")+" left");
   });
@@ -175,7 +176,7 @@ function start(r,ro){
     $("#liveBtn").textContent="Invite student";
     /* rebuild the current slide with a shared seed so both screens match */
     CR._goDirect&&0;var S=CR.S;CR.go(S.i)}
-  connect();pill();window.CRVIDEO&&CRVIDEO.start(role,room,send);
+  connect();pill();window.CRVIDEO&&CRVIDEO.start(role,room,send);window.CRLESSON&&CRLESSON.start(role,room,send);
   setInterval(watch,120);
 }
 var ALPHA="abcdefghjkmnpqrstuvwxyz23456789";
