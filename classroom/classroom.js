@@ -76,7 +76,7 @@ CR.go=function(i){
   const b=CR.builders[d.t];
   if(b)b(stage,S.i,d);
   $('#noteText').textContent=d.note||'';
-  $('#note').hidden=!S.teacher;
+  $('#note').hidden=!S.teacher;$('#note').onclick=function(){this.classList.toggle('open')};
   stage.scrollTop=0;stage.style.zoom=zoomLevel;
   sizeAnn();redraw();updateNav();
   if(d.t==='whiteboard'&&S.teacher)setTool('pen');

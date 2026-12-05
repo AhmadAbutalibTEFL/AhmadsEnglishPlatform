@@ -449,3 +449,8 @@ body.inroom.student #prev,body.inroom.student #next,body.inroom.student .dots bu
 .sky.static .balloon{position:relative;bottom:auto;animation:bob 3.2s ease-in-out infinite}
 .sky.static .balloon.pop{animation:popb .3s forwards}
 @keyframes bob{50%{transform:translateY(-14px)}}
+/* teacher notes float over the bottom edge so the slide area is the same size for teacher and student (drawings and pointers line up) */
+.note{position:absolute;left:0;right:0;bottom:0;z-index:40;max-height:28px;overflow:hidden;cursor:pointer;opacity:.96}
+.note span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.note:hover,.note:focus-within,.note.open{max-height:84px;overflow:auto}
+.note:hover span,.note.open span{white-space:normal}
