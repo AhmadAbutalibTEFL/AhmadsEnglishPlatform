@@ -683,3 +683,28 @@ body.sharing .note span{white-space:normal}
 .pipbody .cam.prev video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:none!important}
 .pipbody .cam.prev .name{position:absolute;left:8px;bottom:8px}
 .pipbody .side.inpip{z-index:0!important}.pipmenu{z-index:60!important}.piptop{z-index:60}
+/* Meet-style extras: raise hand, reactions, chat (live lessons only) */
+body:not(.inroom) .live-only{display:none!important}
+.udot{position:absolute;top:8px;right:8px;width:11px;height:11px;border-radius:50%;background:var(--bad,#e5484d);border:2px solid var(--card)}
+.handtag{position:absolute;top:10px;left:10px;z-index:3;display:flex;align-items:center;gap:6px;background:#ffc83d;color:#3a2a00;border-radius:999px;padding:5px 12px 5px 8px;font:700 12px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3);animation:handwave 1.4s ease-in-out infinite}
+.handtag .ic{width:18px;height:18px;stroke:#3a2a00}
+@keyframes handwave{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.reactpop{position:fixed;z-index:80;display:flex;gap:6px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+.reactpop[hidden]{display:none}
+.reactpop button{width:46px;height:46px;border-radius:50%;background:var(--soft);display:grid;place-items:center;padding:7px;transition:transform .12s}
+.reactpop button:hover{transform:scale(1.15)}
+.reactpop svg{width:100%;height:100%}
+.flyreact{position:absolute;bottom:14px;width:46px;height:46px;z-index:4;pointer-events:none;animation:flyup 2.5s ease-out forwards}
+.flyreact svg{width:100%;height:100%}
+@keyframes flyup{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-20px) scale(1)}100%{transform:translateY(-190px) scale(1.1);opacity:0}}
+.chatpanel{position:fixed;right:14px;bottom:84px;z-index:70;width:min(340px,calc(100vw - 28px));height:min(420px,60vh);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.chatpanel[hidden]{display:none}
+.chatpanel .chead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.chatpanel .cclose{font-size:24px;line-height:1;width:32px;height:32px;border-radius:50%;background:var(--soft)}
+.chatpanel .clist{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.cmsg{max-width:85%;align-self:flex-start;background:var(--soft);padding:6px 10px;border-radius:12px;overflow-wrap:anywhere}
+.cmsg.mine{align-self:flex-end;background:var(--accent);color:#fff}
+.cmsg small{display:block;font-size:11px;opacity:.7;margin-bottom:1px}
+.chatpanel .cform{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.chatpanel .cform input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:9px 14px;background:var(--bg);color:inherit;font:inherit}
+.chatpanel .cform button{background:var(--accent);color:#fff;border-radius:999px;padding:0 16px;font-weight:700}
