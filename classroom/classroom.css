@@ -590,3 +590,7 @@ body.student .themebtn{display:none}
 .stage:not(.introslide){background:
   radial-gradient(circle at 97% 6%, rgba(123,47,247,.06) 0 84px, transparent 85px),
   radial-gradient(circle at 3% 94%, rgba(29,155,240,.06) 0 84px, transparent 85px)}
+/* introslide keeps its light themed background in dark mode too - force dark ink */
+.stage.introslide,.stage.introslide h1,.stage.introslide .hero h1{color:#26224e}
+.stage.introslide .hero p{color:#5c5878}
+.stage.introslide .vcard span{color:#26224e}
