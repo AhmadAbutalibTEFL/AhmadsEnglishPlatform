@@ -594,6 +594,9 @@ body.student .themebtn{display:none}
 .stage.introslide,.stage.introslide h1,.stage.introslide .hero h1{color:#26224e}
 .stage.introslide .hero p{color:#5c5878}
 .stage.introslide .vcard span{color:#26224e}
+/* introslide cards keep a light card behind the dark ink in dark mode too */
+.stage.introslide .vcard{background:#f4f2ff;border-color:#e3e0f5}
+.stage.introslide .vcard:has(.pic.photo){background:transparent;border:none}
 
 /* on-slide buttons: full screen + share screen (visible top right of the slide) */
 .slidebar{position:absolute;top:10px;right:10px;z-index:40;display:flex;gap:8px}
