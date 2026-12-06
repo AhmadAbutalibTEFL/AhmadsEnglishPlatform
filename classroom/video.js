@@ -29,10 +29,16 @@ function setVideo(role,track,audioTrack){
 }
 function refresh(){
   if(!V.call)return;var ps=V.call.participants();
+  var svt=null,sat=null,sremote=false;
   Object.keys(ps).forEach(function(id){var p=ps[id];var role=p.local?V.role:(V.role==="teacher"?"student":"teacher");
     var vt=p.tracks&&p.tracks.video&&p.tracks.video.state==="playable"?p.tracks.video.persistentTrack:null;
     var at=p.tracks&&p.tracks.audio&&p.tracks.audio.state==="playable"?p.tracks.audio.persistentTrack:null;
-    setVideo(role,vt,at)});
+    setVideo(role,vt,at);
+    var sv=p.tracks&&p.tracks.screenVideo&&p.tracks.screenVideo.state==="playable"?p.tracks.screenVideo.persistentTrack:null;
+    if(sv&&!p.local){svt=sv;sremote=true;sat=p.tracks.screenAudio&&p.tracks.screenAudio.state==="playable"?p.tracks.screenAudio.persistentTrack:null}
+    else if(sv&&p.local&&!sremote){svt=sv;sremote=false}});
+  /* the shared screen fills the slide area on both screens; sound comes only from the other person */
+  window.CR&&CR.screenShare&&CR.screenShare(svt,sremote?sat:null,sremote);
   var other=Object.keys(ps).some(function(k){return !ps[k].local});
   note(other?"":"Waiting for the other person to turn on video");
 }

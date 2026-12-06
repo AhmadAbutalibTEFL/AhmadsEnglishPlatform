@@ -24,6 +24,7 @@ const I=(k,c='')=>`<img class="ic ${c}" src="img/e/${code(k)}.svg" alt="" dragga
 /* Designed UI icons: same stroke family as the website sidebar icons (site-chrome.js ICON_PATHS). Emoji stay for lesson pictures and stickers only. */
 const ICV={
  star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+ screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 13.5V7"/><path d="m8.5 10.5 3.5-3.5 3.5 3.5"/><path d="M8 21h8"/>',
  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/>',
  cam:'<rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 6-3.5v11L15 14"/>',
  pen:'<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
@@ -348,9 +349,58 @@ function lessonPicker(){
   CR.lessons.forEach((l,k)=>{const b=el('button','lcard'+(k===S.L?' cur':''),`${pic(l.icon)}<span><b>${l.title}</b><small>${l.age} · ${l.level} · ${l.slides.length} slides</small><small>${l.blurb}</small><span class="tags">${l.tags}</span></span>`);b.onclick=()=>{closeModal();CR.setLesson(k,0)};g.append(b)})}
 function fullscreen(){const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>toast('Full screen is not available here'));else toast('Full screen is not available here')}
 
+/* ---- on-slide full-screen button + first-visit hint ---- */
+function hideFsHint(){const h=$('#fsHint');if(h)h.hidden=true;try{sessionStorage.setItem('crFsHint','1')}catch(e){}}
+function maybeFsHint(){
+  let seen=false;try{seen=!!sessionStorage.getItem('crFsHint')}catch(e){}
+  if(seen)return;
+  setTimeout(()=>{if(document.fullscreenElement){hideFsHint();return}const h=$('#fsHint');if(h){h.hidden=false;setTimeout(hideFsHint,10000)}},2600);
+}
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)hideFsHint()});
+
+/* ---- share my screen: put the teacher's screen, an open PDF or a browser tab where the slide was.
+   Pen, stars, timer and navigation keep working on top; one tap goes back to the slides. ---- */
+CR.share={on:false};
+let shareStream=null,shareLocal=false;
+function setShareUi(on,remote){
+  const b=$('#shareBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.title=on?'Back to slides (stop sharing)':'Share my screen (a window, PDF or browser tab)'}
+  const bar=$('#shareBar');if(!bar)return;bar.innerHTML='';
+  if(on){bar.append(el('span','sharet',remote?'The teacher is sharing their screen':'Sharing your screen - pen and tools still work'));
+    if(!remote){const x=el('button','sharestop','Back to slides');x.type='button';x.onclick=()=>stopShare();bar.append(x)}}
+}
+function showShare(track,audio,remote){
+  const sv=$('#shareView'),v=$('#shareVid');if(!sv||!v)return;
+  if(!track){sv.hidden=true;v.srcObject=null;v._sid=null;return}
+  v.muted=!remote; /* never echo the teacher's own audio back to them */
+  if(v._sid!==track.id){v._sid=track.id;v.srcObject=new MediaStream([track].concat(audio?[audio]:[]));v.play&&v.play().catch(()=>{})}
+  sv.hidden=false;
+}
+CR.screenShare=function(track,audio,remote){
+  CR.share.on=!!track;shareLocal=!!track&&!remote;
+  showShare(track,audio,remote);setShareUi(!!track,remote);
+};
+async function startShare(){
+  const V=window.CRVIDEO;
+  try{
+    if(V&&V.call){await V.call.startScreenShare();return} /* the track lands in refresh() -> CR.screenShare */
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Screen sharing needs Chrome or Edge on the computer');return}
+    shareStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+    const vt=shareStream.getVideoTracks()[0];if(!vt){stopShare();return}
+    vt.addEventListener('ended',()=>stopShare());
+    CR.screenShare(vt,shareStream.getAudioTracks()[0]||null,false);
+  }catch(e){/* the picker was cancelled or the browser refused */}
+}
+function stopShare(){
+  const V=window.CRVIDEO;
+  if(V&&V.call){try{V.call.stopScreenShare()}catch(e){}}
+  if(shareStream){shareStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});shareStream=null}
+  shareLocal=false;CR.screenShare(null,null,false);
+}
+function toggleShare(){CR.share.on?stopShare():startShare()}
+
 /* roles + controls */
 function setRole(t){S.teacher=t;const b=document.body;b.classList.toggle('teacher',t);b.classList.toggle('student',!t);b.classList.toggle('sdraw',S.studentDraw);$('#rT').setAttribute('aria-pressed',t);$('#rS').setAttribute('aria-pressed',!t);$('#note').hidden=!t;
-  if(!t){closeAllWidgets();if(spotEl)toggleSpot();if(curtain)toggleCurtain();if(laserOn)toggleLaser();$('#annbar').hidden||buildAnnbar()}
+  if(!t){closeAllWidgets();if(spotEl)toggleSpot();if(curtain)toggleCurtain();if(laserOn)toggleLaser();if(shareLocal)stopShare();$('#annbar').hidden||buildAnnbar()}
   else if(!$('#annbar').hidden)buildAnnbar();
   const u=new URL(location.href);t?u.searchParams.delete('view'):u.searchParams.set('view','student');history.replaceState(null,'',u)}
 CR.setRand=f=>{CRand=f};
@@ -371,6 +421,10 @@ CR.boot=function(){
   $('#prev').onclick=()=>CR.go(S.i-1);$('#next').onclick=()=>CR.go(S.i+1);
   $('#give').onclick=()=>{if(addStar())toast('Star for the student!')};
   $('#toolsBtn').onclick=toolsSheet;$('#lessonBtn').onclick=lessonPicker;
+  const fsB=$('#fsBtn');if(fsB){fsB.innerHTML=ISVG('full');fsB.onclick=()=>{hideFsHint();fullscreen()}}
+  const shB=$('#shareBtn');if(shB){shB.innerHTML=ISVG('screen');shB.setAttribute('aria-pressed','false');shB.onclick=toggleShare}
+  const fsH=$('#fsHint');if(fsH)fsH.onclick=hideFsHint;
+  maybeFsHint();
   $('#rT').onclick=()=>setRole(true);$('#rS').onclick=()=>setRole(false);
   $('#mic').onclick=e=>{S.mic=!S.mic;e.currentTarget.classList.toggle('off',!S.mic)};
   $('#cam').onclick=e=>{S.cam=!S.cam;e.currentTarget.classList.toggle('off',!S.cam);$('#camT').classList.toggle('off',!S.cam)};

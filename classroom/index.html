@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#5453EC">
 <meta name="color-scheme" content="dark light">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="classroom.css?v=14">
+<link rel="stylesheet" href="classroom.css?v=15">
 </head>
 <body class="teacher">
 <div id="rotHint" class="rothint" hidden><div>Turn your phone sideways<small>The classroom works best in landscape. Check that rotation lock is off.</small></div></div>
@@ -40,6 +40,12 @@
       <div id="widgets"></div>
       <div class="annbar" id="annbar" hidden></div>
       <div id="laser" hidden></div>
+      <div class="slidebar">
+        <button class="obtn only-t" id="shareBtn" type="button" aria-label="Share my screen" title="Share my screen (a window, PDF or browser tab)"></button>
+        <button class="obtn" id="fsBtn" type="button" aria-label="Full screen" title="Full screen"></button>
+      </div>
+      <div id="fsHint" class="fshint" hidden><b>Make it full screen</b><span>Tap the square button for the biggest view</span></div>
+      <div id="shareView" hidden><video id="shareVid" autoplay playsinline></video><div class="sharebar" id="shareBar"></div></div>
     </div>
     <div class="note" id="note"><b>Teacher:</b><span id="noteText"></span></div>
   </section>
@@ -67,11 +73,11 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@daily-co/daily-js@0.95.0/dist/daily-iframe.js" integrity="sha384-msLrigBS7qFvKNKkcY8NqTkfiQqYvj7h70XNgRJmxhUhmwx2RvQ5xehvzUwpdH/2" crossorigin="anonymous"></script>
-<script src="video.js?v=14"></script>
-<script src="lesson.js?v=14"></script>
-<script src="sync.js?v=14"></script>
-<script src="classroom.js?v=14"></script>
-<script src="lessons.js?v=14"></script>
+<script src="video.js?v=15"></script>
+<script src="lesson.js?v=15"></script>
+<script src="sync.js?v=15"></script>
+<script src="classroom.js?v=15"></script>
+<script src="lessons.js?v=15"></script>
 <script>CR.boot();CRSYNC.init();</script>
 </body>
 </html>
