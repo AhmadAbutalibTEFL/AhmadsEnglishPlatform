@@ -153,6 +153,9 @@ B.balloons=(st,idx,d)=>{
       sky.append(b)})};
   deal();
 };
+/* real photos (CC0/PD, ledger: img/photos/ASSETS.md) - keys override Twemoji everywhere */
+window.CRPHOTOS={festival:'img/photos/festival.jpg',skyballoon:'img/photos/skyballoon.jpg'};
+
 /* memory */
 B.memory=(st,idx,d)=>{
   prompt(st,'Memory game',d.prompt);const g=el('div','mem'),ok=fb('');
@@ -306,7 +309,7 @@ CR.lessons=[
  {t:'finish',title:'Finish',h:'Well done!',note:'Review three new words and set homework.'}
 ]},
 {title:'My Culture: We Celebrate!',age:'Ages 9 to 11',level:'A2',icon:'party',tags:'Festivals · phonics -ire · celebrate, decorate, gather · don\'t / doesn\'t',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 1. Festivals around the world, -ire words and negative contractions.',slides:[
- {t:'intro',title:'Cover',h:'My Culture · Unit 6 Lesson 1',p:'Festivals and celebrations around the world. Tap a picture to hear it!',cards:['party','balloon','fire','music'],note:'Greet the student by name. Say: today is Unit 6, Lesson 1 - we talk about festivals! Tap each picture, student repeats: party, balloon, fire, music.'},
+ {t:'intro',title:'Cover',h:'My Culture · Unit 6 Lesson 1',p:'Festivals and celebrations around the world. Tap a picture to hear it!',cards:['party','balloon','fire','festival'],note:'Greet the student by name. Say: today is Unit 6, Lesson 1 - we talk about festivals! Tap each picture, student repeats: party, balloon, fire, music.'},
  {t:'intro',title:'Today we learn',h:'Today you will learn',p:'Tap each card and read it out loud.',cards:[['fire','Key words: fire, tired, admire'],['clap','Verbs: to celebrate, to decorate, to gather'],['brain',"Grammar: don't and doesn't"]],note:'Read the three goals together. Ask: "Can you say one festival word you already know?"'},
  {t:'wheelslide',title:'Warm up: spin and talk',lvl:'A2',prompt:'Spin the wheel. Say the word, then answer: Do you like it? Why?',items:[['a birthday party','party'],['balloons','balloon'],['a fire show','fire'],['festival music','music'],['a festival cake','cake'],['festivals around the world','globe']],note:'Warm-up. Student spins and talks. Model: "I like balloons because they are colourful." Ask: "What festivals do you celebrate at home?"'},
  {t:'flash',title:'Key words',prompt:'Tap the card to flip it. Listen and repeat.',cards:[{k:'fire',w:'fire',ex:'There is a big fire show at the festival.'},{k:'f1',w:'tired',ex:'The boy is tired after the long parade.'},{k:'f5',w:'admire',ex:'We admire the bright lights in the sky.'}],note:'Flip each card: you say the word first, student repeats, then read the sentence together. Ask: "Which word means you look at something beautiful?"'},
