@@ -216,11 +216,14 @@ function openWidget(id,title,build,opts={}){
   if(widgets[id]){closeWidget(id);return}
   const w=el('div','widget');w.style.zIndex=++wz;
   const h=el('div','wh',`<span class="t">${title}</span>`);const x=el('button','',  '✕');x.setAttribute('aria-label','Close');x.onclick=()=>closeWidget(id);h.append(x);
-  const bd=el('div','wb');w.append(h,bd);$('#widgets').append(w);
+  const bd=el('div','wb');w.append(h,bd);
+  const inPip=!!(CR.pipDoc&&id==='timer');
+  if(inPip){w.classList.add('inpipw');CR.pipDoc.querySelector('#pipWidgets').append(w)}else $('#widgets').append(w);
   const n=Object.keys(widgets).length;const area=$('#slidebody');
-  w.style.left=Math.max(6,Math.min(area.clientWidth-w.offsetWidth-6,area.clientWidth-w.offsetWidth-14-n*26))+'px';w.style.top=(10+n*26)+'px';
+  if(!inPip)w.style.left=Math.max(6,Math.min(area.clientWidth-w.offsetWidth-6,area.clientWidth-w.offsetWidth-14-n*26))+'px';
+  if(!inPip)w.style.top=(10+n*26)+'px';
   let sx,sy,ox,oy,pid=null;
-  h.addEventListener('pointerdown',e=>{if(e.target===x)return;pid=e.pointerId;h.setPointerCapture(pid);sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;w.style.zIndex=++wz});
+  h.addEventListener('pointerdown',e=>{if(e.target===x||inPip)return;pid=e.pointerId;h.setPointerCapture(pid);sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;w.style.zIndex=++wz});
   h.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const a=$('#slidebody');w.style.left=Math.max(0,Math.min(a.clientWidth-60,ox+(e.clientX-sx)/SC()))+'px';w.style.top=Math.max(0,Math.min(a.clientHeight-40,oy+(e.clientY-sy)/SC()))+'px'});
   h.addEventListener('pointerup',()=>pid=null);h.addEventListener('pointercancel',()=>pid=null);
   const cleanup=build(bd,w)||null;widgets[id]={w,cleanup};markTools();
@@ -434,48 +437,69 @@ function makeResize(el,handle,key){
   handle.addEventListener('pointerup',up);handle.addEventListener('pointercancel',up);
 }
 function restoreFloat(el,key){
+  if(el.classList.contains('inpip'))return;
   let p=null;try{p=JSON.parse(sessionStorage.getItem(key)||'null')}catch(_){}
   if(!p)return;const par=el.offsetParent;if(!par)return;
   if(p.x!=null){el.style.transform='none';el.style.left=Math.max(0,Math.min(p.x,par.clientWidth-60))+'px';el.style.top=Math.max(0,Math.min(p.y,par.clientHeight-40))+'px';el.style.right='auto';el.style.bottom='auto'}
   if(p.w)el.style.width=Math.max(150,Math.min(p.w,520))+'px';
 }
 
-/* ---- always-on-top controls: Document Picture-in-Picture (Chrome, Edge). The video panel and a small control
-   bar float above every window and tab while sharing. If the browser cannot do it, or the window is closed,
-   everything stays on the classroom page exactly as before. ---- */
-CR.pip={win:null,pending:null,anchor:null};
+/* ---- always-on-top controls: Document Picture-in-Picture (Chrome, Edge). The whole floating tool bar and the
+   two video panels move into a small window that floats above every tab and app while sharing. Nothing is
+   duplicated on the classroom page. If the browser cannot do it, or the window is closed, everything returns to
+   the page and the bar shows a Pop out button. ---- */
+CR.pip={win:null,pending:null,anchor:null,fbAnchor:null,err:''};
 const pipOK=()=>!!window.documentPictureInPicture&&!document.body.classList.contains('student');
+const pipSleep=ms=>new Promise(r=>setTimeout(r,ms));
 function pipRequest(){
-  if(!pipOK()||CR.pip.win||CR.pip.pending)return;
-  try{CR.pip.pending=documentPictureInPicture.requestWindow({width:420,height:330}).then(w=>{CR.pip.win=w;return w}).catch(()=>null).finally(()=>{CR.pip.pending=null})}catch(e){CR.pip.pending=null}
+  if(!pipOK()||CR.pip.pending)return;
+  if(CR.pip.win&&CR.pip.win.closed){CR.pip.win=null;if(CR.pipDoc)pipDetach()} /* closed behind our back: forget it */
+  if(CR.pip.win&&!CR.pip.win.closed){CR.pip.pending=Promise.resolve(CR.pip.win).finally(()=>{CR.pip.pending=null});return}
+  CR.pip.pending=(async()=>{
+    for(let i=0;i<3;i++){
+      try{
+        const old=documentPictureInPicture.window; /* a leftover window from an earlier share blocks a new one */
+        if(old&&!old.closed){try{old.close()}catch(e){}await pipSleep(250)}
+        const w=await documentPictureInPicture.requestWindow({width:420,height:640});
+        CR.pip.win=w;CR.pip.err='';return w;
+      }catch(e){CR.pip.err=(e&&e.name)||String(e);await pipSleep(300)}
+    }
+    return null})().finally(()=>{CR.pip.pending=null});
 }
 async function pipAttach(){
   let w=CR.pip.win;
   if(!w&&CR.pip.pending)w=await CR.pip.pending;
-  if(!w||CR.pipDoc||!CR.share.on)return;
-  const side=$('.side');if(!side)return;
-  const d=w.document;CR.pipDoc=d;
+  if(!w||w.closed){if(CR.share.on&&!CR.pipDoc&&pipOK()&&CR.pip.err)toast('Could not float the controls ('+CR.pip.err+'). Tap Pop out to try again');return}
+  if(CR.pipDoc||!CR.share.on)return;
+  const side=$('.side'),fb=$('#floatBar');if(!side||!fb)return;
+  const d=w.document;CR.pipDoc=d;CR.pip.win=w;
   [...document.querySelectorAll('link[rel=stylesheet],style')].forEach(n=>{
     if(n.tagName==='LINK'){const l=d.createElement('link');l.rel='stylesheet';l.href=n.href;d.head.append(l)}else d.head.append(n.cloneNode(true))});
   d.documentElement.className=document.documentElement.className;d.documentElement.style.cssText=document.documentElement.style.cssText;
   d.body.className='teacher sharing pipbody';d.title='Classroom controls';
-  const bar=d.createElement('div');bar.className='pipbar';
-  const mk=(txt,t,f,cls)=>{const x=d.createElement('button');x.type='button';x.className='pipbtn'+(cls?' '+cls:'');x.textContent=txt;x.title=t;x.onclick=f;bar.append(x);return x};
-  mk('Give star','Give the student a star',()=>$('#give').click());
-  mk('Back to slides','Stop sharing and go back to the slides',()=>{stopShare()},'pback');
-  d.body.append(bar);
+  CR.pip.fbAnchor=document.createComment('fb');fb.before(CR.pip.fbAnchor);
   CR.pip.anchor=document.createComment('side');side.before(CR.pip.anchor);
-  side.classList.add('inpip');d.body.append(side);
+  fb.classList.add('inpip');fb.hidden=false;side.classList.add('inpip');
+  const wid=d.createElement('div');wid.id='pipWidgets';
+  d.body.append(fb,wid,side);
   w.addEventListener('pagehide',pipDetach);
-  const fp=$('#floatBar .fpip');if(fp)fp.hidden=true;
+  const fp=fb.querySelector('.fpip');if(fp)fp.hidden=true;
+  /* best fit: two 16:9 video tiles, stacked or side by side, whichever is bigger for the window size, centred */
+  const fit=()=>{const W=side.clientWidth,H=side.clientHeight;if(W<20||H<20)return;
+    const g=8,sw=Math.min(W,(H-g)/2*16/9),rw=Math.min((W-g)/2,H*16/9),row=rw>sw*1.25,tw=Math.floor(row?rw:sw);
+    side.classList.toggle('row',row);side.style.setProperty('--tw',tw+'px');side.style.setProperty('--th',Math.floor(tw*9/16)+'px')};
+  CR.pip.fit=fit;try{const ro=new w.ResizeObserver(fit);ro.observe(d.body);ro.observe(side);ro.observe(fb);CR.pip.ro=ro}catch(e){w.addEventListener('resize',fit)}
+  fit();setTimeout(fit,150);
 }
 function pipDetach(){
   const d=CR.pipDoc;if(!d)return;
-  const side=d.querySelector('.side'),a=CR.pip.anchor;
+  const side=d.querySelector('.side'),fb=d.querySelector('#floatBar'),wid=d.querySelector('#pipWidgets');
+  const a=CR.pip.anchor,fa=CR.pip.fbAnchor;
   CR.pipDoc=null;CR.pip.win=null;
+  if(wid){const host=document.querySelector('#widgets');[...wid.children].forEach(w=>{if(host){host.append(w);w.style.left='20px';w.style.top='80px'}})}
+  if(fb&&fa&&fa.parentNode){fb.classList.remove('inpip');fa.parentNode.insertBefore(fb,fa);fb.hidden=!CR.share.on;if(CR.share.on)restoreFloat(fb,'crFloatBar');const fp=fb.querySelector('.fpip');if(fp)fp.hidden=!(CR.share.on&&pipOK())}
   if(side&&a&&a.parentNode){side.classList.remove('inpip');a.parentNode.insertBefore(side,a);['left','top','right','bottom','width','transform'].forEach(k=>side.style[k]='');if(CR.share.on)restoreFloat(side,'crFloatCams')}
-  if(a)a.remove();CR.pip.anchor=null;
-  const fp=document.querySelector('#floatBar .fpip');if(fp)fp.hidden=!(CR.share.on&&pipOK());
+  if(a)a.remove();if(fa)fa.remove();CR.pip.anchor=null;CR.pip.fbAnchor=null;
 }
 function pipClose(){
   const w=CR.pip.win;
@@ -483,7 +507,7 @@ function pipClose(){
   if(CR.pipDoc)pipDetach();
   if(w){try{w.close()}catch(e){}}CR.pip.win=null;
 }
-function pipPopOut(){ /* from the Pop out button on the floating bar: a click is the gesture the browser needs */
+function pipPopOut(){ /* the Pop out button: a click is the gesture the browser needs */
   if(!pipOK()||CR.pipDoc||!CR.share.on)return;pipRequest();pipAttach();
 }
 function buildFloatBar(){
@@ -494,7 +518,7 @@ function buildFloatBar(){
   COLORS.slice(0,7).forEach(c=>{const x=el('button','fcol');x.type='button';x.style.background=c;x.title='Pen colour';x.setAttribute('aria-label','Pen colour');x.onclick=()=>{ann.color=c;setTool('pen')};b.append(x)});
   const star=el('button','fbtn',ISVG('star'));star.type='button';star.title='Give star';star.setAttribute('aria-label','Give star');star.onclick=()=>$('#give').click();b.append(star);
   const tim=el('button','fbtn',ISVG('timer'));tim.type='button';tim.title='Timer';tim.setAttribute('aria-label','Timer');tim.onclick=()=>openWidget('timer','Timer',timerWidget);b.append(tim);
-  const fs=el('button','fbtn',ISVG('full'));fs.type='button';fs.title='Full screen';fs.setAttribute('aria-label','Full screen');fs.onclick=()=>{hideFsHint();fullscreen()};b.append(fs);
+  const fs=el('button','fbtn ffs',ISVG('full'));fs.type='button';fs.title='Full screen';fs.setAttribute('aria-label','Full screen');fs.onclick=()=>{hideFsHint();fullscreen()};b.append(fs);
   if(!!window.documentPictureInPicture){const po=el('button','fbtn fpip','Pop out');po.type='button';po.title='Float the videos and controls above every window';po.onclick=pipPopOut;b.append(po)}
   const back=el('button','fbtn fback','Back to slides');back.type='button';back.title='Stop sharing and go back to the slides';back.onclick=()=>stopShare();b.append(back);
   $('#slidebody').append(b);
