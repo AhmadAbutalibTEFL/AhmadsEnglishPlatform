@@ -156,6 +156,16 @@ B.balloons=(st,idx,d)=>{
 };
 /* real photos (CC0/PD, ledger: img/photos/ASSETS.md) - keys override Twemoji everywhere */
 window.CRPHOTOS={
+  fell:'img/photos/fell.svg',
+  suspend:'img/photos/suspend.svg',
+  die:'img/photos/die.svg',
+  mother:'img/photos/mother.svg',
+  brother:'img/photos/brother.svg',
+  feather:'img/photos/feather.svg',
+  pointing:'img/photos/pointing.svg',
+  helmet:'img/photos/helmet.svg',
+  firefighter:'img/photos/firefighter.svg',
+  woods:'img/photos/woods.svg',
   apple:'img/photos/apple.jpg',
   banana:'img/photos/banana.jpg',
   bike:'img/photos/bike.jpg',
@@ -498,6 +508,22 @@ CR.lessons=[
  {t:'write',title:'Bonus: short writing',lvl:'A2',prompt:'Write 3 sentences about a festival. Use one contraction!',min:10,ph:'Write your answer here…',note:'Bonus part: 2 extra points for 3 sentences with a correct contraction. Check together at the end.'},
  {t:'poll',title:'Feedback',lvl:'A2',prompt:'How did it go? Be honest!',items:['The phonics questions were OK.','The reading was OK.','I am happy with my work today.'],note:'Student answers honestly. Talk about anything that was hard - plan to review it in Unit 7 warm-ups.'},
  {t:'finish',title:'Finish',h:'Unit 6 complete!',note:'Celebrate - Unit 6 is finished! Add up the points and give stars. Tell the student: Unit 7 is Dangerous Jobs - brave work and adventure! Fill the feedback form: phonics / vocabulary / grammar / reading / speaking scores and one comment.'}
+]},
+{theme:'job',title:'Dangerous Jobs: Danger at Work',age:'Ages 9 to 11',level:'A2',icon:'helmet',tags:'Dangerous jobs · voiced th · fell, suspend, die · and / but / because / for / or',blurb:'English for Young Learners · Level 4 · Unit 7 · Lesson 1. Jobs with risks, the voiced th sound and joining words.',slides:[
+ {t:'intro',title:'Today we learn',h:'Today you will learn',p:'Tap each card and read it out loud.',cards:[['mother','Sound: the th in mother, brother, this'],['fell','Verbs: to fell, to suspend, to die'],['brain','Joining words: and, but, because, for, or']],note:'Read the three goals together. Ask: "Can you name one job that is dangerous?"'},
+ {t:'intro',title:'Welcome',h:'Welcome to Unit 7, Lesson 1!',p:'Dangerous jobs - people who work with risks and stay safe. Tap a picture to hear it!',cards:['helmet','firefighter','woods','fell','suspend','die'],note:'Greet the student by name. Say: welcome to Unit 7, Lesson 1 - we talk about dangerous jobs! Tap each picture, student repeats.'},
+ {t:'wheelslide',title:'Warm up: spin and talk',lvl:'A2',prompt:'Spin the wheel. Say the job or thing. Then answer: Is it dangerous? Why?',items:[['firefighter','firefighter'],['tree worker','fell'],['window cleaner','suspend'],['safety helmet','helmet'],['forest ranger','woods']],note:'Warm-up. Student spins and talks. Model: "A firefighter has a dangerous job because fire is hot." Ask: "Which job would you never do?"'},
+ {t:'flash',title:'Key words',prompt:'Tap the card to flip it. Listen and repeat.',cards:[{k:'fell',w:'fell',ex:'The worker will fell the old tree today.'},{k:'suspend',w:'suspend',ex:'Window cleaners suspend themselves on strong ropes.'},{k:'die',w:'die',ex:'Plants die when they get no water.'}],note:'Flip each card: you say the word first, student repeats, then read the sentence together. Ask: "Which word means to cut a tree down?" Keep die gentle - the example is about a plant.'},
+ {t:'dragmatch',title:'Check: drag to the word',prompt:'Drag each picture to its word.',items:[['fell','fell'],['suspend','suspend'],['die','die']],note:'Student drags alone. If wrong: "Try again!" Then say all three words together one more time.'},
+ {t:'flash',title:'Sound: the voiced th',prompt:'Put your tongue between your teeth and make your voice buzz. Tap, listen and repeat.',cards:[{k:'mother',w:'mother',ex:'mo + ther. Feel the buzz in your throat on th!'},{k:'brother',w:'brother',ex:'bro + ther. The th is voiced too.'},{k:'feather',w:'feather',ex:'fea + ther. Same buzzing th sound.'}],note:'Model it: tongue lightly between the teeth, voice ON. Student puts a hand on the throat to feel the buzz. Then repeat: this, that, the, them, they.'},
+ {t:'sort',title:'Check: has the buzzing th?',lvl:'A2',prompt:'Drag each word to the right box.',cats:['has voiced th','no th'],items:[['mother','has voiced th','mother'],['brother','has voiced th','brother'],['feather','has voiced th','feather'],['cake','no th','cake'],['tree','no th','tree'],['sun','no th','sun']],note:'Say each word out loud before the student drags. Ask: "Can you feel the buzz? Say the middle of the word."'},
+ {t:'dialogue',title:'Grammar: and, but, because, for, or',lvl:'A2',prompt:'Tap each line to listen. Then read it with your teacher.',lines:[{who:'panda',name:'Ana',t:'My brother is a tree worker. He fells trees and cuts branches.'},{who:'monkey',name:'Ken',t:'That sounds exciting, but it is dangerous!'},{who:'panda',name:'Ana',t:'He wears a helmet because branches can fall. He is careful, for safety is his first rule.'},{who:'monkey',name:'Ken',t:'Would you do that job or choose an office job?'}],note:'Model the dialogue once, then swap roles. Point at and (adds), but (different idea), because and for (reason), or (choice).'},
+ {t:'gap',title:'Check: fill the gaps',lvl:'A2',prompt:'Tap a gap, then tap the joining word.',items:[{t:"Tree workers wear helmets ___ boots.",a:"and"},{t:"The work is hard, ___ it is useful.",a:"but"},{t:"They wear helmets ___ branches can fall.",a:"because"},{t:"Does he fell the tree ___ cut one branch?",a:"or"}],extra:['so','if'],note:'Ask WHY each time: "and adds, but shows a difference, because gives a reason, or gives a choice." Student says the full sentence after each answer.'},
+ {t:'unjumble',title:'Build the sentences',lvl:'A2',prompt:'Tap the words in the right order.',items:["My brother fells tall trees","He wears a helmet because branches fall"],note:'Student builds, then reads the sentence aloud. Ask them to make one true sentence about a job with and, but or because.'},
+ {t:'balloons',title:'Game: pop the word',words:['fell','suspend','die','mother'],rounds:4,note:'Reward game. The word is spoken aloud - student pops the matching balloon. Celebrate every pop!'},
+ {t:'quiz',title:'Review quiz',lvl:'A2',prompt:'Fast answers get more points!',qs:[{q:'Which word has the buzzing th inside?',o:['cake','brother','tree','sun'],a:1},{q:'"The job is hard, ___ it is useful."',o:['and','but','or','for'],a:1},{q:'Which word means "to cut a tree down"?',o:['suspend','die','fell','weld'],a:2},{q:'Which word means "to hang from something"?',o:['fell','suspend','die','mother'],a:1}],note:'Let the student answer alone first. Talk about any wrong answer before you move on.'},
+ {t:'poll',title:'Free talk',lvl:'A2',prompt:'How much do you agree? Say why!',items:['Dangerous jobs should earn more money.','Safety rules are the most important part of any job.','I would like to work outdoors.'],note:'Free talk. Push for full sentences: "I agree because...". Use and, but, because or or in the answers if you can!'},
+ {t:'finish',title:'Finish',h:'Great job today!',note:'Say goodbye. Give stars for good work. Homework: write three sentences about a dangerous job - use fell, suspend or die, one buzzing th word, and one of and, but, because, for, or.'}
 ]}
 ];
 })();
