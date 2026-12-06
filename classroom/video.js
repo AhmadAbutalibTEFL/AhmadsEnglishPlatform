@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 var SB_URL="https://crtxvqamgksiigfpmxvg.supabase.co",SB_KEY="sb_publishable_yzbx9HqvX-fodzJYbVZLnQ_sx8MS_lf";
-var $=function(s){return document.querySelector(s)};
+var $=function(s){return document.querySelector(s)||(window.CR&&CR.pipDoc?CR.pipDoc.querySelector(s):null)};
 var DEFAULT_MIN=60; /* lesson length preselected for the teacher: change this one number (choices are 30/45/60) */
 var V={flip:{teacher:false,student:false},lessons:[],info:null,call:null,joined:false,role:null,sb:null,peerOn:false,full:null,exp:0,endsAt:0,warned:0,timer:null};
 function tile(role){return $(role==="teacher"?"#camT":"#camS")}

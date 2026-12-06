@@ -1,7 +1,7 @@
 /* Classroom core: state, navigation, stars, annotation layer, teacher tools. */
 (function(){
 'use strict';
-const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const $=(s,r)=>r?r.querySelector(s):(document.querySelector(s)||(window.CR&&CR.pipDoc?CR.pipDoc.querySelector(s):null)), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 let CRand=()=>Math.random();
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(CRand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -365,6 +365,7 @@ let shareStream=null,shareLocal=false;
 function setShareUi(on,remote){
   const b=$('#shareBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.title=on?'Back to slides (stop sharing)':'Share my screen (a window, PDF or browser tab)'}
   document.body.classList.toggle('sharing',on);
+  if(on&&!remote)pipAttach();else if(!on)pipClose();
   const fb=$('#floatBar');if(fb){fb.hidden=!on;if(on)restoreFloat(fb,'crFloatBar')}
   const side=$('.side');if(on&&side)restoreFloat(side,'crFloatCams');
   if(!on&&side){['left','top','right','bottom','width','transform'].forEach(k=>side.style[k]='')}
@@ -385,6 +386,7 @@ CR.screenShare=function(track,audio,remote){
 };
 async function startShare(){
   const V=window.CRVIDEO;
+  pipRequest(); /* must run inside the click, before the picker opens */
   try{
     if(V&&V.call){await V.call.startScreenShare();return} /* the track lands in refresh() -> CR.screenShare */
     if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Screen sharing needs Chrome or Edge on the computer');return}
@@ -393,6 +395,7 @@ async function startShare(){
     vt.addEventListener('ended',()=>stopShare());
     CR.screenShare(vt,shareStream.getAudioTracks()[0]||null,false);
   }catch(e){/* the picker was cancelled or the browser refused */}
+  if(!CR.share.on&&!(V&&V.call))setTimeout(()=>{if(!CR.share.on)pipClose()},400);
 }
 function stopShare(){
   const V=window.CRVIDEO;
@@ -406,7 +409,7 @@ function toggleShare(){CR.share.on?stopShare():startShare()}
 function makeFloat(el,handle,key){
   let drag=false,sx=0,sy=0,ox=0,oy=0;
   handle.addEventListener('pointerdown',e=>{
-    if(e.target.closest('button'))return; /* buttons stay tappable */
+    if(e.target.closest('button')||el.classList.contains('inpip'))return; /* buttons stay tappable; the PiP window moves itself */
     drag=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;
     try{handle.setPointerCapture(e.pointerId)}catch(_){}
     e.preventDefault();
@@ -436,6 +439,53 @@ function restoreFloat(el,key){
   if(p.x!=null){el.style.transform='none';el.style.left=Math.max(0,Math.min(p.x,par.clientWidth-60))+'px';el.style.top=Math.max(0,Math.min(p.y,par.clientHeight-40))+'px';el.style.right='auto';el.style.bottom='auto'}
   if(p.w)el.style.width=Math.max(150,Math.min(p.w,520))+'px';
 }
+
+/* ---- always-on-top controls: Document Picture-in-Picture (Chrome, Edge). The video panel and a small control
+   bar float above every window and tab while sharing. If the browser cannot do it, or the window is closed,
+   everything stays on the classroom page exactly as before. ---- */
+CR.pip={win:null,pending:null,anchor:null};
+const pipOK=()=>!!window.documentPictureInPicture&&!document.body.classList.contains('student');
+function pipRequest(){
+  if(!pipOK()||CR.pip.win||CR.pip.pending)return;
+  try{CR.pip.pending=documentPictureInPicture.requestWindow({width:420,height:330}).then(w=>{CR.pip.win=w;return w}).catch(()=>null).finally(()=>{CR.pip.pending=null})}catch(e){CR.pip.pending=null}
+}
+async function pipAttach(){
+  let w=CR.pip.win;
+  if(!w&&CR.pip.pending)w=await CR.pip.pending;
+  if(!w||CR.pipDoc||!CR.share.on)return;
+  const side=$('.side');if(!side)return;
+  const d=w.document;CR.pipDoc=d;
+  [...document.querySelectorAll('link[rel=stylesheet],style')].forEach(n=>{
+    if(n.tagName==='LINK'){const l=d.createElement('link');l.rel='stylesheet';l.href=n.href;d.head.append(l)}else d.head.append(n.cloneNode(true))});
+  d.documentElement.className=document.documentElement.className;d.documentElement.style.cssText=document.documentElement.style.cssText;
+  d.body.className='teacher sharing pipbody';d.title='Classroom controls';
+  const bar=d.createElement('div');bar.className='pipbar';
+  const mk=(txt,t,f,cls)=>{const x=d.createElement('button');x.type='button';x.className='pipbtn'+(cls?' '+cls:'');x.textContent=txt;x.title=t;x.onclick=f;bar.append(x);return x};
+  mk('Give star','Give the student a star',()=>$('#give').click());
+  mk('Back to slides','Stop sharing and go back to the slides',()=>{stopShare()},'pback');
+  d.body.append(bar);
+  CR.pip.anchor=document.createComment('side');side.before(CR.pip.anchor);
+  side.classList.add('inpip');d.body.append(side);
+  w.addEventListener('pagehide',pipDetach);
+  const fp=$('#floatBar .fpip');if(fp)fp.hidden=true;
+}
+function pipDetach(){
+  const d=CR.pipDoc;if(!d)return;
+  const side=d.querySelector('.side'),a=CR.pip.anchor;
+  CR.pipDoc=null;CR.pip.win=null;
+  if(side&&a&&a.parentNode){side.classList.remove('inpip');a.parentNode.insertBefore(side,a);['left','top','right','bottom','width','transform'].forEach(k=>side.style[k]='');if(CR.share.on)restoreFloat(side,'crFloatCams')}
+  if(a)a.remove();CR.pip.anchor=null;
+  const fp=document.querySelector('#floatBar .fpip');if(fp)fp.hidden=!(CR.share.on&&pipOK());
+}
+function pipClose(){
+  const w=CR.pip.win;
+  if(CR.pip.pending)CR.pip.pending.then(x=>{if(x&&!CR.share.on){try{x.close()}catch(e){}CR.pip.win=null}});
+  if(CR.pipDoc)pipDetach();
+  if(w){try{w.close()}catch(e){}}CR.pip.win=null;
+}
+function pipPopOut(){ /* from the Pop out button on the floating bar: a click is the gesture the browser needs */
+  if(!pipOK()||CR.pipDoc||!CR.share.on)return;pipRequest();pipAttach();
+}
 function buildFloatBar(){
   if($('#floatBar'))return;
   const b=el('div','floatbar only-t');b.id='floatBar';b.hidden=true;
@@ -445,6 +495,7 @@ function buildFloatBar(){
   const star=el('button','fbtn',ISVG('star'));star.type='button';star.title='Give star';star.setAttribute('aria-label','Give star');star.onclick=()=>$('#give').click();b.append(star);
   const tim=el('button','fbtn',ISVG('timer'));tim.type='button';tim.title='Timer';tim.setAttribute('aria-label','Timer');tim.onclick=()=>openWidget('timer','Timer',timerWidget);b.append(tim);
   const fs=el('button','fbtn',ISVG('full'));fs.type='button';fs.title='Full screen';fs.setAttribute('aria-label','Full screen');fs.onclick=()=>{hideFsHint();fullscreen()};b.append(fs);
+  if(!!window.documentPictureInPicture){const po=el('button','fbtn fpip','Pop out');po.type='button';po.title='Float the videos and controls above every window';po.onclick=pipPopOut;b.append(po)}
   const back=el('button','fbtn fback','Back to slides');back.type='button';back.title='Stop sharing and go back to the slides';back.onclick=()=>stopShare();b.append(back);
   $('#slidebody').append(b);
   b.style.left=Math.max(0,($('#slidebody').clientWidth-b.offsetWidth)/2)+'px';b.style.top='64px';
