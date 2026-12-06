@@ -13,6 +13,7 @@ const pickPal=(onPick,extra)=>{const p=el('div','palette');COLORS.forEach((c,i)=
 
 /* intro */
 B.intro=(st,idx,d)=>{
+  st.classList.add('introslide');st.classList.add('th-'+(CR.lessons[S.L].theme||'fest'));
   st.append(el('div','hero',`<h1>${d.h}</h1><p>${d.p}</p>`));
   const g=el('div','vocab');
   d.cards.forEach(k=>{const w=typeof k==='string'?k:k[1],key=typeof k==='string'?k:k[0];const b=el('button','vcard',`${pic(key)}<span>${w}</span>`);b.onclick=()=>{say(w);sfx.tap();b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')};g.append(b)});
@@ -148,11 +149,74 @@ B.balloons=(st,idx,d)=>{
   let round=0,target;const words=shuffle(d.words);
   const deal=()=>{target=words[round%words.length];$('#bq',pr).innerHTML=`Pop the word: <b>${target}</b>`;say(target);sky.innerHTML='';
     const opts=shuffle([target,...shuffle(d.words.filter(x=>x!==target)).slice(0,3)]);
-    opts.forEach((t,k)=>{const b=el('button','balloon',`<img src="img/e/1f388.svg" alt="" style="filter:hue-rotate(${k*85}deg)"><span>${t}</span>`);b.dataset.w=t;b.style.animationDelay=(k*0.4)+'s';
+    opts.forEach((t,k)=>{const b=el('button','balloon',`<img src="${(window.CRPHOTOS||{}).balloon||'img/e/1f388.svg'}" alt="" style="filter:hue-rotate(${k*85}deg)"><span>${t}</span>`);b.dataset.w=t;b.style.animationDelay=(k*0.4)+'s';
       b.onclick=()=>{if(b.classList.contains('pop'))return;if(b.dataset.w===target){b.classList.add('pop');sfx.pop();round++;ok.textContent=round+' of '+d.rounds;if(round>=d.rounds){ok.textContent='All popped!';complete(idx);later(()=>{sky.innerHTML='';pr.querySelector('#bq').textContent='Well done!'},350);return}later(deal,450)}else{shake(b);sfx.bad()}};
       sky.append(b)})};
   deal();
 };
+/* real photos (CC0/PD, ledger: img/photos/ASSETS.md) - keys override Twemoji everywhere */
+window.CRPHOTOS={
+  apple:'img/photos/apple.jpg',
+  banana:'img/photos/banana.jpg',
+  bike:'img/photos/bike.jpg',
+  burger:'img/photos/burger.jpg',
+  carrot:'img/photos/carrot.jpg',
+  frog:'img/photos/frog.jpg',
+  icecream:'img/photos/icecream.jpg',
+  movie:'img/photos/movie.jpg',
+  orange:'img/photos/orange.jpg',
+  pizza:'img/photos/pizza.jpg',
+  strawberry:'img/photos/strawberry.jpg',
+  whale:'img/photos/whale.jpg',
+  balloon:'img/photos/balloon.svg',
+  beach:'img/photos/beach.jpg',
+  bird:'img/photos/bird.jpg',
+  book:'img/photos/book.svg',
+  brain:'img/photos/brain.jpg',
+  bread:'img/photos/bread.jpg',
+  bulb:'img/photos/bulb.jpg',
+  cake:'img/photos/cake.jpg',
+  calendar:'img/photos/calendar.svg',
+  cam:'img/photos/cam.jpg',
+  car:'img/photos/car.jpg',
+  check:'img/photos/check.png',
+  child:'img/photos/child.jpg',
+  chocolate:'img/photos/chocolate.jpg',
+  clap:'img/photos/clap.jpg',
+  egg:'img/photos/egg.jpg',
+  f1:'img/photos/tiredface.jpg',
+  f5:'img/photos/admireface.jpg',
+  festival:'img/photos/festival.jpg',
+  fire:'img/photos/fire.jpg',
+  football:'img/photos/football.jpg',
+  globe:'img/photos/globe.svg',
+  guitar:'img/photos/guitar.jpg',
+  heart:'img/photos/heart.jpg',
+  house:'img/photos/house.jpg',
+  light:'img/photos/light.jpg',
+  mic:'img/photos/mic.jpg',
+  milk:'img/photos/milk.jpg',
+  muscle:'img/photos/muscle.jpg',
+  music:'img/photos/music.svg',
+  party:'img/photos/party.svg',
+  pin:'img/photos/pin.jpg',
+  rain:'img/photos/rain.jpg',
+  run:'img/photos/run.jpg',
+  score:'img/photos/score.jpg',
+  skyballoon:'img/photos/skyballoon.jpg',
+  smile:'img/photos/smile.jpg',
+  sparkle:'img/photos/sparkle.jpg',
+  star:'img/photos/star.svg',
+  sun:'img/photos/sun.jpg',
+  tree:'img/photos/tree.jpg',
+  wave:'img/photos/wave.svg',
+  p1:'img/photos/p1.svg',
+  p2:'img/photos/p2.svg',
+  p3:'img/photos/p3.svg',
+  p4:'img/photos/p4.svg',
+  p5:'img/photos/p5.svg',
+};
+
 /* memory */
 B.memory=(st,idx,d)=>{
   prompt(st,'Memory game',d.prompt);const g=el('div','mem'),ok=fb('');
@@ -200,7 +264,7 @@ B.mistake=(st,idx,d)=>{
 /* opinion poll */
 B.poll=(st,idx,d)=>{
   prompt(st,'Opinion poll'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const g=el('div','poll');const ok=fb('');let n=0;
-  d.items.forEach(s=>{const r=el('div','',`<div class="pstate">${s}</div>`);const f=el('div','faces');['f1','f2','f3','f4','f5'].forEach((k,i)=>{const b=el('button','face',pic(k));b.setAttribute('aria-label',['Strongly disagree','Disagree','Not sure','Agree','Strongly agree'][i]);b.onclick=()=>{if(!r.dataset.a)n++;r.dataset.a=1;$$('.face',f).forEach(x=>x.classList.toggle('on',x===b));sfx.tap();if(n===d.items.length){ok.textContent='Thanks! Now explain one of your answers.';complete(idx)}};f.append(b)});r.append(f);g.append(r)});
+  d.items.forEach(s=>{const r=el('div','',`<div class="pstate">${s}</div>`);const f=el('div','faces');['p1','p2','p3','p4','p5'].forEach((k,i)=>{const b=el('button','face',pic(k));b.setAttribute('aria-label',['Strongly disagree','Disagree','Not sure','Agree','Strongly agree'][i]);b.onclick=()=>{if(!r.dataset.a)n++;r.dataset.a=1;$$('.face',f).forEach(x=>x.classList.toggle('on',x===b));sfx.tap();if(n===d.items.length){ok.textContent='Thanks! Now explain one of your answers.';complete(idx)}};f.append(b)});r.append(f);g.append(r)});
   st.append(g,el('div','hintline','Strongly disagree ← → Strongly agree'),ok);
 };
 /* speaking cue card with timers and recording */
@@ -263,8 +327,9 @@ B.finish=(st,idx,d)=>{
 /* ================= lessons ================= */
 const V=(k,w)=>({k,w});
 CR.lessons=[
-{title:'Animals & Colours',age:'Ages 4 to 6',level:'Pre-A1',icon:'parrot',tags:'Flashcards · drag · match · circle · count · colouring · drawing · balloon game',blurb:'First words, tapping, dragging and colouring. Big pictures, short tasks.',slides:[
- {t:'intro',title:'Hello',h:'Hello! Animals & Colours',p:'Tap an animal to hear its name. Say it out loud!',cards:['parrot','panda','rabbit','monkey','penguin','giraffe'],note:'Greet the student by name. Tap each animal and let the student repeat. Ask: "Which one is your favourite?"'},
+{theme:'jungle',title:'Animals & Colours',age:'Ages 4 to 6',level:'Pre-A1',icon:'parrot',tags:'Flashcards · drag · match · circle · count · colouring · drawing · balloon game',blurb:'First words, tapping, dragging and colouring. Big pictures, short tasks.',slides:[
+ {t:'intro',title:'Today we learn',h:'Today you will learn',p:'Tap each card and read it out loud.',cards:[['parrot','Key words: parrot, panda, rabbit'],['sparkle','Colours: red, blue and more'],['star','Skills: say it, drag it, colour it!']],note:'Read the three goals together. Ask: "What animal do you like?"'},
+ {t:'intro',title:'Welcome',h:'Welcome to Animals & Colours!',p:'Tap an animal to hear its name. Say it out loud!',cards:['parrot','panda','rabbit','monkey','penguin','giraffe'],note:'Greet the student by name. Tap each animal and let the student repeat. Ask: "Which one is your favourite?"'},
  {t:'flash',title:'Flashcards',prompt:'Tap the card to flip it.',cards:[{k:'elephant',w:'elephant',ex:'The elephant is big.'},{k:'hippo',w:'hippo',ex:'The hippo is in the water.'},{k:'parrot',w:'parrot',ex:'The parrot can talk.'},{k:'snake',w:'snake',ex:'The snake is long.'}],note:'Flip each card: say the word first, student repeats, then read the sentence together.'},
  {t:'dragmatch',title:'Drag to the word',prompt:'Drag each animal to its word.',items:[['parrot','parrot'],['panda','panda'],['rabbit','rabbit']],note:'Say the word, student drags. If wrong: "Try again!" with a smile. Ask: "What does a parrot say?"'},
  {t:'pairs',title:'Match the pairs',prompt:'Tap a word, then its picture.',items:[['monkey','monkey'],['penguin','penguin'],['giraffe','giraffe'],['hippo','hippo']],note:'Say each word together when a pair turns green.'},
@@ -275,8 +340,9 @@ CR.lessons=[
  {t:'draw',title:'Draw',prompt:'Draw your favourite animal!',note:'Give the student 1 minute. Then ask: "What is it? What colour is it?"'},
  {t:'finish',title:'Finish',h:'Great job!',note:'Celebrate! Use "Give star" for extra effort or good speaking.'}
 ]},
-{title:'Food & Likes',age:'Ages 7 to 9',level:'A1',icon:'pizza',tags:'Memory · sorting · sentence builder · true/false · wheel · quiz game',blurb:'Food words, "I like…" sentences and games with points.',slides:[
- {t:'intro',title:'Food time',h:'Food & Likes',p:'Tap a picture to hear the word.',cards:['pizza','apple','icecream','bread','carrot','milk'],note:'Ask: "What did you eat today?" Let the student answer with a food word.'},
+{theme:'food',title:'Food & Likes',age:'Ages 7 to 9',level:'A1',icon:'pizza',tags:'Memory · sorting · sentence builder · true/false · wheel · quiz game',blurb:'Food words, "I like…" sentences and games with points.',slides:[
+ {t:'intro',title:'Today we learn',h:'Today you will learn',p:'Tap each card and read it out loud.',cards:[['pizza','Key words: pizza, apple, ice cream'],['pin',"Sentences: I like ... / I don't like ..."],['star','Games: memory, wheel, quiz']],note:'Read the three goals together. Ask: "What food do you like?"'},
+ {t:'intro',title:'Welcome',h:'Welcome to Food & Likes!',p:'Tap a picture to hear the word.',cards:['pizza','apple','icecream','bread','carrot','milk'],note:'Ask: "What did you eat today?" Let the student answer with a food word.'},
  {t:'memory',title:'Memory',prompt:'Find the matching pairs. Say the word each time.',keys:['pizza','apple','burger','cake','carrot','bread'],note:'The student says the word when they find a pair.'},
  {t:'sort',title:'Sort: fruit or not',lvl:'A1',prompt:'Drag each food to the right box.',cats:['Fruit','Not fruit'],items:[['apple','Fruit','apple'],['banana','Fruit','banana'],['orange','Fruit','orange'],['pizza','Not fruit','pizza'],['bread','Not fruit','bread'],['burger','Not fruit','burger']],note:'Say each word. Ask: "Is it a fruit?"'},
  {t:'unjumble',title:'Build sentences',lvl:'A1',prompt:'Tap the words in the right order.',items:['I like pizza','She does not like carrots'],note:'Read each sentence aloud after the student builds it. Swap the food word and repeat.'},
@@ -285,8 +351,9 @@ CR.lessons=[
  {t:'quiz',title:'Quiz game',lvl:'A1',prompt:'Fast answers get more points!',qs:[{q:'Which one is a fruit?',o:['Apple','Pizza','Bread','Burger'],a:0},{q:'What colour is milk?',o:['Red','White','Green','Blue'],a:1},{q:'"I ___ ice cream."',o:['like','likes','liking','liked'],a:0},{q:'Which one is a vegetable?',o:['Cake','Apple','Carrot','Milk'],a:2}],note:'Let the student answer alone first. Add bonus points on the scoreboard tool if you like.'},
  {t:'finish',title:'Finish',h:'Delicious work!',note:'Spin the wheel for a reward before you say goodbye.'}
 ]},
-{title:'Weekend Plans',age:'Ages 11 to 14',level:'A2 to B1',icon:'monkey',tags:'Dialogue · gap fill · reading highlight · find the mistake · opinion poll · whiteboard',blurb:'Talking about plans with "going to". Grammar, reading and opinions.',slides:[
- {t:'intro',title:'Warm up',h:'Weekend Plans',p:'What do you usually do at the weekend? Tap a picture, then talk.',cards:[['football','play football'],['movie','watch a film'],['beach','go to the beach'],['book','read a book'],['bike','ride a bike'],['guitar','play guitar']],note:'Warm-up: ask "What are you going to do this weekend?" Use the wheel for random questions.'},
+{theme:'sky',title:'Weekend Plans',age:'Ages 11 to 14',level:'A2 to B1',icon:'monkey',tags:'Dialogue · gap fill · reading highlight · find the mistake · opinion poll · whiteboard',blurb:'Talking about plans with "going to". Grammar, reading and opinions.',slides:[
+ {t:'intro',title:'Today we learn',h:'Today you will learn',p:'Tap each card and read it out loud.',cards:[['football','Key words: play football, watch a film, go to the beach'],['brain','Grammar: going to'],['mic','Skills: read, talk, give your opinion']],note:'Read the three goals together. Ask: "What are you going to do this weekend?"'},
+ {t:'intro',title:'Welcome',h:'Welcome to Weekend Plans!',p:'What do you usually do at the weekend? Tap a picture, then talk.',cards:[['football','play football'],['movie','watch a film'],['beach','go to the beach'],['book','read a book'],['bike','ride a bike'],['guitar','play guitar']],note:'Warm-up: ask "What are you going to do this weekend?" Use the wheel for random questions.'},
  {t:'dialogue',title:'Dialogue',lvl:'A2',prompt:'Tap each line to listen. Then read it with your teacher.',lines:[{who:'panda',name:'Mia',t:'What are you going to do on Saturday?'},{who:'monkey',name:'Sam',t:'I am going to play football with my friends.'},{who:'panda',name:'Mia',t:'That sounds fun! Is it going to rain?'},{who:'monkey',name:'Sam',t:'No, it is going to be sunny. Do you want to come?'}],note:'Read once as a model, then swap roles with the button. Ask follow-up questions about their own weekend.'},
  {t:'gap',title:'Fill the gaps',lvl:'A2',prompt:'Tap a gap, then tap a word.',items:[{t:'I am ___ to visit my grandmother.',a:'going'},{t:'She ___ going to study tonight.',a:'is'},{t:'We ___ going to watch a film.',a:'are'},{t:'They are going ___ swim in the sea.',a:'to'}],extra:['do','at'],note:'Explain: be + going to + verb. Ask for one example about tomorrow.'},
  {t:'reading',title:'Reading',lvl:'B1',prompt:'Read the text. Tap and highlight all the <b>free-time activities</b>.',text:'Last weekend Lina went hiking with her cousins. In the evening they cooked pasta and played chess. On Sunday she went swimming and then watched a film at home.',targets:['hiking','cooked','played','swimming','watched'],good:'These are all activities from the text.',note:'Tap a word to hear it. Ask: "Which one would you like to try?" Use the pen to underline the verbs.'},
@@ -295,8 +362,9 @@ CR.lessons=[
  {t:'whiteboard',title:'Whiteboard',prompt:'Plan your perfect weekend. Draw or write it.',note:'Student draws or writes 3 activities. The pen and sticker tools are open.'},
  {t:'finish',title:'Finish',h:'Nice work!',note:'Give a star for the best sentence.'}
 ]},
-{title:'IELTS Speaking & Reading',age:'Adults and exam prep',level:'B2',icon:'giraffe',tags:'Cue card + timers + recording · highlight · gap fill · writing · opinions',blurb:'Exam-style speaking card with prep timer, keyword reading, writing.',slides:[
- {t:'intro',title:'Overview',h:'IELTS Practice',p:'Speaking Part 2, key-word reading, grammar and short writing.',cards:[['book','Reading'],['mic','Speaking'],['pin','Writing'],['bulb','Vocabulary']],note:'Explain the plan: speaking card, reading skills, grammar gaps, short writing.'},
+{theme:'pro',title:'IELTS Speaking & Reading',age:'Adults and exam prep',level:'B2',icon:'giraffe',tags:'Cue card + timers + recording · highlight · gap fill · writing · opinions',blurb:'Exam-style speaking card with prep timer, keyword reading, writing.',slides:[
+ {t:'intro',title:'The plan',h:'Today you will practice',p:'Three parts. Tap each card and read it.',cards:[['mic','Speaking: Part 2 long turn'],['book','Reading: find key words fast'],['pin','Writing: a short clear answer']],note:'Explain the plan, then start with the speaking card.'},
+ {t:'intro',title:'Welcome',h:'Welcome to IELTS Practice!',p:'Speaking Part 2, key-word reading, grammar and short writing.',cards:[['book','Reading'],['mic','Speaking'],['pin','Writing'],['bulb','Vocabulary']],note:'Explain the plan: speaking card, reading skills, grammar gaps, short writing.'},
  {t:'speaking',title:'Speaking Part 2',lvl:'B2',prompt:'Use the 1 minute to prepare, then speak for up to 2 minutes.',topic:'Describe a place you would like to visit.',points:['where it is','how you know about it','what you would do there','and why you want to go'],note:'Start the 1 minute prep. Student may note keywords with the pen. Then 2 minute talk. Record it to play back and discuss.'},
  {t:'reading',title:'Key words',lvl:'B2',prompt:'Highlight the 4 <b>key words</b> that carry the main idea.',text:'Urban gardens are becoming increasingly popular in large cities. Residents use rooftops and empty plots to grow vegetables, which reduces food costs and strengthens community bonds.',targets:['gardens','rooftops','vegetables','community'],good:'Key nouns found.',note:'Key words are usually nouns and verbs that carry meaning. Ask the student to say the main idea in one sentence.'},
  {t:'mcq',title:'Comprehension',lvl:'B2',prompt:'Read again. Choose the best answer.',qs:[{q:'What is the main benefit mentioned?',o:['Lower food costs and stronger community','Less traffic','Faster internet','More tourism'],a:0},{q:'Where do residents grow food?',o:['In schools','On rooftops and empty plots','Only in villages','In factories'],a:1}],note:'Ask the student to find the sentence that proves each answer.'},
@@ -305,9 +373,9 @@ CR.lessons=[
  {t:'write',title:'Short writing',lvl:'B2',prompt:'In your opinion, how can big cities become greener? Write at least 25 words.',min:25,ph:'Write your answer here…',note:'Check structure: opinion, reason, example. Use the pen tool on screen share to mark corrections.'},
  {t:'finish',title:'Finish',h:'Well done!',note:'Review three new words and set homework.'}
 ]},
-{title:'My Culture: We Celebrate!',age:'Ages 9 to 11',level:'A2',icon:'party',tags:'Festivals · phonics -ire · celebrate, decorate, gather · don\'t / doesn\'t',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 1. Festivals around the world, -ire words and negative contractions.',slides:[
- {t:'intro',title:'Cover',h:'My Culture · Unit 6 Lesson 1',p:'Festivals and celebrations around the world. Tap a picture to hear it!',cards:['party','balloon','fire','music'],note:'Greet the student by name. Say: today is Unit 6, Lesson 1 - we talk about festivals! Tap each picture, student repeats: party, balloon, fire, music.'},
+{theme:'fest',title:'My Culture: We Celebrate!',age:'Ages 9 to 11',level:'A2',icon:'party',tags:'Festivals · phonics -ire · celebrate, decorate, gather · don\'t / doesn\'t',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 1. Festivals around the world, -ire words and negative contractions.',slides:[
  {t:'intro',title:'Today we learn',h:'Today you will learn',p:'Tap each card and read it out loud.',cards:[['fire','Key words: fire, tired, admire'],['clap','Verbs: to celebrate, to decorate, to gather'],['brain',"Grammar: don't and doesn't"]],note:'Read the three goals together. Ask: "Can you say one festival word you already know?"'},
+ {t:'intro',title:'Welcome',h:'Welcome to Unit 6, Lesson 1!',p:'My Culture - festivals and celebrations around the world. Tap a picture to hear it!',cards:['party','balloon','fire','festival'],note:'Greet the student by name. Say: welcome to Unit 6, Lesson 1 - we talk about festivals! Tap each picture, student repeats.'},
  {t:'wheelslide',title:'Warm up: spin and talk',lvl:'A2',prompt:'Spin the wheel. Say the word, then answer: Do you like it? Why?',items:[['a birthday party','party'],['balloons','balloon'],['a fire show','fire'],['festival music','music'],['a festival cake','cake'],['festivals around the world','globe']],note:'Warm-up. Student spins and talks. Model: "I like balloons because they are colourful." Ask: "What festivals do you celebrate at home?"'},
  {t:'flash',title:'Key words',prompt:'Tap the card to flip it. Listen and repeat.',cards:[{k:'fire',w:'fire',ex:'There is a big fire show at the festival.'},{k:'f1',w:'tired',ex:'The boy is tired after the long parade.'},{k:'f5',w:'admire',ex:'We admire the bright lights in the sky.'}],note:'Flip each card: you say the word first, student repeats, then read the sentence together. Ask: "Which word means you look at something beautiful?"'},
  {t:'dragmatch',title:'Check: drag to the word',prompt:'Drag each picture to its word.',items:[['fire','fire'],['f1','tired'],['f5','admire']],note:'Student drags alone. If wrong: "Try again!" Then say all three words together one more time.'},
@@ -321,9 +389,9 @@ CR.lessons=[
  {t:'poll',title:'Free talk',lvl:'A2',prompt:'How much do you agree? Say why!',items:['Big festivals are more fun than small ones.','Fire shows are the best part of a festival.','Every country should have a light festival.'],note:'Free talk. Push for full sentences: "I agree because...". Use don\'t / doesn\'t in the answers if you can!'},
  {t:'finish',title:'Finish',h:'Great job today!',note:'Say goodbye. Give stars for good work. Homework: draw or write about one festival your family celebrates - use celebrate, decorate, gather and one sentence with don\'t or doesn\'t.'}
 ]},
-{title:'My Culture: Party Time!',age:'Ages 9 to 11',level:'A2',icon:'balloon',tags:'Parties · phonics -ier · invite, give, receive · isn\'t / aren\'t',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 2. Parties and invitations, -ier words and isn\'t / aren\'t.',slides:[
- {t:'intro',title:'Cover',h:'My Culture · Unit 6 Lesson 2',p:'Parties and invitations around the world. Tap a picture to hear it!',cards:['calendar','balloon','cake','heart'],note:'Greet the student. Say: today is Unit 6, Lesson 2 - we talk about parties! Tap each picture, student repeats: calendar, balloon, cake, heart.'},
+{theme:'fest',title:'My Culture: Party Time!',age:'Ages 9 to 11',level:'A2',icon:'balloon',tags:'Parties · phonics -ier · invite, give, receive · isn\'t / aren\'t',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 2. Parties and invitations, -ier words and isn\'t / aren\'t.',slides:[
  {t:'intro',title:'Today we learn',h:'Today you will learn',p:'Tap each card and read it out loud.',cards:[['smile','Key words: easier, happier, funnier'],['pin','Verbs: to invite, to give, to receive'],['brain',"Grammar: isn't and aren't"]],note:'Read the three goals together. Quick review: ask for the -ire words from Lesson 1 (fire, tired, admire).'},
+ {t:'intro',title:'Welcome',h:'Welcome to Unit 6, Lesson 2!',p:'Parties and invitations around the world. Tap a picture to hear it!',cards:['calendar','balloon','cake','heart'],note:'Greet the student. Say: today is Unit 6, Lesson 2 - we talk about parties! Tap each picture, student repeats: calendar, balloon, cake, heart.'},
  {t:'wheelslide',title:'Warm up: spin and talk',lvl:'A2',prompt:'Spin the wheel. Say the word. Do you have it at your parties?',items:[['a cake','cake'],['balloons','balloon'],['music','music'],['a party date','calendar'],['sparklers','sparkle'],['party games','party']],note:'Warm-up. Student spins and talks. Model: "We always have music at our parties." Ask: "When is your next party? Who do you invite?"'},
  {t:'flash',title:'Key words',prompt:'Tap the card to flip it. Listen and repeat.',cards:[{k:'bulb',w:'easier',ex:'The party quiz is easier than the school test.'},{k:'smile',w:'happier',ex:'She is happier when her friends come.'},{k:'clap',w:'funnier',ex:'The clown is funnier than the film.'}],note:'Flip each card: you say the word first, student repeats, then read the sentence together. Ask: "Which word is the opposite of harder?"'},
  {t:'dragmatch',title:'Check: drag to the word',prompt:'Drag each picture to its word.',items:[['bulb','easier'],['smile','happier'],['clap','funnier']],note:'Student drags alone. If wrong: "Try again!" Then say all three words together one more time.'},
@@ -337,9 +405,9 @@ CR.lessons=[
  {t:'poll',title:'Free talk',lvl:'A2',prompt:'How much do you agree? Say why!',items:['Surprise parties are the best parties.','It is better to give than to receive.','A party isn\'t fun without music.'],note:'Free talk. Push for full sentences: "I agree because...". Listen for isn\'t / aren\'t in the answers and praise them!'},
  {t:'finish',title:'Finish',h:'Wonderful work!',note:'Say goodbye. Give stars for good work. Homework: write three sentences about your last party - one with isn\'t, one with aren\'t, and one with happier or funnier.'}
 ]},
-{title:'My Culture: Songs and Clothes',age:'Ages 9 to 11',level:'A2',icon:'guitar',tags:'Festival fun · -ire and -ier review · wear, sing, clap · contraction review',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 3. Festival clothes and music, -ire and -ier review, all four contractions.',slides:[
- {t:'intro',title:'Cover',h:'My Culture · Unit 6 Lesson 3',p:'Songs, clothes and festival fun. Tap a picture to hear it!',cards:['guitar','music','clap','sparkle'],note:'Greet the student. Say: today is Unit 6, Lesson 3 - we review and have fun with festival songs and clothes! Tap each picture, student repeats.'},
+{theme:'fest',title:'My Culture: Songs and Clothes',age:'Ages 9 to 11',level:'A2',icon:'guitar',tags:'Festival fun · -ire and -ier review · wear, sing, clap · contraction review',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 3. Festival clothes and music, -ire and -ier review, all four contractions.',slides:[
  {t:'intro',title:'Today we learn',h:'Today you will learn',p:'Tap each card and read it out loud.',cards:[['fire','Review: -ire and -ier words'],['music','Verbs: to wear, to sing, to clap'],['brain',"Grammar: don't, doesn't, isn't, aren't"]],note:'Read the three goals together. Quick quiz: say two -ire words and two -ier words from Lessons 1 and 2.'},
+ {t:'intro',title:'Welcome',h:'Welcome to Unit 6, Lesson 3!',p:'Songs, clothes and festival fun. Tap a picture to hear it!',cards:['guitar','music','clap','sparkle'],note:'Greet the student. Say: today is Unit 6, Lesson 3 - we review and have fun with festival songs and clothes! Tap each picture, student repeats.'},
  {t:'wheelslide',title:'Warm up: spin and talk',lvl:'A2',prompt:'Spin the wheel. Say the word. What do you do with it at a festival?',items:[['a guitar','guitar'],['loud music','music'],['sparkly clothes','sparkle'],['clapping','clap'],['dancing','party'],['balloon hats','balloon']],note:'Warm-up. Student spins and talks. Model: "At festivals I clap with the music." Ask: "What do you wear at a festival? What do you do?"'},
  {t:'flash',title:'Verbs',prompt:'Tap the card to flip it. Listen and repeat.',cards:[{k:'child',w:'to wear',ex:'We wear red shirts at the festival.'},{k:'music',w:'to sing',ex:'They sing happy songs together.'},{k:'clap',w:'to clap',ex:'We clap with the music.'}],note:'Flip each card: you say the word first, student repeats, then read the sentence together. Do the actions: wear (point to clothes), sing, clap!'},
  {t:'dragmatch',title:'Check: drag to the word',prompt:'Drag each picture to its word.',items:[['child','to wear'],['music','to sing'],['clap','to clap']],note:'Student drags alone. If wrong: "Try again!" Say all three verbs together with the actions.'},
@@ -353,9 +421,9 @@ CR.lessons=[
  {t:'poll',title:'Free talk',lvl:'A2',prompt:'How much do you agree? Say why!',items:['Singing is easier than dancing.','Everyone looks happier at festivals.',"You don't need money to have fun with friends."],note:'Free talk. Push for full sentences: "I agree because...". Listen for the four contractions and praise them!'},
  {t:'finish',title:'Finish',h:'You are a star!',note:'Say goodbye. Give stars for good work. Homework: write four sentences about a festival - one with don\'t, one with doesn\'t, one with isn\'t, one with aren\'t.'}
 ]},
-{title:'My Culture: Getting Ready',age:'Ages 9 to 11',level:'A2',icon:'sparkle',tags:'Festival prep · phonics -ore · prepare, light, share · wasn\'t / weren\'t',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 4. Getting ready for a festival, -ore words and wasn\'t / weren\'t.',slides:[
- {t:'intro',title:'Cover',h:'My Culture · Unit 6 Lesson 4',p:'Getting ready for a festival. Tap a picture to hear it!',cards:['sparkle','cake','fire','heart'],note:'Greet the student. Say: today is Unit 6, Lesson 4 - we get ready for a festival! Tap each picture, student repeats: sparkles, cake, fire, heart.'},
+{theme:'fest',title:'My Culture: Getting Ready',age:'Ages 9 to 11',level:'A2',icon:'sparkle',tags:'Festival prep · phonics -ore · prepare, light, share · wasn\'t / weren\'t',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 4. Getting ready for a festival, -ore words and wasn\'t / weren\'t.',slides:[
  {t:'intro',title:'Today we learn',h:'Today you will learn',p:'Tap each card and read it out loud.',cards:[['globe','Key words: more, before, explore'],['check','Verbs: to prepare, to light, to share'],['brain',"Grammar: wasn't and weren't"]],note:'Read the three goals together. Quick review: ask for the four contractions from Lesson 3.'},
+ {t:'intro',title:'Welcome',h:'Welcome to Unit 6, Lesson 4!',p:'Getting ready for a festival. Tap a picture to hear it!',cards:['sparkle','cake','fire','heart'],note:'Greet the student. Say: today is Unit 6, Lesson 4 - we get ready for a festival! Tap each picture, student repeats: sparkles, cake, fire, heart.'},
  {t:'wheelslide',title:'Warm up: spin and talk',lvl:'A2',prompt:'Spin the wheel. Say the word. What do you do before a festival?',items:[['make food','cake'],['decorate with balloons','balloon'],['clean the house','check'],['invite friends','calendar'],['find clothes','sparkle'],['prepare lights','fire']],note:'Warm-up. Student spins and talks. Model: "Before a festival, we clean the house." Ask: "What does your family do before a celebration?"'},
  {t:'flash',title:'Key words',prompt:'Tap the card to flip it. Listen and repeat.',cards:[{k:'cake',w:'more',ex:'Do you want more cake?'},{k:'calendar',w:'before',ex:'We clean the house before the festival.'},{k:'globe',w:'explore',ex:'They explore the night market together.'}],note:'Flip each card: you say the word first, student repeats, then read the sentence together. Ask: "Which word is the opposite of after?"'},
  {t:'dragmatch',title:'Check: drag to the word',prompt:'Drag each picture to its word.',items:[['cake','more'],['calendar','before'],['globe','explore']],note:'Student drags alone. If wrong: "Try again!" Then say all three words together one more time.'},
@@ -369,9 +437,9 @@ CR.lessons=[
  {t:'poll',title:'Free talk',lvl:'A2',prompt:'How much do you agree? Say why!',items:['Getting ready is more fun than the festival.','Homemade food is better than festival food.','Sharing makes festivals happier.'],note:'Free talk. Push for full sentences: "I agree because...". Ask one question with wasn\'t / weren\'t: "Was your last festival fun?"'},
  {t:'finish',title:'Finish',h:'Fantastic work!',note:'Say goodbye. Give stars for good work. Homework: write three sentences about your last festival - one with wasn\'t, one with weren\'t, and one with the word before.'}
 ]},
-{title:'My Culture: Carnival Day',age:'Ages 9 to 11',level:'A2',icon:'music',tags:'Carnival · phonics -ure · dance, dress up, visit · can\'t',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 5. Carnival costumes and dancing, -ure words and can\'t.',slides:[
- {t:'intro',title:'Cover',h:'My Culture · Unit 6 Lesson 5',p:'Carnival day: costumes, dancing and fun. Tap a picture to hear it!',cards:['music','sparkle','tree','wave'],note:'Greet the student. Say: today is Unit 6, Lesson 5 - it is carnival day! Tap each picture, student repeats: music, sparkles, tree, wave.'},
+{theme:'fest',title:'My Culture: Carnival Day',age:'Ages 9 to 11',level:'A2',icon:'music',tags:'Carnival · phonics -ure · dance, dress up, visit · can\'t',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 5. Carnival costumes and dancing, -ure words and can\'t.',slides:[
  {t:'intro',title:'Today we learn',h:'Today you will learn',p:'Tap each card and read it out loud.',cards:[['cam','Key words: sure, picture, nature'],['sparkle','Verbs: to dance, to dress up, to visit'],['brain',"Grammar: can't"]],note:'Read the three goals together. Quick review: ask for the -ore words from Lesson 4 (score, shore, more).'},
+ {t:'intro',title:'Welcome',h:'Welcome to Unit 6, Lesson 5!',p:'Carnival day: costumes, dancing and fun. Tap a picture to hear it!',cards:['music','sparkle','tree','wave'],note:'Greet the student. Say: today is Unit 6, Lesson 5 - it is carnival day! Tap each picture, student repeats: music, sparkles, tree, wave.'},
  {t:'wheelslide',title:'Warm up: spin and talk',lvl:'A2',prompt:'Spin the wheel. Say the word. Do you like it at a carnival?',items:[['dancing','music'],['costumes','sparkle'],['street bands','clap'],['face paint','party'],['a parade','balloon'],['sweet food','cake']],note:'Warm-up. Student spins and talks. Model: "I like the parade because the costumes are colourful." Ask: "Would you like to dance in a carnival?"'},
  {t:'flash',title:'Key words',prompt:'Tap the card to flip it. Listen and repeat.',cards:[{k:'check',w:'sure',ex:'Are you sure the carnival is today?'},{k:'cam',w:'picture',ex:'We take a picture of the costumes.'},{k:'tree',w:'nature',ex:'The parade walks through the nature park.'}],note:'Flip each card: you say the word first, student repeats, then read the sentence together. Ask: "Which word do you say when you answer yes, of course?"'},
  {t:'dragmatch',title:'Check: drag to the word',prompt:'Drag each picture to its word.',items:[['check','sure'],['cam','picture'],['tree','nature']],note:'Student drags alone. If wrong: "Try again!" Then say all three words together one more time.'},
@@ -385,9 +453,9 @@ CR.lessons=[
  {t:'poll',title:'Free talk',lvl:'A2',prompt:'How much do you agree? Say why!',items:['Dancing is the best part of a carnival.','Costumes are more fun than normal clothes.',"You can't have a parade without music."],note:'Free talk. Push for full sentences: "I agree because...". Ask: "What can you do at a carnival? What can\'t you do?"'},
  {t:'finish',title:'Finish',h:'Amazing work!',note:'Say goodbye. Give stars for good work. Homework: draw your carnival costume and write two sentences with can\'t, for example: "I can\'t wait for the carnival!"'}
 ]},
-{title:'My Culture: Festival Food',age:'Ages 9 to 11',level:'A2',icon:'cake',tags:'Festival food · -ore and -ure review · bake, bring, welcome · contraction review',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 6. Festival food and welcoming guests, -ore and -ure review, all contractions.',slides:[
- {t:'intro',title:'Cover',h:'My Culture · Unit 6 Lesson 6',p:'Festival food and welcoming guests. Tap a picture to hear it!',cards:['cake','bread','house','wave'],note:'Greet the student. Say: today is Unit 6, Lesson 6 - festival food and guests! Tap each picture, student repeats: cake, bread, house, wave.'},
+{theme:'fest',title:'My Culture: Festival Food',age:'Ages 9 to 11',level:'A2',icon:'cake',tags:'Festival food · -ore and -ure review · bake, bring, welcome · contraction review',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 6. Festival food and welcoming guests, -ore and -ure review, all contractions.',slides:[
  {t:'intro',title:'Today we learn',h:'Today you will learn',p:'Tap each card and read it out loud.',cards:[['beach','Review: -ore and -ure words'],['cake','Verbs: to bake, to bring, to welcome'],['brain','Grammar: all the contractions']],note:'Read the three goals together. Quick quiz: say one -ore word and one -ure word from Lessons 4 and 5.'},
+ {t:'intro',title:'Welcome',h:'Welcome to Unit 6, Lesson 6!',p:'Festival food and welcoming guests. Tap a picture to hear it!',cards:['cake','bread','house','wave'],note:'Greet the student. Say: today is Unit 6, Lesson 6 - festival food and guests! Tap each picture, student repeats: cake, bread, house, wave.'},
  {t:'wheelslide',title:'Warm up: spin and talk',lvl:'A2',prompt:'Spin the wheel. Say the word. Do you eat it at festivals?',items:[['cake','cake'],['bread','bread'],['eggs','egg'],['milk','milk'],['chocolate','chocolate'],['homemade food','heart']],note:'Warm-up. Student spins and talks. Model: "At festivals we bake bread." Ask: "What food does your family make for celebrations?"'},
  {t:'flash',title:'Verbs',prompt:'Tap the card to flip it. Listen and repeat.',cards:[{k:'cake',w:'to bake',ex:'We bake bread for the festival.'},{k:'house',w:'to bring',ex:'They bring food to the party.'},{k:'wave',w:'to welcome',ex:'We welcome our friends at the door.'}],note:'Flip each card: you say the word first, student repeats, then read the sentence together. Do the actions: bake (mix), bring (carry), welcome (open arms)!'},
  {t:'dragmatch',title:'Check: drag to the word',prompt:'Drag each picture to its word.',items:[['cake','to bake'],['house','to bring'],['wave','to welcome']],note:'Student drags alone. If wrong: "Try again!" Say all three verbs together with the actions.'},
@@ -401,9 +469,9 @@ CR.lessons=[
  {t:'poll',title:'Free talk',lvl:'A2',prompt:'How much do you agree? Say why!',items:['Baking is fun.','Guests should bring food to a party.','A friendly welcome is the best part of a visit.'],note:'Free talk. Push for full sentences: "I agree because...". Listen for contractions and praise them!'},
  {t:'finish',title:'Finish',h:'Super work!',note:'Say goodbye. Give stars for good work. Homework: write about festival food your family makes - two sentences with any contractions. Next lesson: the big Unit 6 review game!'}
 ]},
-{title:'My Culture: Unit 6 Review',age:'Ages 9 to 11',level:'A2',icon:'star',tags:'Review · all phonics families · all verbs · all contractions · star challenge',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 7. The big review: every word family, verb and contraction from Unit 6, in games.',slides:[
- {t:'intro',title:'Cover',h:'My Culture · Unit 6 Lesson 7',p:'Review day! Play the games and show what you know. Tap a picture!',cards:['fire','smile','football','cam'],note:'Greet the student. Say: today we review ALL of Unit 6 with games - phonics, verbs, contractions. The test is next lesson, so this is practice. No stress, just games!'},
+{theme:'fest',title:'My Culture: Unit 6 Review',age:'Ages 9 to 11',level:'A2',icon:'star',tags:'Review · all phonics families · all verbs · all contractions · star challenge',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 7. The big review: every word family, verb and contraction from Unit 6, in games.',slides:[
  {t:'intro',title:'Today we review',h:'Today you will review',p:'Tap each card and read it out loud.',cards:[['fire','Phonics: -ire, -ier, -ore, -ure'],['clap','Verbs: all 18 from Unit 6'],['brain','Grammar: all the contractions']],note:'Read the three goals. Ask: "Which lesson was your favourite?" Quick word race: how many Unit 6 words can the student say in 20 seconds?'},
+ {t:'intro',title:'Welcome',h:'Welcome to Unit 6 - Review Day!',p:'Review day! Play the games and show what you know. Tap a picture!',cards:['fire','smile','football','cam'],note:'Greet the student. Say: today we review ALL of Unit 6 with games - phonics, verbs, contractions. The test is next lesson, so this is practice. No stress, just games!'},
  {t:'wheelslide',title:'Warm up: spin and say the family',lvl:'A2',prompt:'Spin the wheel. Say the word AND its family: -ire, -ier, -ore or -ure!',items:[['fire','fire'],['happier','smile'],['score','football'],['nature','tree'],['tired','f1'],['sure','check']],note:'Warm-up. Student spins, says the word and the family. Wrong family? Clap the parts together and try once more.'},
  {t:'sort',title:'Phonics game 1: -ire or -ier?',lvl:'A2',prompt:'Drag each word to its family. Fast!',cats:['-ire','-ier'],items:[['fire','-ire','fire'],['f1','-ire','tired'],['f5','-ire','admire'],['bulb','-ier','easier'],['smile','-ier','happier'],['clap','-ier','funnier']],note:'Time the student with the timer tool - can they sort all six in 30 seconds? Say each word out loud together.'},
  {t:'sort',title:'Phonics game 2: -ore or -ure?',lvl:'A2',prompt:'Drag each word to its family. Fast!',cats:['-ore','-ure'],items:[['football','-ore','score'],['beach','-ore','shore'],['cake','-ore','more'],['check','-ure','sure'],['cam','-ure','picture'],['tree','-ure','nature']],note:'Same game, new families. Beat the last time! Any mistakes: clap the parts again.'},
@@ -417,9 +485,9 @@ CR.lessons=[
  {t:'quiz',title:'Star challenge!',lvl:'A2',prompt:'The hardest questions! Four correct answers = full points.',qs:[{q:'Which word is in the -ier family?',o:['admire','funnier','shore','nature'],a:1},{q:'Which word means "to make a place pretty"?',o:['gather','explore','decorate','receive'],a:2},{q:'"He ___ welcome guests at the door."',o:["don't","doesn't","isn't","aren't"],a:1},{q:'Which word means "to go and see new places"?',o:['explore','prepare','light','wear'],a:0}],note:'The star challenge! Let the student try alone first. Talk about any wrong answer.'},
  {t:'finish',title:'Finish',h:'Review complete!',note:'Celebrate! Give stars for great review work. Tell the student: next lesson is the Unit 6 assessment - they are ready! No homework tonight.'}
 ]},
-{title:'My Culture: Unit 6 Assessment',age:'Ages 9 to 11',level:'A2',icon:'check',tags:'Assessment · phonics · vocabulary · grammar · reading · speaking',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 8. The Unit 6 test: five short parts, then stars and feedback.',slides:[
- {t:'intro',title:'Cover',h:'My Culture · Unit 6 Lesson 8',p:'Assessment day. Show what you know - and have fun! Tap a picture!',cards:['check','star','brain','smile'],note:'Greet the student warmly. Say: today you show me everything from Unit 6! It is not scary - it is five short games. Note their scores on each part for the feedback form.'},
+{theme:'fest',title:'My Culture: Unit 6 Assessment',age:'Ages 9 to 11',level:'A2',icon:'check',tags:'Assessment · phonics · vocabulary · grammar · reading · speaking',blurb:'English for Young Learners · Level 4 · Unit 6 · Lesson 8. The Unit 6 test: five short parts, then stars and feedback.',slides:[
  {t:'intro',title:'The plan',h:'Today you will show',p:'Five short parts. Tap each card and read it out loud.',cards:[['fire','1. Phonics: which family?'],['clap','2. Words: match and complete'],['brain','3. Grammar: choose the sentence'],['book','4. Reading: read and answer'],['mic','5. Speaking: tell me about a festival']],note:'Read the plan together. Remind them: mistakes are OK, we just want to see what you remember. Keep scores per part (suggest 2 points per part, 10 total).'},
+ {t:'intro',title:'Welcome',h:'Welcome to Unit 6 - Quiz Day!',p:'Assessment day. Show what you know - and have fun! Tap a picture!',cards:['check','star','brain','smile'],note:'Greet the student warmly. Say: today you show me everything from Unit 6! It is not scary - it is five short games. Note their scores on each part for the feedback form.'},
  {t:'mcq',title:'Part 1: phonics',lvl:'A2',prompt:'Choose the word from the right family.',qs:[{q:'Which word is in the -ire family?',o:['easier','admire','shore','picture'],a:1},{q:'Which word is in the -ier family?',o:['fire','more','happier','sure'],a:2},{q:'Which word is in the -ore family?',o:['nature','tired','funnier','shore'],a:3},{q:'Which word is in the -ure family?',o:['picture','score','admire','easier'],a:0}],note:'Score: 1 point per 2 correct (max 2). Student answers alone - no help this time, but smile and encourage!'},
  {t:'pairs',title:'Part 2a: match the words',prompt:'Tap a word, then its picture.',items:[['fire','fire'],['f1','tired'],['f5','admire'],['bulb','easier']],note:'Score: all 4 pairs = 2 points, 3 pairs = 1 point. Say each word together when a pair turns green.'},
  {t:'gap',title:'Part 2b: complete the sentences',lvl:'A2',prompt:'Tap a gap, then tap the right word.',items:[{t:"We ___ our friends at the door.",a:"welcome"},{t:"They ___ food to the party.",a:"bring"},{t:"I ___ a red shirt at the festival.",a:"wear"}],extra:['bake','light'],note:'Score: 3 correct = 2 points, 2 correct = 1 point. Student works alone.'},
