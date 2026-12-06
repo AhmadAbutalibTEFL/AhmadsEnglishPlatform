@@ -636,3 +636,8 @@ body.sharing .camresize{display:block;position:absolute;right:3px;bottom:3px;wid
 .fbtn .ic{width:18px;height:18px}
 .fback{width:auto;border-radius:999px;padding:0 12px;font:700 13px system-ui;white-space:nowrap;background:var(--accent);color:#fff;border-color:var(--accent)}
 .fcol{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.65);cursor:pointer;padding:0;flex:none;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+
+/* bigger finger targets for the floating handles on small screens (--hit is set from the frame scale) */
+body.sharing .camgrip{height:max(12px,var(--hit,12px))}
+body.sharing .camresize{width:max(20px,var(--hit,20px));height:max(20px,var(--hit,20px))}
+.fgrip{width:max(12px,var(--hit,12px))}

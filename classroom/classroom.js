@@ -140,7 +140,7 @@ const ST=['thumbs','heart','star','party','clap','medal','fire','sparkle','bulb'
 const itemsNow=()=>ann.items[sk()]||(ann.items[sk()]=[]);
 function annClearAll(){ann.items={}}
 const SC=()=>window.CRSC||1;
-function fitFrame(){const f=document.getElementById('frame');const vv=window.visualViewport;const W=Math.round((vv&&vv.width)||innerWidth),H=Math.round((vv&&vv.height)||innerHeight);const hint=document.getElementById('rotHint');if(hint){if(!hint._c){hint._c=1;hint.onclick=()=>{hint._x=1;hint.hidden=true}}hint.hidden=!!hint._x||!(W<H&&W<700)}const k=Math.min(W/1440,H/810);window.CRSC=k;f.style.transform=`translate(${(W-1440*k)/2}px,${(H-810*k)/2}px) scale(${k})`}
+function fitFrame(){const f=document.getElementById('frame');const vv=window.visualViewport;const W=Math.round((vv&&vv.width)||innerWidth),H=Math.round((vv&&vv.height)||innerHeight);const hint=document.getElementById('rotHint');if(hint){if(!hint._c){hint._c=1;hint.onclick=()=>{hint._x=1;hint.hidden=true}}hint.hidden=!!hint._x||!(W<H&&W<700)}const k=Math.min(W/1440,H/810);window.CRSC=k;document.documentElement.style.setProperty('--hit',Math.min(44,Math.ceil(40/k))+'px');f.style.transform=`translate(${(W-1440*k)/2}px,${(H-810*k)/2}px) scale(${k})`}
 function sizeAnn(){const b=$('#slidebody');const d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(b.clientWidth*d);cv.height=Math.round(b.clientHeight*d);cx.setTransform(d,0,0,d,0,0)}
 function W(){return $('#slidebody').clientWidth}function H(){return $('#slidebody').clientHeight}
 function drawItem(it){const w=W(),h=H();cx.save();cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=cx.fillStyle=it.c;
@@ -367,6 +367,7 @@ function setShareUi(on,remote){
   document.body.classList.toggle('sharing',on);
   const fb=$('#floatBar');if(fb){fb.hidden=!on;if(on)restoreFloat(fb,'crFloatBar')}
   const side=$('.side');if(on&&side)restoreFloat(side,'crFloatCams');
+  if(!on&&side){['left','top','right','bottom','width','transform'].forEach(k=>side.style[k]='')}
   const bar=$('#shareBar');if(!bar)return;bar.innerHTML='';
   if(on){bar.append(el('span','sharet',remote?'The teacher is sharing their screen':'Sharing your screen - pen and tools still work'));
     if(!remote){const x=el('button','sharestop','Back to slides');x.type='button';x.onclick=()=>stopShare();bar.append(x)}}
@@ -423,8 +424,10 @@ function makeResize(el,handle,key){
   let drag=false,sx=0,ow=0;
   handle.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;ow=el.offsetWidth;try{handle.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation()});
   handle.addEventListener('pointermove',e=>{if(!drag)return;const k=window.CRSC||1;
-    el.style.width=Math.max(150,Math.min(ow+(e.clientX-sx)/k,520))+'px'});
-  const up=()=>{if(!drag)return;drag=false;try{const p=JSON.parse(sessionStorage.getItem(key)||'{}');p.w=el.offsetWidth;sessionStorage.setItem(key,JSON.stringify(p))}catch(_){}};
+    const p=el.offsetParent,hmax=p?Math.floor((p.clientHeight-8)/Math.max(1,el.offsetHeight/Math.max(1,el.offsetWidth))):520;
+    el.style.width=Math.max(150,Math.min(ow+(e.clientX-sx)/k,520,hmax))+'px';
+    if(p){const nx=Math.max(0,Math.min(el.offsetLeft,p.clientWidth-el.offsetWidth)),ny=Math.max(0,Math.min(el.offsetTop,p.clientHeight-el.offsetHeight));el.style.transform='none';el.style.left=nx+'px';el.style.top=ny+'px';el.style.right='auto';el.style.bottom='auto'}});
+  const up=()=>{if(!drag)return;drag=false;try{const p=JSON.parse(sessionStorage.getItem(key)||'{}');p.w=el.offsetWidth;p.x=el.offsetLeft;p.y=el.offsetTop;sessionStorage.setItem(key,JSON.stringify(p))}catch(_){}};
   handle.addEventListener('pointerup',up);handle.addEventListener('pointercancel',up);
 }
 function restoreFloat(el,key){
