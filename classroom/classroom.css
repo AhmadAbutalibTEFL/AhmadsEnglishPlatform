@@ -463,3 +463,56 @@ body.inroom.student #prev,body.inroom.student #next,body.inroom.student .dots bu
 /* real photos (CC0/PD, see img/photos/ASSETS.md) */
 .pic.photo{width:100%;flex:1;min-height:96px;overflow:hidden;border-radius:14px}
 .pic.photo img{object-fit:cover;width:100%;height:100%;display:block;border-radius:14px}
+/* free photo presentation (CC-style polaroid, mock) */
+.vocab .vcard .pic.photo{border-radius:4px;overflow:hidden;box-shadow:0 10px 24px rgba(20,16,40,.30);outline:7px solid #fff;transform:rotate(-2.5deg);width:clamp(130px,17vw,180px);height:clamp(100px,13vw,140px)}
+.vocab .vcard:nth-child(2n) .pic.photo{transform:rotate(2deg)}
+.vocab .vcard:nth-child(3n) .pic.photo{transform:rotate(-1.2deg)}
+.vocab .vcard .pic.photo img{border-radius:0;object-fit:cover}
+.vocab .vcard:has(.pic.photo){background:transparent;border:none;box-shadow:none}
+.vocab .vcard:has(.pic.photo) span{font-weight:700}
+.hero .pic.photo{border-radius:4px;box-shadow:0 10px 24px rgba(20,16,40,.30);outline:7px solid #fff}
+/* themed intro slides: festive background, bunting, footer band, vertical centering (mock v2) */
+.stage.introslide{justify-content:center;text-align:center;
+ background:
+  radial-gradient(circle at 10% 28%, rgba(255,159,28,.16) 0 56px, transparent 57px),
+  radial-gradient(circle at 90% 20%, rgba(123,47,247,.13) 0 68px, transparent 69px),
+  radial-gradient(circle at 80% 66%, rgba(29,155,240,.12) 0 78px, transparent 79px),
+  radial-gradient(circle at 16% 74%, rgba(42,157,74,.12) 0 62px, transparent 63px),
+  radial-gradient(circle at 55% 12%, rgba(255,111,181,.12) 0 48px, transparent 49px),
+  linear-gradient(#fff9ee,#ffeed3)}
+.stage.introslide::before{content:'';position:absolute;top:0;left:0;right:0;height:74px;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='74'%3E%3Cpath d='M-10 8 Q 600 66 1210 8' stroke='%23b08968' stroke-width='3' fill='none'/%3E%3Cpolygon points='70,22 118,26 90,64' fill='%23ff6fb5'/%3E%3Cpolygon points='230,36 278,38 252,74' fill='%23ff9f1c'/%3E%3Cpolygon points='390,44 438,44 414,74' fill='%232a9d4a'/%3E%3Cpolygon points='560,47 608,47 584,74' fill='%231d9bf0'/%3E%3Cpolygon points='720,44 768,42 746,74' fill='%237b2ff7'/%3E%3Cpolygon points='880,36 928,32 908,70' fill='%23ff6fb5'/%3E%3Cpolygon points='1040,22 1088,17 1070,56' fill='%23ff9f1c'/%3E%3C/svg%3E");
+ background-size:100% 74px;background-repeat:no-repeat}
+.stage.introslide::after{content:'';position:absolute;bottom:0;left:0;right:0;height:84px;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='84' preserveAspectRatio='none'%3E%3Cpath d='M0 34 Q150 4 300 34 T600 34 T900 34 T1200 34 V84 H0 Z' fill='%237b2ff7' opacity='.20'/%3E%3Cpath d='M0 48 Q150 20 300 48 T600 48 T900 48 T1200 48 V84 H0 Z' fill='%23ff9f1c' opacity='.28'/%3E%3Cpath d='M0 62 Q150 38 300 62 T600 62 T900 62 T1200 62 V84 H0 Z' fill='%23ff6fb5' opacity='.32'/%3E%3Ccircle cx='120' cy='20' r='6' fill='%232a9d4a'/%3E%3Ccircle cx='420' cy='14' r='5' fill='%231d9bf0'/%3E%3Ccircle cx='700' cy='22' r='6' fill='%23ff6fb5'/%3E%3Ccircle cx='980' cy='12' r='5' fill='%237b2ff7'/%3E%3Ccircle cx='1120' cy='24' r='6' fill='%23ff9f1c'/%3E%3C/svg%3E");
+ background-size:100% 84px;background-repeat:no-repeat}
+.stage.introslide .hero{margin-top:26px}
+.stage.introslide .vocab{margin:0 auto;max-width:900px}
+/* per-unit intro themes */
+.stage.introslide.th-jungle{background:
+  radial-gradient(circle at 10% 28%, rgba(42,157,74,.18) 0 56px, transparent 57px),
+  radial-gradient(circle at 90% 20%, rgba(255,159,28,.14) 0 68px, transparent 69px),
+  radial-gradient(circle at 80% 66%, rgba(42,157,74,.12) 0 78px, transparent 79px),
+  radial-gradient(circle at 16% 74%, rgba(29,155,240,.10) 0 62px, transparent 63px),
+  linear-gradient(#f2fbef,#ddf3d4)}
+.stage.introslide.th-food{background:
+  radial-gradient(circle at 10% 28%, rgba(255,159,28,.20) 0 56px, transparent 57px),
+  radial-gradient(circle at 90% 20%, rgba(230,57,70,.12) 0 68px, transparent 69px),
+  radial-gradient(circle at 80% 66%, rgba(255,111,181,.12) 0 78px, transparent 79px),
+  radial-gradient(circle at 16% 74%, rgba(42,157,74,.10) 0 62px, transparent 63px),
+  linear-gradient(#fff6ea,#ffe7c7)}
+.stage.introslide.th-sky{background:
+  radial-gradient(circle at 10% 28%, rgba(29,155,240,.16) 0 56px, transparent 57px),
+  radial-gradient(circle at 90% 20%, rgba(123,47,247,.10) 0 68px, transparent 69px),
+  radial-gradient(circle at 80% 66%, rgba(42,157,74,.10) 0 78px, transparent 79px),
+  radial-gradient(circle at 16% 74%, rgba(255,159,28,.12) 0 62px, transparent 63px),
+  linear-gradient(#eef8ff,#d9edfb)}
+.stage.introslide.th-pro{background:
+  radial-gradient(circle at 90% 16%, rgba(90,103,216,.10) 0 90px, transparent 91px),
+  radial-gradient(circle at 8% 84%, rgba(90,103,216,.08) 0 80px, transparent 81px),
+  linear-gradient(#f6f7fd,#e9ecf8)}
+.stage.introslide.th-pro::before{display:none}
+/* light-touch fullness on every other slide: faint corner blobs */
+.stage:not(.introslide){background:
+  radial-gradient(circle at 97% 6%, rgba(123,47,247,.06) 0 84px, transparent 85px),
+  radial-gradient(circle at 3% 94%, rgba(29,155,240,.06) 0 84px, transparent 85px)}

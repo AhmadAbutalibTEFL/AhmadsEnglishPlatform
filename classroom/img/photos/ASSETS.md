@@ -20,7 +20,7 @@ Files ending in .svg (balloon, book, calendar, globe, music, party, star, wave, 
 | chocolate.jpg | chocolate | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://www.flickr.com/photos/107939924@N07/24496930596 | Tom van Allen | Delicious chocolate cake with cream |
 | clap.jpg | clap | Public Domain Mark 1.0 (https://creativecommons.org/publicdomain/mark/1.0/) | https://www.flickr.com/photos/88123769@N02/42007553705 | Bernard Spragg | Sanja Matsur Applause. |
 | egg.jpg | egg | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.en/) | https://commons.wikimedia.org/w/index.php?curid=19969845 | Smallman12q | Strange brown egg |
-| fire.jpg | fire | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://stocksnap.io/photo/people-men-LIAQ9N16WK | Mike Erskine | People Men |
+| fire.jpg | fire | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://www.flickr.com/photos/145060132@N07/31870353990 | Skyangel027 | bonfire |
 | football.jpg | football | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://www.rawpixel.com/image/5916861/image-public-domain-green-free | - | Free closeup soccer ball grass |
 | guitar.jpg | guitar | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://stocksnap.io/photo/acoustic-guitar-HP2GGWWPIN | Negative Space | Acoustic Guitar |
 | heart.jpg | heart | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://www.rawpixel.com/image/6286333/image-heart-public-domain-shape | - | Red heart shape clipart, love |
@@ -40,3 +40,15 @@ Files ending in .svg (balloon, book, calendar, globe, music, party, star, wave, 
 | tree.jpg | tree | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://www.flickr.com/photos/142289055@N04/28381566100 | sbmeaper1 | Audubon Park Oak Tree, NOLA |
 | festival.jpg | festival | Public Domain Mark 1.0 (https://creativecommons.org/publicdomain/mark/1.0/) | https://www.flickr.com/photos/190270151@N02/51498605534 | Flickr user 190270151@N02 | Painted lanterns, lantern festival |
 | skyballoon.jpg | skyballoon | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://www.rawpixel.com/image/6041173/photo-image-public-domain-sky-f | rawpixel | Hot air balloon in a blue sky |
+| apple.jpg | apple | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://stocksnap.io/photo/apples-fruits-91E0HB20F8 | Agnieszka Bladzik | Apples Fruits |
+| banana.jpg | banana | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://stocksnap.io/photo/bananas-fruits-D0C5D92CD9 | Ryan McGuire | Bananas Fruits |
+| bike.jpg | bike | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://www.flickr.com/photos/96425387@N00/3548291302 | Mikael Colville-Andersen | Gazelle |
+| burger.jpg | burger | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://www.flickr.com/photos/125178378@N02/15017552912 | niklasrhose | Hamburgers |
+| carrot.jpg | carrot | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://stocksnap.io/photo/carrots-vegetable-KCSC4LAXLZ | FOCA Stock | Carrots Vegetable |
+| frog.jpg | frog | Public Domain Mark 1.0 (https://creativecommons.org/publicdomain/mark/1.0/) | https://www.flickr.com/photos/43322816@N08/5278271076 | U. S. Fish and Wildlife Service - Northeast Region | Bull Frog |
+| icecream.jpg | icecream | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://commons.wikimedia.org/w/index.php?curid=20020643 | Tomwsulcer | File:Ice cream cone chocolate dipped held in hand.jpg |
+| movie.jpg | movie | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://stocksnap.io/photo/popcorn-bowl-885S4Q0UVA | Alex Munsell | Popcorn Bowl |
+| orange.jpg | orange | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://stocksnap.io/photo/orange-fruit-WGDEFUYVCJ | Jonathan Pielmayer | Orange Fruit |
+| pizza.jpg | pizza | Public Domain Mark 1.0 (https://creativecommons.org/publicdomain/mark/1.0/) | https://www.flickr.com/photos/123529748@N03/18092872879 | Cole Kennedy | BBQ Chicken Pizza |
+| strawberry.jpg | strawberry | Public Domain Mark 1.0 (https://creativecommons.org/publicdomain/mark/1.0/) | https://www.flickr.com/photos/42787780@N04/7130593189 | Fried Dough | strawberries |
+| whale.jpg | whale | Public Domain Mark 1.0 (https://creativecommons.org/publicdomain/mark/1.0/) | https://www.flickr.com/photos/39735679@N00/454154733 | pingnews.com | Humpback Whale Breaching by Official Photographer (NOAA) |
