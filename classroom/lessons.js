@@ -148,13 +148,61 @@ B.balloons=(st,idx,d)=>{
   let round=0,target;const words=shuffle(d.words);
   const deal=()=>{target=words[round%words.length];$('#bq',pr).innerHTML=`Pop the word: <b>${target}</b>`;say(target);sky.innerHTML='';
     const opts=shuffle([target,...shuffle(d.words.filter(x=>x!==target)).slice(0,3)]);
-    opts.forEach((t,k)=>{const b=el('button','balloon',`<img src="img/e/1f388.svg" alt="" style="filter:hue-rotate(${k*85}deg)"><span>${t}</span>`);b.dataset.w=t;b.style.animationDelay=(k*0.4)+'s';
+    opts.forEach((t,k)=>{const b=el('button','balloon',`<img src="${(window.CRPHOTOS||{}).balloon||'img/e/1f388.svg'}" alt="" style="filter:hue-rotate(${k*85}deg)"><span>${t}</span>`);b.dataset.w=t;b.style.animationDelay=(k*0.4)+'s';
       b.onclick=()=>{if(b.classList.contains('pop'))return;if(b.dataset.w===target){b.classList.add('pop');sfx.pop();round++;ok.textContent=round+' of '+d.rounds;if(round>=d.rounds){ok.textContent='All popped!';complete(idx);later(()=>{sky.innerHTML='';pr.querySelector('#bq').textContent='Well done!'},350);return}later(deal,450)}else{shake(b);sfx.bad()}};
       sky.append(b)})};
   deal();
 };
 /* real photos (CC0/PD, ledger: img/photos/ASSETS.md) - keys override Twemoji everywhere */
-window.CRPHOTOS={festival:'img/photos/festival.jpg',skyballoon:'img/photos/skyballoon.jpg'};
+window.CRPHOTOS={
+  balloon:'img/photos/balloon.svg',
+  beach:'img/photos/beach.jpg',
+  bird:'img/photos/bird.jpg',
+  book:'img/photos/book.svg',
+  brain:'img/photos/brain.jpg',
+  bread:'img/photos/bread.jpg',
+  bulb:'img/photos/bulb.jpg',
+  cake:'img/photos/cake.jpg',
+  calendar:'img/photos/calendar.svg',
+  cam:'img/photos/cam.jpg',
+  car:'img/photos/car.jpg',
+  check:'img/photos/check.png',
+  child:'img/photos/child.jpg',
+  chocolate:'img/photos/chocolate.jpg',
+  clap:'img/photos/clap.jpg',
+  egg:'img/photos/egg.jpg',
+  f1:'img/photos/tiredface.jpg',
+  f5:'img/photos/admireface.jpg',
+  festival:'img/photos/festival.jpg',
+  fire:'img/photos/fire.jpg',
+  football:'img/photos/football.jpg',
+  globe:'img/photos/globe.svg',
+  guitar:'img/photos/guitar.jpg',
+  heart:'img/photos/heart.jpg',
+  house:'img/photos/house.jpg',
+  light:'img/photos/light.jpg',
+  mic:'img/photos/mic.jpg',
+  milk:'img/photos/milk.jpg',
+  muscle:'img/photos/muscle.jpg',
+  music:'img/photos/music.svg',
+  party:'img/photos/party.svg',
+  pin:'img/photos/pin.jpg',
+  rain:'img/photos/rain.jpg',
+  run:'img/photos/run.jpg',
+  score:'img/photos/score.jpg',
+  skyballoon:'img/photos/skyballoon.jpg',
+  smile:'img/photos/smile.jpg',
+  sparkle:'img/photos/sparkle.jpg',
+  star:'img/photos/star.svg',
+  sun:'img/photos/sun.jpg',
+  tree:'img/photos/tree.jpg',
+  wave:'img/photos/wave.svg',
+  p1:'img/photos/p1.svg',
+  p2:'img/photos/p2.svg',
+  p3:'img/photos/p3.svg',
+  p4:'img/photos/p4.svg',
+  p5:'img/photos/p5.svg',
+};
 
 /* memory */
 B.memory=(st,idx,d)=>{
@@ -203,7 +251,7 @@ B.mistake=(st,idx,d)=>{
 /* opinion poll */
 B.poll=(st,idx,d)=>{
   prompt(st,'Opinion poll'+(d.lvl?`<span class="lvl">${d.lvl}</span>`:''),d.prompt);const g=el('div','poll');const ok=fb('');let n=0;
-  d.items.forEach(s=>{const r=el('div','',`<div class="pstate">${s}</div>`);const f=el('div','faces');['f1','f2','f3','f4','f5'].forEach((k,i)=>{const b=el('button','face',pic(k));b.setAttribute('aria-label',['Strongly disagree','Disagree','Not sure','Agree','Strongly agree'][i]);b.onclick=()=>{if(!r.dataset.a)n++;r.dataset.a=1;$$('.face',f).forEach(x=>x.classList.toggle('on',x===b));sfx.tap();if(n===d.items.length){ok.textContent='Thanks! Now explain one of your answers.';complete(idx)}};f.append(b)});r.append(f);g.append(r)});
+  d.items.forEach(s=>{const r=el('div','',`<div class="pstate">${s}</div>`);const f=el('div','faces');['p1','p2','p3','p4','p5'].forEach((k,i)=>{const b=el('button','face',pic(k));b.setAttribute('aria-label',['Strongly disagree','Disagree','Not sure','Agree','Strongly agree'][i]);b.onclick=()=>{if(!r.dataset.a)n++;r.dataset.a=1;$$('.face',f).forEach(x=>x.classList.toggle('on',x===b));sfx.tap();if(n===d.items.length){ok.textContent='Thanks! Now explain one of your answers.';complete(idx)}};f.append(b)});r.append(f);g.append(r)});
   st.append(g,el('div','hintline','Strongly disagree ← → Strongly agree'),ok);
 };
 /* speaking cue card with timers and recording */
