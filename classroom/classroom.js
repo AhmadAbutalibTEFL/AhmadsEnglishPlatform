@@ -109,7 +109,7 @@ CR.go=function(i){
   CR.epoch=(CR.epoch||0)+1;
   const L=CR.lessons[S.L];S.i=Math.max(0,Math.min(L.slides.length-1,i));
   cleanupSlide();
-  stage.className='stage';stage.innerHTML='';void stage.offsetWidth;
+  stage.className='stage v2';stage.innerHTML='';void stage.offsetWidth;
   const d=L.slides[S.i];
   const b=CR.builders[d.t];
   if(b)b(stage,S.i,d);
@@ -353,8 +353,11 @@ function setRole(t){S.teacher=t;const b=document.body;b.classList.toggle('teache
   else if(!$('#annbar').hidden)buildAnnbar();
   const u=new URL(location.href);t?u.searchParams.delete('view'):u.searchParams.set('view','student');history.replaceState(null,'',u)}
 CR.setRand=f=>{CRand=f};
-window.CR_BUILD='2026-12-06 stars-icons-role v13';
+window.CR_BUILD='2026-12-06 restyle v14';
+CR.setTheme=(light,quiet)=>{light=!!light;document.documentElement.classList.toggle('light',light);const b=document.getElementById('themeBtn');if(b)b.textContent=light?'☀':'☾';CR.light=light;try{if(!quiet)localStorage.setItem('crLight',light?'1':'0')}catch(e){}};
 CR.boot=function(){
+  try{CR.setTheme(localStorage.getItem('crLight')==='1',true)}catch(e){CR.setTheme(false,true)}
+  const tb=$('#themeBtn');if(tb)tb.onclick=()=>{CR.setTheme(!CR.light);if(CR.themeSend)CR.themeSend(CR.light)};
   try{console.info('Classroom build '+window.CR_BUILD);const mk=document.querySelector('.brand .mark');if(mk)mk.title='Build '+window.CR_BUILD}catch(e){}
   fitFrame();const refit=()=>{fitFrame();sizeAnn();redraw()};
   const refitLater=()=>{refit();[100,350,800].forEach(t=>setTimeout(refit,t))};

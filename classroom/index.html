@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Classroom demo · Ahmad Abutalib</title>
 <meta name="description" content="One-to-one English classroom demo: interactive slides, games, annotation tools, spinning wheel, timer and reward stars.">
 <meta name="theme-color" content="#5453EC">
+<meta name="color-scheme" content="dark light">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="classroom.css?v=13">
+<link rel="stylesheet" href="classroom.css?v=14">
 </head>
 <body class="teacher">
 <div id="rotHint" class="rothint" hidden><div>Turn your phone sideways<small>The classroom works best in landscape. Check that rotation lock is off.</small></div></div>
@@ -15,13 +16,14 @@
 
 <header class="top">
   <div class="brand">
-    <div class="mark">A</div>
+    <img class="mark" src="img/bookmyclass.png" width="34" height="34" alt="BookMyClass">
     <button class="lessonbtn" id="lessonBtn" aria-haspopup="dialog"><b id="lessonTitle">Lesson</b><span id="lessonSub"></span><i>▾</i></button>
   </div>
   <div class="stars" id="stars" aria-label="Stars earned"></div>
   <div class="topr">
     <button class="livebtn" id="liveBtn" type="button">Go live</button>
     <span class="livepill" id="livePill" hidden></span>
+    <button class="themebtn" id="themeBtn" type="button" aria-label="Light or dark" title="Light or dark (both screens)">☾</button>
     <div class="role" role="group" aria-label="View as">
       <button id="rT" aria-pressed="true">Teacher</button>
       <button id="rS" aria-pressed="false">Student</button>
@@ -65,11 +67,11 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@daily-co/daily-js@0.95.0/dist/daily-iframe.js" integrity="sha384-msLrigBS7qFvKNKkcY8NqTkfiQqYvj7h70XNgRJmxhUhmwx2RvQ5xehvzUwpdH/2" crossorigin="anonymous"></script>
-<script src="video.js?v=13"></script>
-<script src="lesson.js?v=13"></script>
-<script src="sync.js?v=13"></script>
-<script src="classroom.js?v=13"></script>
-<script src="lessons.js?v=13"></script>
+<script src="video.js?v=14"></script>
+<script src="lesson.js?v=14"></script>
+<script src="sync.js?v=14"></script>
+<script src="classroom.js?v=14"></script>
+<script src="lessons.js?v=14"></script>
 <script>CR.boot();CRSYNC.init();</script>
 </body>
 </html>
