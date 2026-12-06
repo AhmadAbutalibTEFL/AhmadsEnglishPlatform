@@ -364,6 +364,9 @@ CR.share={on:false};
 let shareStream=null,shareLocal=false;
 function setShareUi(on,remote){
   const b=$('#shareBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.title=on?'Back to slides (stop sharing)':'Share my screen (a window, PDF or browser tab)'}
+  document.body.classList.toggle('sharing',on);
+  const fb=$('#floatBar');if(fb){fb.hidden=!on;if(on)restoreFloat(fb,'crFloatBar')}
+  const side=$('.side');if(on&&side)restoreFloat(side,'crFloatCams');
   const bar=$('#shareBar');if(!bar)return;bar.innerHTML='';
   if(on){bar.append(el('span','sharet',remote?'The teacher is sharing their screen':'Sharing your screen - pen and tools still work'));
     if(!remote){const x=el('button','sharestop','Back to slides');x.type='button';x.onclick=()=>stopShare();bar.append(x)}}
@@ -398,6 +401,59 @@ function stopShare(){
 }
 function toggleShare(){CR.share.on?stopShare():startShare()}
 
+/* ---- floating tools bar + floating cameras while sharing (Zoom/Meet style) ---- */
+function makeFloat(el,handle,key){
+  let drag=false,sx=0,sy=0,ox=0,oy=0;
+  handle.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return; /* buttons stay tappable */
+    drag=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;
+    try{handle.setPointerCapture(e.pointerId)}catch(_){}
+    e.preventDefault();
+  });
+  handle.addEventListener('pointermove',e=>{
+    if(!drag)return;const k=window.CRSC||1,p=el.offsetParent;
+    let nx=ox+(e.clientX-sx)/k,ny=oy+(e.clientY-sy)/k;
+    nx=Math.max(0,Math.min(nx,p.clientWidth-el.offsetWidth));ny=Math.max(0,Math.min(ny,p.clientHeight-el.offsetHeight));
+    el.style.transform='none';el.style.left=nx+'px';el.style.top=ny+'px';el.style.right='auto';el.style.bottom='auto';
+  });
+  const up=()=>{if(!drag)return;drag=false;try{const p=JSON.parse(sessionStorage.getItem(key)||'{}');p.x=el.offsetLeft;p.y=el.offsetTop;sessionStorage.setItem(key,JSON.stringify(p))}catch(_){}};
+  handle.addEventListener('pointerup',up);handle.addEventListener('pointercancel',up);
+}
+function makeResize(el,handle,key){
+  let drag=false,sx=0,ow=0;
+  handle.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;ow=el.offsetWidth;try{handle.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation()});
+  handle.addEventListener('pointermove',e=>{if(!drag)return;const k=window.CRSC||1;
+    el.style.width=Math.max(150,Math.min(ow+(e.clientX-sx)/k,520))+'px'});
+  const up=()=>{if(!drag)return;drag=false;try{const p=JSON.parse(sessionStorage.getItem(key)||'{}');p.w=el.offsetWidth;sessionStorage.setItem(key,JSON.stringify(p))}catch(_){}};
+  handle.addEventListener('pointerup',up);handle.addEventListener('pointercancel',up);
+}
+function restoreFloat(el,key){
+  let p=null;try{p=JSON.parse(sessionStorage.getItem(key)||'null')}catch(_){}
+  if(!p)return;const par=el.offsetParent;if(!par)return;
+  if(p.x!=null){el.style.transform='none';el.style.left=Math.max(0,Math.min(p.x,par.clientWidth-60))+'px';el.style.top=Math.max(0,Math.min(p.y,par.clientHeight-40))+'px';el.style.right='auto';el.style.bottom='auto'}
+  if(p.w)el.style.width=Math.max(150,Math.min(p.w,520))+'px';
+}
+function buildFloatBar(){
+  if($('#floatBar'))return;
+  const b=el('div','floatbar only-t');b.id='floatBar';b.hidden=true;
+  b.append(el('span','fgrip',''));
+  [['pen','Pen',()=>setTool('pen')],['eraser','Eraser',()=>setTool('eraser')],['hand','Pointer (stop drawing)',()=>setTool('hand',true)]].forEach(([k,t,f])=>{const x=el('button','fbtn',ISVG(k));x.type='button';x.title=t;x.setAttribute('aria-label',t);x.onclick=f;b.append(x)});
+  COLORS.slice(0,7).forEach(c=>{const x=el('button','fcol');x.type='button';x.style.background=c;x.title='Pen colour';x.setAttribute('aria-label','Pen colour');x.onclick=()=>{ann.color=c;setTool('pen')};b.append(x)});
+  const star=el('button','fbtn',ISVG('star'));star.type='button';star.title='Give star';star.setAttribute('aria-label','Give star');star.onclick=()=>$('#give').click();b.append(star);
+  const tim=el('button','fbtn',ISVG('timer'));tim.type='button';tim.title='Timer';tim.setAttribute('aria-label','Timer');tim.onclick=()=>openWidget('timer','Timer',timerWidget);b.append(tim);
+  const fs=el('button','fbtn',ISVG('full'));fs.type='button';fs.title='Full screen';fs.setAttribute('aria-label','Full screen');fs.onclick=()=>{hideFsHint();fullscreen()};b.append(fs);
+  const back=el('button','fbtn fback','Back to slides');back.type='button';back.title='Stop sharing and go back to the slides';back.onclick=()=>stopShare();b.append(back);
+  $('#slidebody').append(b);
+  b.style.left=Math.max(0,($('#slidebody').clientWidth-b.offsetWidth)/2)+'px';b.style.top='64px';
+  makeFloat(b,b,'crFloatBar');restoreFloat(b,'crFloatBar');
+}
+function setupFloatCams(){
+  const side=$('.side');if(!side||$('#camGrip'))return;
+  const g=el('div','camgrip');g.id='camGrip';g.title='Drag the videos';side.prepend(g);
+  const rs=el('div','camresize');rs.title='Drag to resize';side.append(rs);
+  makeFloat(side,g,'crFloatCams');makeResize(side,rs,'crFloatCams');
+}
+
 /* roles + controls */
 function setRole(t){S.teacher=t;const b=document.body;b.classList.toggle('teacher',t);b.classList.toggle('student',!t);b.classList.toggle('sdraw',S.studentDraw);$('#rT').setAttribute('aria-pressed',t);$('#rS').setAttribute('aria-pressed',!t);$('#note').hidden=!t;
   if(!t){closeAllWidgets();if(spotEl)toggleSpot();if(curtain)toggleCurtain();if(laserOn)toggleLaser();if(shareLocal)stopShare();$('#annbar').hidden||buildAnnbar()}
@@ -424,6 +480,7 @@ CR.boot=function(){
   const fsB=$('#fsBtn');if(fsB){fsB.innerHTML=ISVG('full');fsB.onclick=()=>{hideFsHint();fullscreen()}}
   const shB=$('#shareBtn');if(shB){shB.innerHTML=ISVG('screen');shB.setAttribute('aria-pressed','false');shB.onclick=toggleShare}
   const fsH=$('#fsHint');if(fsH)fsH.onclick=hideFsHint;
+  buildFloatBar();setupFloatCams();
   maybeFsHint();
   $('#rT').onclick=()=>setRole(true);$('#rS').onclick=()=>setRole(false);
   $('#mic').onclick=e=>{S.mic=!S.mic;e.currentTarget.classList.toggle('off',!S.mic)};
