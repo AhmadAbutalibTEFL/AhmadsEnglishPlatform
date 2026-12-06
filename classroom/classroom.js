@@ -24,6 +24,7 @@ const I=(k,c='')=>`<img class="ic ${c}" src="img/e/${code(k)}.svg" alt="" dragga
 /* Designed UI icons: same stroke family as the website sidebar icons (site-chrome.js ICON_PATHS). Emoji stay for lesson pictures and stickers only. */
 const ICV={
  star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+ screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 13.5V7"/><path d="m8.5 10.5 3.5-3.5 3.5 3.5"/><path d="M8 21h8"/>',
  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/>',
  cam:'<rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 6-3.5v11L15 14"/>',
  pen:'<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
@@ -139,7 +140,7 @@ const ST=['thumbs','heart','star','party','clap','medal','fire','sparkle','bulb'
 const itemsNow=()=>ann.items[sk()]||(ann.items[sk()]=[]);
 function annClearAll(){ann.items={}}
 const SC=()=>window.CRSC||1;
-function fitFrame(){const f=document.getElementById('frame');const vv=window.visualViewport;const W=Math.round((vv&&vv.width)||innerWidth),H=Math.round((vv&&vv.height)||innerHeight);const hint=document.getElementById('rotHint');if(hint){if(!hint._c){hint._c=1;hint.onclick=()=>{hint._x=1;hint.hidden=true}}hint.hidden=!!hint._x||!(W<H&&W<700)}const k=Math.min(W/1440,H/810);window.CRSC=k;f.style.transform=`translate(${(W-1440*k)/2}px,${(H-810*k)/2}px) scale(${k})`}
+function fitFrame(){const f=document.getElementById('frame');const vv=window.visualViewport;const W=Math.round((vv&&vv.width)||innerWidth),H=Math.round((vv&&vv.height)||innerHeight);const hint=document.getElementById('rotHint');if(hint){if(!hint._c){hint._c=1;hint.onclick=()=>{hint._x=1;hint.hidden=true}}hint.hidden=!!hint._x||!(W<H&&W<700)}const k=Math.min(W/1440,H/810);window.CRSC=k;document.documentElement.style.setProperty('--hit',Math.min(44,Math.ceil(40/k))+'px');f.style.transform=`translate(${(W-1440*k)/2}px,${(H-810*k)/2}px) scale(${k})`}
 function sizeAnn(){const b=$('#slidebody');const d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(b.clientWidth*d);cv.height=Math.round(b.clientHeight*d);cx.setTransform(d,0,0,d,0,0)}
 function W(){return $('#slidebody').clientWidth}function H(){return $('#slidebody').clientHeight}
 function drawItem(it){const w=W(),h=H();cx.save();cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=cx.fillStyle=it.c;
@@ -348,9 +349,117 @@ function lessonPicker(){
   CR.lessons.forEach((l,k)=>{const b=el('button','lcard'+(k===S.L?' cur':''),`${pic(l.icon)}<span><b>${l.title}</b><small>${l.age} · ${l.level} · ${l.slides.length} slides</small><small>${l.blurb}</small><span class="tags">${l.tags}</span></span>`);b.onclick=()=>{closeModal();CR.setLesson(k,0)};g.append(b)})}
 function fullscreen(){const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>toast('Full screen is not available here'));else toast('Full screen is not available here')}
 
+/* ---- on-slide full-screen button + first-visit hint ---- */
+function hideFsHint(){const h=$('#fsHint');if(h)h.hidden=true;try{sessionStorage.setItem('crFsHint','1')}catch(e){}}
+function maybeFsHint(){
+  let seen=false;try{seen=!!sessionStorage.getItem('crFsHint')}catch(e){}
+  if(seen)return;
+  setTimeout(()=>{if(document.fullscreenElement){hideFsHint();return}const h=$('#fsHint');if(h){h.hidden=false;setTimeout(hideFsHint,10000)}},2600);
+}
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)hideFsHint()});
+
+/* ---- share my screen: put the teacher's screen, an open PDF or a browser tab where the slide was.
+   Pen, stars, timer and navigation keep working on top; one tap goes back to the slides. ---- */
+CR.share={on:false};
+let shareStream=null,shareLocal=false;
+function setShareUi(on,remote){
+  const b=$('#shareBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.title=on?'Back to slides (stop sharing)':'Share my screen (a window, PDF or browser tab)'}
+  document.body.classList.toggle('sharing',on);
+  const fb=$('#floatBar');if(fb){fb.hidden=!on;if(on)restoreFloat(fb,'crFloatBar')}
+  const side=$('.side');if(on&&side)restoreFloat(side,'crFloatCams');
+  if(!on&&side){['left','top','right','bottom','width','transform'].forEach(k=>side.style[k]='')}
+  const bar=$('#shareBar');if(!bar)return;bar.innerHTML='';
+  if(on){bar.append(el('span','sharet',remote?'The teacher is sharing their screen':'Sharing your screen - pen and tools still work'));
+    if(!remote){const x=el('button','sharestop','Back to slides');x.type='button';x.onclick=()=>stopShare();bar.append(x)}}
+}
+function showShare(track,audio,remote){
+  const sv=$('#shareView'),v=$('#shareVid');if(!sv||!v)return;
+  if(!track){sv.hidden=true;v.srcObject=null;v._sid=null;return}
+  v.muted=!remote; /* never echo the teacher's own audio back to them */
+  if(v._sid!==track.id){v._sid=track.id;v.srcObject=new MediaStream([track].concat(audio?[audio]:[]));v.play&&v.play().catch(()=>{})}
+  sv.hidden=false;
+}
+CR.screenShare=function(track,audio,remote){
+  CR.share.on=!!track;shareLocal=!!track&&!remote;
+  showShare(track,audio,remote);setShareUi(!!track,remote);
+};
+async function startShare(){
+  const V=window.CRVIDEO;
+  try{
+    if(V&&V.call){await V.call.startScreenShare();return} /* the track lands in refresh() -> CR.screenShare */
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Screen sharing needs Chrome or Edge on the computer');return}
+    shareStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+    const vt=shareStream.getVideoTracks()[0];if(!vt){stopShare();return}
+    vt.addEventListener('ended',()=>stopShare());
+    CR.screenShare(vt,shareStream.getAudioTracks()[0]||null,false);
+  }catch(e){/* the picker was cancelled or the browser refused */}
+}
+function stopShare(){
+  const V=window.CRVIDEO;
+  if(V&&V.call){try{V.call.stopScreenShare()}catch(e){}}
+  if(shareStream){shareStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});shareStream=null}
+  shareLocal=false;CR.screenShare(null,null,false);
+}
+function toggleShare(){CR.share.on?stopShare():startShare()}
+
+/* ---- floating tools bar + floating cameras while sharing (Zoom/Meet style) ---- */
+function makeFloat(el,handle,key){
+  let drag=false,sx=0,sy=0,ox=0,oy=0;
+  handle.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return; /* buttons stay tappable */
+    drag=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;
+    try{handle.setPointerCapture(e.pointerId)}catch(_){}
+    e.preventDefault();
+  });
+  handle.addEventListener('pointermove',e=>{
+    if(!drag)return;const k=window.CRSC||1,p=el.offsetParent;
+    let nx=ox+(e.clientX-sx)/k,ny=oy+(e.clientY-sy)/k;
+    nx=Math.max(0,Math.min(nx,p.clientWidth-el.offsetWidth));ny=Math.max(0,Math.min(ny,p.clientHeight-el.offsetHeight));
+    el.style.transform='none';el.style.left=nx+'px';el.style.top=ny+'px';el.style.right='auto';el.style.bottom='auto';
+  });
+  const up=()=>{if(!drag)return;drag=false;try{const p=JSON.parse(sessionStorage.getItem(key)||'{}');p.x=el.offsetLeft;p.y=el.offsetTop;sessionStorage.setItem(key,JSON.stringify(p))}catch(_){}};
+  handle.addEventListener('pointerup',up);handle.addEventListener('pointercancel',up);
+}
+function makeResize(el,handle,key){
+  let drag=false,sx=0,ow=0;
+  handle.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;ow=el.offsetWidth;try{handle.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation()});
+  handle.addEventListener('pointermove',e=>{if(!drag)return;const k=window.CRSC||1;
+    const p=el.offsetParent,hmax=p?Math.floor((p.clientHeight-8)/Math.max(1,el.offsetHeight/Math.max(1,el.offsetWidth))):520;
+    el.style.width=Math.max(150,Math.min(ow+(e.clientX-sx)/k,520,hmax))+'px';
+    if(p){const nx=Math.max(0,Math.min(el.offsetLeft,p.clientWidth-el.offsetWidth)),ny=Math.max(0,Math.min(el.offsetTop,p.clientHeight-el.offsetHeight));el.style.transform='none';el.style.left=nx+'px';el.style.top=ny+'px';el.style.right='auto';el.style.bottom='auto'}});
+  const up=()=>{if(!drag)return;drag=false;try{const p=JSON.parse(sessionStorage.getItem(key)||'{}');p.w=el.offsetWidth;p.x=el.offsetLeft;p.y=el.offsetTop;sessionStorage.setItem(key,JSON.stringify(p))}catch(_){}};
+  handle.addEventListener('pointerup',up);handle.addEventListener('pointercancel',up);
+}
+function restoreFloat(el,key){
+  let p=null;try{p=JSON.parse(sessionStorage.getItem(key)||'null')}catch(_){}
+  if(!p)return;const par=el.offsetParent;if(!par)return;
+  if(p.x!=null){el.style.transform='none';el.style.left=Math.max(0,Math.min(p.x,par.clientWidth-60))+'px';el.style.top=Math.max(0,Math.min(p.y,par.clientHeight-40))+'px';el.style.right='auto';el.style.bottom='auto'}
+  if(p.w)el.style.width=Math.max(150,Math.min(p.w,520))+'px';
+}
+function buildFloatBar(){
+  if($('#floatBar'))return;
+  const b=el('div','floatbar only-t');b.id='floatBar';b.hidden=true;
+  b.append(el('span','fgrip',''));
+  [['pen','Pen',()=>setTool('pen')],['eraser','Eraser',()=>setTool('eraser')],['hand','Pointer (stop drawing)',()=>setTool('hand',true)]].forEach(([k,t,f])=>{const x=el('button','fbtn',ISVG(k));x.type='button';x.title=t;x.setAttribute('aria-label',t);x.onclick=f;b.append(x)});
+  COLORS.slice(0,7).forEach(c=>{const x=el('button','fcol');x.type='button';x.style.background=c;x.title='Pen colour';x.setAttribute('aria-label','Pen colour');x.onclick=()=>{ann.color=c;setTool('pen')};b.append(x)});
+  const star=el('button','fbtn',ISVG('star'));star.type='button';star.title='Give star';star.setAttribute('aria-label','Give star');star.onclick=()=>$('#give').click();b.append(star);
+  const tim=el('button','fbtn',ISVG('timer'));tim.type='button';tim.title='Timer';tim.setAttribute('aria-label','Timer');tim.onclick=()=>openWidget('timer','Timer',timerWidget);b.append(tim);
+  const fs=el('button','fbtn',ISVG('full'));fs.type='button';fs.title='Full screen';fs.setAttribute('aria-label','Full screen');fs.onclick=()=>{hideFsHint();fullscreen()};b.append(fs);
+  const back=el('button','fbtn fback','Back to slides');back.type='button';back.title='Stop sharing and go back to the slides';back.onclick=()=>stopShare();b.append(back);
+  $('#slidebody').append(b);
+  b.style.left=Math.max(0,($('#slidebody').clientWidth-b.offsetWidth)/2)+'px';b.style.top='64px';
+  makeFloat(b,b,'crFloatBar');restoreFloat(b,'crFloatBar');
+}
+function setupFloatCams(){
+  const side=$('.side');if(!side||$('#camGrip'))return;
+  const g=el('div','camgrip');g.id='camGrip';g.title='Drag the videos';side.prepend(g);
+  const rs=el('div','camresize');rs.title='Drag to resize';side.append(rs);
+  makeFloat(side,g,'crFloatCams');makeResize(side,rs,'crFloatCams');
+}
+
 /* roles + controls */
 function setRole(t){S.teacher=t;const b=document.body;b.classList.toggle('teacher',t);b.classList.toggle('student',!t);b.classList.toggle('sdraw',S.studentDraw);$('#rT').setAttribute('aria-pressed',t);$('#rS').setAttribute('aria-pressed',!t);$('#note').hidden=!t;
-  if(!t){closeAllWidgets();if(spotEl)toggleSpot();if(curtain)toggleCurtain();if(laserOn)toggleLaser();$('#annbar').hidden||buildAnnbar()}
+  if(!t){closeAllWidgets();if(spotEl)toggleSpot();if(curtain)toggleCurtain();if(laserOn)toggleLaser();if(shareLocal)stopShare();$('#annbar').hidden||buildAnnbar()}
   else if(!$('#annbar').hidden)buildAnnbar();
   const u=new URL(location.href);t?u.searchParams.delete('view'):u.searchParams.set('view','student');history.replaceState(null,'',u)}
 CR.setRand=f=>{CRand=f};
@@ -371,6 +480,11 @@ CR.boot=function(){
   $('#prev').onclick=()=>CR.go(S.i-1);$('#next').onclick=()=>CR.go(S.i+1);
   $('#give').onclick=()=>{if(addStar())toast('Star for the student!')};
   $('#toolsBtn').onclick=toolsSheet;$('#lessonBtn').onclick=lessonPicker;
+  const fsB=$('#fsBtn');if(fsB){fsB.innerHTML=ISVG('full');fsB.onclick=()=>{hideFsHint();fullscreen()}}
+  const shB=$('#shareBtn');if(shB){shB.innerHTML=ISVG('screen');shB.setAttribute('aria-pressed','false');shB.onclick=toggleShare}
+  const fsH=$('#fsHint');if(fsH)fsH.onclick=hideFsHint;
+  buildFloatBar();setupFloatCams();
+  maybeFsHint();
   $('#rT').onclick=()=>setRole(true);$('#rS').onclick=()=>setRole(false);
   $('#mic').onclick=e=>{S.mic=!S.mic;e.currentTarget.classList.toggle('off',!S.mic)};
   $('#cam').onclick=e=>{S.cam=!S.cam;e.currentTarget.classList.toggle('off',!S.cam);$('#camT').classList.toggle('off',!S.cam)};
