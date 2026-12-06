@@ -60,8 +60,9 @@ const ICV={
 };
 const ISVG=(k,c='')=>`<svg class="ic icv ${c}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICV[k]||''}</svg>`;
 const ANIMALS=['elephant','giraffe','hippo','monkey','panda','parrot','penguin','rabbit','snake'];
-const pic=(k,cls='')=>{const a=ANIMALS.includes(k);return `<span class="pic ${cls}"><img src="img/${a?'animals/'+k+'.png':'e/'+code(k)+'.svg'}" alt="${k}" draggable="false"></span>`};
-const picSrc=k=>ANIMALS.includes(k)?`img/animals/${k}.png`:`img/e/${code(k)}.svg`;
+const PH=k=>((window.CRPHOTOS||{})[k]);
+const pic=(k,cls='')=>{const ph=PH(k);if(ph)return `<span class="pic photo ${cls}"><img src="${ph}" alt="${k}" draggable="false"></span>`;const a=ANIMALS.includes(k);return `<span class="pic ${cls}"><img src="img/${a?'animals/'+k+'.png':'e/'+code(k)+'.svg'}" alt="${k}" draggable="false"></span>`};
+const picSrc=k=>PH(k)||(ANIMALS.includes(k)?`img/animals/${k}.png`:`img/e/${code(k)}.svg`);
 const imgCache={};
 function getImg(src,onload){let i=imgCache[src];if(!i){i=imgCache[src]=new Image();i.src=src}if(!(i.complete&&i.naturalWidth)&&onload)i.addEventListener('load',()=>onload(i),{once:true});return i}
 function loadImg(src,cb){let i=imgCache[src];if(!i){i=imgCache[src]=new Image();i.src=src}if(i.complete&&i.naturalWidth)cb&&cb(i);else if(cb)i.addEventListener('load',()=>cb(i),{once:true});return i}
