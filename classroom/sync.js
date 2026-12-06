@@ -127,7 +127,8 @@ function wireLocal(){
 
 function handle(m){
   if(!m||m.from===role)return;
-  if(m.t==="hand"||m.t==="react"||m.t==="chat"){CR.onLive&&CR.onLive(m);return}
+  if(m.t==="end"&&role==="student"&&m.from==="teacher"){endLive("ended");return}
+  if(m.t==="hand"||m.t==="react"||m.t==="chat"||m.t==="left"){CR.onLive&&CR.onLive(m);return}
   if(m.t==="hello"&&role==="teacher"){window.CRVIDEO&&CRVIDEO.sendFlip&&CRVIDEO.sendFlip();window.CRVIDEO&&CRVIDEO.offer();window.CRLESSON&&CRLESSON.offer();
     var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice(),n:evN});return}
   if(m.t==="state"&&role==="student"){
@@ -178,8 +179,20 @@ function connect(){
     else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){var p=$("#livePill");if(p){p.hidden=false;p.className="livepill wait";p.textContent="Reconnecting…"}}
   });
 }
+/* End or leave the live lesson: tell the other side, close video, drop the channel, show a clear end screen */
+function endLive(why){
+  if(!live)return;
+  if(why==="end"&&role==="teacher")send({t:"end"});
+  if(why==="leave"&&role==="student")send({t:"left"});
+  var wasRole=role;
+  try{window.CRVIDEO&&CRVIDEO.leave&&CRVIDEO.leave()}catch(e){}
+  try{window.documentPictureInPicture&&documentPictureInPicture.window&&documentPictureInPicture.window.close()}catch(e){}
+  setTimeout(function(){live=false;try{ch.untrack();ch.unsubscribe()}catch(e){}},350);
+  var p=$("#livePill");if(p)p.hidden=true;
+  CR.showEnded&&CR.showEnded(why,wasRole);
+}
 function start(r,ro){
-  room=r;role=ro;live=true;CR.liveSend=function(m){send(m)};CR.themeSend=function(l){send({t:"theme",l:!!l})};CR.setRand(streamRand);CR.sSeed=streamSeed;document.body.classList.add("inroom");document.body.classList.add(ro==="student"?"as-student":"as-teacher");
+  room=r;role=ro;live=true;CR.liveSend=function(m){send(m)};CR.endLive=endLive;CR.themeSend=function(l){send({t:"theme",l:!!l})};CR.setRand(streamRand);CR.sSeed=streamSeed;document.body.classList.add("inroom");document.body.classList.add(ro==="student"?"as-student":"as-teacher");
   CR.setRole(role==="teacher");
   var u=new URL(location.href);u.searchParams.set("room",room);u.searchParams.set("role",role);u.searchParams.delete("view");history.replaceState(null,"",u);
   if(role==="teacher"){var cs=$("#camS");if(cs&&!$("#waitS")){var w=document.createElement("span");w.className="wait";w.id="waitS";w.textContent="Waiting for student…";cs.append(w)}
