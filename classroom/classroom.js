@@ -368,8 +368,8 @@ let shareStream=null,shareLocal=false;
 function setShareUi(on,remote){
   const b=$('#shareBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.title=on?'Back to slides (stop sharing)':'Share my screen (a window, PDF or browser tab)'}
   document.body.classList.toggle('sharing',on);
-  if(on&&!remote)pipAttach();else if(!on)pipClose();
-  const fb=$('#floatBar');if(fb){fb.hidden=!on;if(on)restoreFloat(fb,'crFloatBar')}
+  if(on&&!remote)pipAttach();else if(!on&&!CR.share.switching)pipClose();
+  const fb=$('#floatBar');if(fb){fb.hidden=!on||!!CR.pipDoc;if(on&&!CR.pipDoc)restoreFloat(fb,'crFloatBar')}
   const side=$('.side');if(on&&side)restoreFloat(side,'crFloatCams');
   if(!on&&side){['left','top','right','bottom','width','transform'].forEach(k=>side.style[k]='')}
   const bar=$('#shareBar');if(!bar)return;bar.innerHTML='';
@@ -381,7 +381,7 @@ function showShare(track,audio,remote){
   if(!track){sv.hidden=true;v.srcObject=null;v._sid=null;return}
   v.muted=!remote; /* never echo the teacher's own audio back to them */
   if(v._sid!==track.id){v._sid=track.id;v.srcObject=new MediaStream([track].concat(audio?[audio]:[]));v.play&&v.play().catch(()=>{})}
-  sv.hidden=false;
+  sv.hidden=false;pipSyncPreview();
 }
 CR.screenShare=function(track,audio,remote){
   CR.share.on=!!track;shareLocal=!!track&&!remote;
@@ -477,29 +477,94 @@ async function pipAttach(){
     if(n.tagName==='LINK'){const l=d.createElement('link');l.rel='stylesheet';l.href=n.href;d.head.append(l)}else d.head.append(n.cloneNode(true))});
   d.documentElement.className=document.documentElement.className;d.documentElement.style.cssText=document.documentElement.style.cssText;
   d.body.className='teacher sharing pipbody';d.title='Classroom controls';
-  CR.pip.fbAnchor=document.createComment('fb');fb.before(CR.pip.fbAnchor);
   CR.pip.anchor=document.createComment('side');side.before(CR.pip.anchor);
-  fb.classList.add('inpip');fb.hidden=false;side.classList.add('inpip');
-  const wid=d.createElement('div');wid.id='pipWidgets';
-  d.body.append(fb,wid,side);
+  fb.hidden=true; /* the page's own bar steps aside: nothing is shown twice */
+  side.classList.add('inpip');
+  const ui=pipBuildUi(d,w);
+  d.body.append(ui.top,ui.ann,ui.wid,side,ui.bottom);
+  pipSyncPreview();
   w.addEventListener('pagehide',pipDetach);
   const fp=fb.querySelector('.fpip');if(fp)fp.hidden=true;
-  /* best fit: two 16:9 video tiles, stacked or side by side, whichever is bigger for the window size, centred */
-  const fit=()=>{const W=side.clientWidth,H=side.clientHeight;if(W<20||H<20)return;
-    const g=8,sw=Math.min(W,(H-g)/2*16/9),rw=Math.min((W-g)/2,H*16/9),row=rw>sw*1.25,tw=Math.floor(row?rw:sw);
-    side.classList.toggle('row',row);side.style.setProperty('--tw',tw+'px');side.style.setProperty('--th',Math.floor(tw*9/16)+'px')};
-  CR.pip.fit=fit;try{const ro=new w.ResizeObserver(fit);ro.observe(d.body);ro.observe(side);ro.observe(fb);CR.pip.ro=ro}catch(e){w.addEventListener('resize',fit)}
+  /* best fit: video tiles in the grid that makes them biggest for the window size, centred */
+  const fit=()=>{const W=side.clientWidth,H=side.clientHeight,n=side.querySelectorAll('.cam').length;if(!n)return;if(W<40||H<40){side.style.visibility='hidden';return}side.style.visibility='';
+    const g=8;let best={tw:0,c:1};
+    for(let r=n;r>=1;r--){const c=Math.ceil(n/r),tw=Math.min((W-(c-1)*g)/c,(H-(r-1)*g)/r*16/9);if(tw>best.tw*1.05)best={tw,c}}
+    const tw=Math.floor(best.tw);side.style.setProperty('--cols',best.c);side.style.setProperty('--tw',tw+'px');side.style.setProperty('--th',Math.floor(tw*9/16)+'px')};
+  CR.pip.fit=fit;try{const ro=new w.ResizeObserver(fit);ro.observe(d.body);ro.observe(side);ro.observe(ui.top);ro.observe(ui.ann);ro.observe(ui.bottom);ro.observe(ui.wid);CR.pip.ro=ro}catch(e){w.addEventListener('resize',fit)}
   fit();setTimeout(fit,150);
+}
+/* the compact control panel inside the window: one row of icons, annotations tucked under one button,
+   mic and camera switches fixed at the bottom */
+function pipBuildUi(d,w){
+  const mk=(h,t,f,cls)=>{const x=d.createElement('button');x.type='button';x.className='pbtn'+(cls?' '+cls:'');x.innerHTML=h;x.title=t;x.setAttribute('aria-label',t);x.onclick=f;return x};
+  const top=d.createElement('div');top.className='piptop';
+  const pa=d.createElement('div');pa.className='pipann';pa.hidden=true;
+  const wid=d.createElement('div');wid.id='pipWidgets';
+  const bottom=d.createElement('div');bottom.className='pipbottom';
+  const fill=()=>{pa.innerHTML='';
+    const row=()=>{const r=d.createElement('div');r.className='prow';pa.append(r);return r};
+    const r1=row();[['hand','Pointer (use the slide)'],['pen','Pen'],['hl','Highlighter'],['line','Line'],['arrow','Arrow'],['rect','Box'],['ell','Circle'],['text','Text'],['eraser','Eraser']].forEach(([k,t])=>
+      r1.append(mk(ISVG(k),t,()=>{if(k==='hand')setTool('hand',true);else setTool(k);fill()},ann.tool===k||(k==='hand'&&ann.tool==='hand')?'on':'')));
+    const r2=row();COLORS.slice(0,7).forEach(c=>{const x=d.createElement('button');x.type='button';x.className='pcol'+(ann.color===c?' on':'');x.style.background=c;x.title='Colour';x.setAttribute('aria-label','Colour');x.onclick=()=>{ann.color=c;if(ann.tool==='hand'||ann.tool==='eraser')setTool('pen');fill()};r2.append(x)});
+    const sp=d.createElement('i');sp.className='psep';r2.append(sp);
+    [3,6,12].forEach(s=>{const x=d.createElement('button');x.type='button';x.className='psz'+(ann.size===s?' on':'');x.title='Pen size';x.setAttribute('aria-label','Pen size '+s);x.innerHTML='<i style="width:'+(s+4)+'px;height:'+(s+4)+'px"></i>';x.onclick=()=>{ann.size=s;fill()};r2.append(x)});
+    const sp2=d.createElement('i');sp2.className='psep';r2.append(sp2);
+    r2.append(mk(ISVG('undo'),'Undo',()=>{itemsNow().pop();redraw()}),mk(ISVG('trash'),'Clear drawings on this slide',()=>{ann.items[sk()]=[];redraw()}));
+  };
+  const annBtn=mk(ISVG('pen')+'<span>Annotate</span>','Annotation tools',()=>{pa.hidden=!pa.hidden;annBtn.classList.toggle('on',!pa.hidden);if(!pa.hidden){if(ann.tool==='hand')setTool('pen');fill()}else setTool('hand',true)},'pwide');
+  const sd=mk(ISVG('child'),'Let the student draw',()=>{S.studentDraw=!S.studentDraw;document.body.classList.toggle('sdraw',S.studentDraw);toast(S.studentDraw?'The student can draw now':'Student drawing is off');sd.classList.toggle('on',S.studentDraw);sd.title=S.studentDraw?'Student can draw (tap to stop)':'Let the student draw'});
+  sd.classList.toggle('on',S.studentDraw);
+  const star=mk(ISVG('star'),'Give star',()=>$('#give').click());
+  const tim=mk(ISVG('timer'),'Timer',()=>openWidget('timer','Timer',timerWidget));
+  const menu=d.createElement('div');menu.className='pipmenu';menu.hidden=true;
+  const shareBtn=mk(ISVG('screen'),'Sharing options',()=>{menu.hidden=!menu.hidden;shareBtn.classList.toggle('on',!menu.hidden)},'pshare');
+  const mi=(t,f)=>{const x=d.createElement('button');x.type='button';x.textContent=t;x.onclick=()=>{menu.hidden=true;shareBtn.classList.remove('on');f()};return x};
+  menu.append(mi('Share something else',()=>pipSwitchShare(w)),mi('Stop sharing (back to slides)',()=>stopShare()));
+  top.append(annBtn,sd,star,tim,shareBtn,menu);
+  /* mic and camera: switches that drive the page's own buttons, so the call behaves exactly as before */
+  const sw=(id,icon,onTxt,offTxt)=>{const x=d.createElement('button');x.type='button';x.className='pipsw';x.innerHTML=ISVG(icon)+'<span></span>';
+    const sync=()=>{const off=document.querySelector(id).classList.contains('off');x.classList.toggle('off',off);x.setAttribute('aria-pressed',String(!off));x.querySelector('span').textContent=off?offTxt:onTxt;x.title=off?offTxt:onTxt};
+    x.onclick=()=>{document.querySelector(id).click();setTimeout(sync,50)};
+    try{const mo=new MutationObserver(sync);mo.observe(document.querySelector(id),{attributes:true,attributeFilter:['class']});(CR.pip.mos=CR.pip.mos||[]).push(mo)}catch(e){}
+    sync();return x};
+  bottom.append(sw('#mic','mic','Mic on','Mic off'),sw('#cam','cam','Camera on','Camera off'));
+  return {top,ann:pa,wid,bottom};
+}
+/* share something else, or the same window again, without going back to the classroom tab */
+async function pipSwitchShare(w){
+  const V=window.CRVIDEO;
+  try{
+    if(V&&V.call){CR.share.switching=true;try{await V.call.stopScreenShare()}catch(e){}await V.call.startScreenShare();return}
+    const md=(w&&w.navigator&&w.navigator.mediaDevices&&w.navigator.mediaDevices.getDisplayMedia)?w.navigator.mediaDevices:navigator.mediaDevices;
+    const ns=await md.getDisplayMedia({video:true,audio:true});
+    const vt=ns.getVideoTracks()[0];if(!vt){ns.getTracks().forEach(t=>{try{t.stop()}catch(e){}});return}
+    const old=shareStream;shareStream=ns;vt.addEventListener('ended',()=>{if(shareStream===ns)stopShare()});
+    CR.screenShare(vt,ns.getAudioTracks()[0]||null,false);
+    if(old)old.getTracks().forEach(t=>{try{t.stop()}catch(e){}});
+  }catch(e){CR.pip.swErr=(e&&e.name)||String(e);if(!CR.share.on)stopShare()}
+  finally{CR.share.switching=false}
+}
+function pipSyncPreview(){ /* 'You're presenting': a live copy of exactly what the student sees, first tile in the PiP */
+  const d=CR.pipDoc;if(!d)return;const side=d.querySelector('.side'),sv=document.querySelector('#shareVid');if(!side)return;
+  let t=side.querySelector('.cam.prev');
+  if(!sv||!sv.srcObject){if(t){t.remove();CR.pip.fit&&CR.pip.fit()}return}
+  if(!t){t=d.createElement('div');t.className='cam prev hasvid';const v=d.createElement('video');v.muted=true;v.autoplay=true;v.playsInline=true;
+    const n=d.createElement('span');n.className='name';n.textContent="You're presenting";t.append(v,n);side.prepend(t)}
+  const v=t.querySelector('video');if(v.srcObject!==sv.srcObject){v.srcObject=sv.srcObject}try{v.play()}catch(e){}
+  CR.pip.fit&&CR.pip.fit();
 }
 function pipDetach(){
   const d=CR.pipDoc;if(!d)return;
-  const side=d.querySelector('.side'),fb=d.querySelector('#floatBar'),wid=d.querySelector('#pipWidgets');
-  const a=CR.pip.anchor,fa=CR.pip.fbAnchor;
+  const side=d.querySelector('.side'),wid=d.querySelector('#pipWidgets');
+  const a=CR.pip.anchor,fb=document.querySelector('#floatBar');
   CR.pipDoc=null;CR.pip.win=null;
-  if(wid){const host=document.querySelector('#widgets');[...wid.children].forEach(w=>{if(host){host.append(w);w.style.left='20px';w.style.top='80px'}})}
-  if(fb&&fa&&fa.parentNode){fb.classList.remove('inpip');fa.parentNode.insertBefore(fb,fa);fb.hidden=!CR.share.on;if(CR.share.on)restoreFloat(fb,'crFloatBar');const fp=fb.querySelector('.fpip');if(fp)fp.hidden=!(CR.share.on&&pipOK())}
-  if(side&&a&&a.parentNode){side.classList.remove('inpip');a.parentNode.insertBefore(side,a);['left','top','right','bottom','width','transform'].forEach(k=>side.style[k]='');if(CR.share.on)restoreFloat(side,'crFloatCams')}
-  if(a)a.remove();if(fa)fa.remove();CR.pip.anchor=null;CR.pip.fbAnchor=null;
+  (CR.pip.mos||[]).forEach(m=>{try{m.disconnect()}catch(e){}});CR.pip.mos=[];
+  if(wid){const host=document.querySelector('#widgets');[...wid.children].forEach(w=>{if(host){w.classList.remove('inpipw');host.append(w);w.style.left='20px';w.style.top='80px'}})}
+  if(fb){fb.hidden=!CR.share.on;if(CR.share.on)restoreFloat(fb,'crFloatBar');const fp=fb.querySelector('.fpip');if(fp)fp.hidden=!(CR.share.on&&pipOK())}
+  if(side){const pv=side.querySelector('.cam.prev');if(pv)pv.remove()}
+  if(side&&a&&a.parentNode){side.classList.remove('inpip');a.parentNode.insertBefore(side,a);['left','top','right','bottom','width','transform','visibility'].forEach(k=>side.style[k]='');if(CR.share.on)restoreFloat(side,'crFloatCams')}
+  if(a)a.remove();CR.pip.anchor=null;
+  if(ann.tool!=='hand'&&!CR.share.on)setTool('hand',true);
 }
 function pipClose(){
   const w=CR.pip.win;

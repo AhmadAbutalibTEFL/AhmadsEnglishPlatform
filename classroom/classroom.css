@@ -649,15 +649,37 @@ body.sharing .note span{white-space:normal}
 .fpip[hidden]{display:none!important}
 /* the always-on-top window: full tool bar on top, then the two videos stacked (teacher over student) */
 .pipbody{margin:0;padding:8px;background:var(--card);color:var(--ink);font-family:system-ui;display:flex;flex-direction:column;gap:8px;height:100vh;box-sizing:border-box;overflow:hidden}
-.pipbody .floatbar.inpip{position:static!important;transform:none!important;flex:none;width:auto;flex-wrap:wrap;justify-content:center;border-radius:16px;box-shadow:none;padding:8px;gap:7px;cursor:default}
-.pipbody .floatbar .fgrip{display:none}
 #pipWidgets{flex:none;display:flex;flex-direction:column;gap:6px}
 #pipWidgets:empty{display:none}
 .pipbody .widget.inpipw{position:static!important;width:auto!important;max-width:none}
-.pipbody .side.inpip{position:static!important;transform:none!important;width:auto!important;flex:1;min-height:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:hidden}
-.pipbody .side.inpip.row{flex-direction:row}
+.piptop{display:flex;flex:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;position:relative}
+.pbtn{height:34px;min-width:34px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;cursor:pointer;font:700 12px system-ui}
+.pbtn .ic{width:18px;height:18px}
+.pbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pbtn.pwide{padding:0 12px}
+.pipann{flex:none;display:flex;flex-direction:column;gap:6px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:6px}
+.pipann[hidden],.pipmenu[hidden]{display:none!important}
+.prow{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center}
+.pcol{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.65);cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pcol.on{outline:2px solid var(--accent);outline-offset:2px}
+.psz{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;padding:0}
+.psz i{display:block;border-radius:50%;background:var(--ink)}
+.psz.on{border-color:var(--accent)}.psz.on i{background:var(--accent)}
+.psep{width:1px;height:20px;background:var(--line);margin:0 2px}
+.pipmenu{position:absolute;right:0;top:40px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.4);padding:4px;display:flex;flex-direction:column;min-width:210px}
+.pipmenu button{background:none;border:0;color:var(--ink);text-align:left;padding:9px 12px;border-radius:8px;font:600 13px system-ui;cursor:pointer}
+.pipmenu button:hover{background:var(--soft)}
+.pipbottom{flex:none;display:flex;gap:8px;justify-content:center;padding-top:2px;border-top:1px solid var(--line);padding-top:8px}
+.pipsw{flex:1;max-width:190px;height:38px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:700 13px system-ui}
+.pipsw .ic{width:20px;height:20px}
+.pipsw.off{background:var(--bad);color:#fff}
+.pipbody .side.inpip{position:static!important;transform:none!important;width:auto!important;flex:1;min-height:0;display:grid!important;grid-template-columns:repeat(var(--cols,1),var(--tw,200px))!important;grid-template-rows:none!important;grid-auto-rows:var(--th,112px);justify-content:center;align-content:center;gap:8px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:hidden}
 .pipbody .side.inpip .cam{flex:none;width:var(--tw,200px)!important;height:var(--th,112px)!important;aspect-ratio:16/9;min-height:0}
 .pipbody .camgrip,.pipbody .camresize{display:none!important}
 
-.pipbody .floatbar .ffs{display:none}
 .pipbody .side.inpip .cam .av{width:auto!important;height:46%;aspect-ratio:1;font-size:clamp(12px,3vw,30px)}
+
+.pipbody .cam.prev{background:#000;position:relative;border-radius:10px;overflow:hidden}
+.pipbody .cam.prev video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:none!important}
+.pipbody .cam.prev .name{position:absolute;left:8px;bottom:8px}
+.pipbody .side.inpip{z-index:0!important}.pipmenu{z-index:60!important}.piptop{z-index:60}
