@@ -147,6 +147,7 @@ function handle(m){
   if(m.t==="video"){window.CRVIDEO&&CRVIDEO.receive(m);return}
   if(m.t==="sched"){window.CRLESSON&&CRLESSON.receive(m);return}
   if(m.t==="theme"&&role==="student"){CR.setTheme(m.l,true);return}
+  if(m.t==="share"){window.CRVIDEO&&CRVIDEO.onShare&&CRVIDEO.onShare(m);return}
   if(m.t==="vflip"){window.CRVIDEO&&CRVIDEO.onFlip(m);return}
   if(m.t==="vidend"){window.CRVIDEO&&CRVIDEO.stop();return}
   if(m.t==="tool"&&role==="student"){CR.remoteTool(m.w);return}
