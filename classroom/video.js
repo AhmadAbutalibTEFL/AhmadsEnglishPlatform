@@ -50,8 +50,12 @@ function join(){
     ["participant-joined","participant-updated","participant-left","track-started","track-stopped"].forEach(function(e){V.call.on(e,refresh)});
     V.call.on("left-meeting",function(){if(V.call&&V.exp&&Date.now()/1000>=V.exp-2)clearCall()});
     V.call.on("error",function(){note("Video problem. Reload the page to try again.");V.joined=false});
-    V.call.on("camera-error",function(){CR.toast("Camera or mic is blocked. Allow it in your browser, then tap the button again.");$("#vidBtn").hidden=false;V.joined=false;try{V.call.destroy()}catch(e){}});
-    V.call.join({url:V.info.url,token:V.info.token,userName:V.role,startVideoOff:false,startAudioOff:false}).then(refresh,function(){note("Could not join video");V.joined=false;$("#vidBtn").hidden=false});
+    V.call.on("camera-error",function(){
+      /* camera or mic blocked: still join so this person can see the teacher and the shared screen */
+      try{V.call.destroy()}catch(e){}V.call=null;V.joined=false;
+      if(!V.viewOnly){V.viewOnly=true;CR.toast("Camera or mic is blocked, so you will only watch and listen. Allow them in your browser to be seen.");join()}
+      else{$("#vidBtn").hidden=false}});
+    V.call.join({url:V.info.url,token:V.info.token,userName:V.role,startVideoOff:!!V.viewOnly,startAudioOff:!!V.viewOnly}).then(function(){refresh();if(V.poll)clearInterval(V.poll);V.poll=setInterval(refresh,1500)},function(){note("Could not join video");V.joined=false;$("#vidBtn").hidden=false});
   }catch(e){note("Video is not available");V.joined=false}
 }
 function wireButtons(){
@@ -65,10 +69,13 @@ V.receive=function(m){
   if(V.joined)return;
   V.info={url:m.url,token:m.token};ensureUi();$("#vidBtn").hidden=false;note("");
   if(m.exp)startClock(m.exp,m.endsAt||m.exp-300);
+  if(V.sharing)shareHint(true);
 };
 /* Lesson clock: both sides get a gentle heads-up, then Daily itself closes the room at exp */
 function clearCall(){
   if(V.timer){clearInterval(V.timer);V.timer=null}
+  if(V.poll){clearInterval(V.poll);V.poll=null}
+  shareHint(false);
   if(V.call){try{V.call.leave()}catch(e){}try{V.call.destroy()}catch(e){}V.call=null}
   V.joined=false;V.info=null;V.full=null;V.exp=0;V.endsAt=0;V.warned=0;
   setVideo("teacher",null);setVideo("student",null);
@@ -151,7 +158,7 @@ V.start=function(role,room,send){
 };
 /* Called by the live channel when the other person comes or goes */
 V.peer=function(on){V.peerOn=!!on;if(on)sendFlip();refreshTeacherUi();if(on&&V.canStart)lookup()};
-V.offer=function(){if(V.full&&V.send)V.send({t:"video",url:V.full.url,token:V.full.student,exp:V.full.exp,endsAt:V.full.endsAt})};
+V.offer=function(){if(V.role==='teacher'&&V.send&&V.sharing)V.send({t:'share',on:true});if(V.full&&V.send)V.send({t:"video",url:V.full.url,token:V.full.student,exp:V.full.exp,endsAt:V.full.endsAt})};
 /* "Flip my video": what the other person sees of me is flipped, so writing held up to my camera reads correctly for them. */
 function flipUi(){
   var mine=tile(V.role);if(!mine)return;var b=$("#flipBtn");
@@ -164,5 +171,23 @@ V.sendFlip=sendFlip;function sendFlip(){V.send&&V.send({t:"vflip",on:!!V.flip[V.
 V.onFlip=function(m){var other=V.role==="teacher"?"student":"teacher";V.flip[other]=!!m.on;var v=tile(other)&&tile(other).querySelector("video");if(v)v.style.transform=m.on?"scaleX(-1)":""};
 V.stop=function(){if(V.role==="student"){clearCall();note("The teacher ended the video")}};
 V.leave=function(){if(V.role==="teacher"&&V.full)endAll();else if(V.call||V.joined)clearCall()};
+
+/* Teacher tells the student a screen share is on, so the student never just sees the slides and wonders.
+   If the student has not joined the video yet, the notice has a button that does it. */
+V.shareState=function(on,remote){
+  if(remote){shareHint(false);return}
+  if(V.role==="teacher"){if(V.sharing!==on){V.sharing=on;V.send&&V.send({t:"share",on:on})}}
+};
+V.onShare=function(m){if(V.role!=="student")return;V.sharing=!!m.on;shareHint(!!m.on)};
+function shareHint(on){
+  var h=document.getElementById("shareHint");
+  if(!on||(window.CR&&CR.share&&CR.share.on)){if(h)h.remove();return}
+  if(!h){h=document.createElement("div");h.id="shareHint";h.className="sharehint";document.body.append(h)}
+  h.textContent="";var t=document.createElement("span");h.append(t);
+  if(V.joined){t.textContent="Your teacher is sharing their screen. Connecting..."}
+  else if(V.info){t.textContent="Your teacher is sharing their screen.";var b=document.createElement("button");b.type="button";b.textContent="Tap to watch";b.onclick=function(){join();shareHint(true)};h.append(b)}
+  else{t.textContent="Your teacher is sharing their screen. Waiting for the video link..."}
+}
+V.shareHint=shareHint;V._join=function(){return join()};
 window.CRVIDEO=V;
 })();

@@ -729,3 +729,14 @@ body:not(.inroom) .live-only{display:none!important}
 .endcard .endic .ic{width:30px;height:30px;stroke:#fff;fill:none}
 .endcard .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .endyes{background:#e5484d!important}
+
+/* iPhone focus view (no Fullscreen API there) and the screen-share notice */
+body.focusview .top{display:none}
+body.standalone #fsBtn,body.standalone .ffs,body.standalone #fsHint{display:none!important}
+.fstip{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:300;max-width:min(420px,92vw);background:var(--card);color:var(--ink);border:2px solid var(--accent);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;gap:4px}
+.fstip b{font-size:15px}.fstip span{font-size:13px;color:var(--mute)}
+.fstip button{justify-self:end;background:var(--accent);color:#fff;font-weight:700;border-radius:999px;padding:6px 16px}
+.sharehint{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:250;display:flex;gap:10px;align-items:center;background:var(--card);color:var(--ink);border:2px solid var(--accent);border-radius:999px;padding:8px 8px 8px 16px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sharehint button{background:var(--accent);color:#fff;font-weight:800;border-radius:999px;padding:8px 16px}
+.sharehint button,.sharehint span{white-space:nowrap}
+@media (max-height:520px){.sharehint{top:8px;font-size:12px;padding:5px 5px 5px 12px;gap:8px}.sharehint button{padding:6px 12px}.fstip{bottom:64px;padding:8px 12px;max-width:min(380px,80vw)}.fstip b{font-size:13px}.fstip span{font-size:11px}}

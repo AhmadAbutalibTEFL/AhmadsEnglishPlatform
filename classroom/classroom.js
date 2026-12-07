@@ -350,16 +350,40 @@ function lessonPicker(){
   const s=openModal(`<h2>Pick a demo lesson <button aria-label="Close">✕</button></h2><div class="lgrid"></div><div class="credit">Build ${window.CR_BUILD} · Pictures: Twemoji by Twitter/jdecked (CC-BY 4.0) and Animal Pack by Kenney (CC0). Everything runs in the browser.</div>`);
   $('h2 button',s).onclick=closeModal;const g=$('.lgrid',s);
   CR.lessons.forEach((l,k)=>{const b=el('button','lcard'+(k===S.L?' cur':''),`${pic(l.icon)}<span><b>${l.title}</b><small>${l.age} · ${l.level} · ${l.slides.length} slides</small><small>${l.blurb}</small><span class="tags">${l.tags}</span></span>`);b.onclick=()=>{closeModal();CR.setLesson(k,0)};g.append(b)})}
-function fullscreen(){const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>toast('Full screen is not available here'));else toast('Full screen is not available here')}
+/* Full screen. Chrome, Edge, Firefox, Android and iPad Safari have the Fullscreen API. Safari on iPhone does not
+   (only <video> can go full screen there), so on iPhone we show a focus view instead: header hidden, slide as big as the
+   browser allows, plus a one-time tip for the only real full screen on iPhone (Add to Home Screen). */
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
+function isStandalone(){try{return navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}catch(e){return false}}
+function setFocusView(on){
+  document.body.classList.toggle('focusview',on);
+  document.querySelectorAll('#fsBtn,.ffs').forEach(b=>{b.classList.toggle('on',on);b.title=on?'Exit full view':'Full screen';b.setAttribute('aria-label',b.title)});
+  window.dispatchEvent(new Event('resize'));
+}
+function fsTip(){
+  let seen=false;try{seen=!!sessionStorage.getItem('crFsTip')}catch(e){}
+  if(seen)return;try{sessionStorage.setItem('crFsTip','1')}catch(e){}
+  const t=el('div','fstip',`<b>Biggest view Safari allows</b><span>Safari on iPhone cannot hide its bars. For true full screen: tap Share, then Add to Home Screen, and open the class from that icon.</span><button type="button">OK</button>`);
+  t.querySelector('button').onclick=()=>t.remove();document.body.append(t);setTimeout(()=>t.remove(),12000);
+}
+function fullscreen(){
+  if(fsEl()){const x=document.exitFullscreen||document.webkitExitFullscreen;try{const r=x&&x.call(document);r&&r.catch&&r.catch(()=>{})}catch(e){}return}
+  if(document.body.classList.contains('focusview')){setFocusView(false);return}
+  const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;
+  const fallback=()=>{setFocusView(true);fsTip()};
+  if(!rq){fallback();return}
+  try{const r=rq.call(d);if(r&&r.catch)r.catch(fallback)}catch(e){fallback()}
+}
 
 /* ---- on-slide full-screen button + first-visit hint ---- */
 function hideFsHint(){const h=$('#fsHint');if(h)h.hidden=true;try{sessionStorage.setItem('crFsHint','1')}catch(e){}}
 function maybeFsHint(){
   let seen=false;try{seen=!!sessionStorage.getItem('crFsHint')}catch(e){}
   if(seen)return;
-  setTimeout(()=>{if(document.fullscreenElement){hideFsHint();return}const h=$('#fsHint');if(h){h.hidden=false;setTimeout(hideFsHint,10000)}},2600);
+  setTimeout(()=>{if(fsEl()||isStandalone()){hideFsHint();return}const h=$('#fsHint');if(h){h.hidden=false;setTimeout(hideFsHint,10000)}},2600);
 }
-document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)hideFsHint()});
+document.addEventListener('fullscreenchange',()=>{if(fsEl())hideFsHint()});document.addEventListener('webkitfullscreenchange',()=>{if(fsEl())hideFsHint()});
+if(isStandalone())document.body.classList.add('standalone');
 
 /* ---- share my screen: put the teacher's screen, an open PDF or a browser tab where the slide was.
    Pen, stars, timer and navigation keep working on top; one tap goes back to the slides. ---- */
@@ -385,10 +409,13 @@ function showShare(track,audio,remote){
 }
 CR.screenShare=function(track,audio,remote){
   CR.share.on=!!track;shareLocal=!!track&&!remote;
+  if(window.CRVIDEO&&CRVIDEO.shareState)CRVIDEO.shareState(!!track,remote);
   showShare(track,audio,remote);setShareUi(!!track,remote);
 };
 async function startShare(){
   const V=window.CRVIDEO;
+  /* a live lesson shares through the video call: without it only the teacher would see their own screen */
+  if(V&&V.role==='teacher'&&V.peerOn&&!V.call){toast(V.canStart?'Start the video lesson first, so your student can see your screen':'Video is off, so your student cannot see your screen. Sign in on the account page to turn video on');return}
   pipRequest(); /* must run inside the click, before the picker opens */
   try{
     if(V&&V.call){await V.call.startScreenShare();return} /* the track lands in refresh() -> CR.screenShare */
