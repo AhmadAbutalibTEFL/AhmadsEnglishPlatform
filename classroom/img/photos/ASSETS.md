@@ -54,3 +54,5 @@ Files ending in .svg (balloon, book, calendar, globe, music, party, star, wave, 
 | whale.jpg | whale | Public Domain Mark 1.0 (https://creativecommons.org/publicdomain/mark/1.0/) | https://www.flickr.com/photos/39735679@N00/454154733 | pingnews.com | Humpback Whale Breaching by Official Photographer (NOAA) |
 
 Unit 7 (Dangerous Jobs) original flat illustrations, drawn for this project, no external license: fell.svg, suspend.svg, die.svg, mother.svg, brother.svg, feather.svg, helmet.svg, firefighter.svg, woods.svg (pointing.svg is drawn but unused so far).
+
+Unit 7 Lesson 2 original flat illustrations, drawn for this project, no external license: weld.svg, explode.svg, repair.svg, father.svg, weather.svg, together.svg.
