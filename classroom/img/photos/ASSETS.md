@@ -60,3 +60,5 @@ Unit 7 Lesson 2 original flat illustrations, drawn for this project, no external
 Unit 7 Lesson 3 original flat illustrations, drawn for this project, no external license: drown.svg, catch.svg, thumb.svg, tooth.svg, three.svg, lifeguard.svg.
 
 Unit 7 Lesson 4 original flat illustrations, drawn for this project, no external license: cavein.svg, mine.svg, miner.svg, mouth.svg, bath.svg, earth.svg.
+
+Unit 7 Lesson 5 original flat illustrations, drawn for this project, no external license: roof.svg, fall.svg.
