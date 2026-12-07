@@ -163,5 +163,6 @@ function flipUi(){
 V.sendFlip=sendFlip;function sendFlip(){V.send&&V.send({t:"vflip",on:!!V.flip[V.role]})}
 V.onFlip=function(m){var other=V.role==="teacher"?"student":"teacher";V.flip[other]=!!m.on;var v=tile(other)&&tile(other).querySelector("video");if(v)v.style.transform=m.on?"scaleX(-1)":""};
 V.stop=function(){if(V.role==="student"){clearCall();note("The teacher ended the video")}};
+V.leave=function(){if(V.role==="teacher"&&V.full)endAll();else if(V.call||V.joined)clearCall()};
 window.CRVIDEO=V;
 })();
