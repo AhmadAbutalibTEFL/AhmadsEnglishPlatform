@@ -56,7 +56,10 @@ var list=panel.querySelector(".clist"),inp=panel.querySelector("input"),count=0;
 function addMsg(who,text,mine){var d=el("div","cmsg"+(mine?" mine":""));var n=el("small");n.textContent=mine?"You":(who==="teacher"?"Teacher":"Student");var p=el("span");p.textContent=text;d.append(n,p);list.append(d);while(list.children.length>100)list.firstChild.remove();list.scrollTop=list.scrollHeight}
 panel.querySelector("form").onsubmit=function(e){e.preventDefault();var t=inp.value.trim().slice(0,300);if(!t)return;inp.value="";addMsg(role(),t,true);send({t:"chat",text:t})};
 panel.querySelector(".cclose").onclick=function(){panel.hidden=true};
-chatBtn.onclick=function(e){e.stopPropagation();panel.hidden=!panel.hidden;if(!panel.hidden){dot.hidden=true;setTimeout(function(){inp.focus()},30);list.scrollTop=list.scrollHeight}};
+/* keep the chat beside the video tiles, never on top of them */
+function dock(){if(panel.hidden)return;var sd=document.querySelector(".side"),r=sd&&sd.getBoundingClientRect(),W=window.innerWidth;panel.style.right="";if(r&&r.width>0&&r.left>W*0.45){panel.style.right=(W-r.left+10)+"px"}}
+window.addEventListener("resize",dock);
+chatBtn.onclick=function(e){e.stopPropagation();panel.hidden=!panel.hidden;dock();if(!panel.hidden){dot.hidden=true;setTimeout(function(){inp.focus()},30);list.scrollTop=list.scrollHeight}};
 
 /* end / leave (Meet's red hang-up button) */
 function refreshEnd(){var t=role()==="teacher";endBtn.title=endBtn.ariaLabel=t?"End lesson":"Leave lesson";endBtn.setAttribute("aria-label",endBtn.title)}

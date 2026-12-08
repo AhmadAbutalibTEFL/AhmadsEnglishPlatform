@@ -93,7 +93,14 @@ function wrapNav(){
     if(role==="student")return setLessonO(n,slide);
     log.length=0;var s;nest=true;try{seeded(function(){setLessonO(n,slide)})}finally{nest=false}s=lastSeed;send({t:"lesson",L:n,i:CR.S.i,seed:s});
   };
-  CR._remoteNav=function(m){remote=true;try{
+  var finT=null;
+  CR._remoteNav=function(m){
+    if(finT){clearTimeout(finT);finT=null}
+    /* the student only gets the celebration screen if the teacher stays on it: skip it when they pass through */
+    var Ls=CR.lessons[m.t==="lesson"?m.L:CR.S.L],ds=Ls&&Ls.slides[m.i];
+    if(role==="student"&&ds&&ds.t==="finish"&&m.t==="go"&&CR.S.L===m.L&&CR.S.i!==m.i){finT=setTimeout(function(){finT=null;doNav(m)},900);return}
+    doNav(m)};
+  function doNav(m){remote=true;try{
     useSeed(m.seed);streamSeed(m.seed);CR.slideSeed=m.seed;evN=0;lastSeed=m.seed;
     if(m.t==="lesson"||CR.S.L!==m.L){CR._lessonDirect(m.L,m.i)}else{goO(m.i)}
   }finally{useSeed(null);remote=false}};

@@ -139,7 +139,7 @@ B.draw=(st,idx,d)=>{
 /* count */
 B.count=(st,idx,d)=>{
   prompt(st,'Count',d.prompt);let round=0,right=0;const box=el('div','countbox'),nb=el('div','numbtns'),ok=fb('');
-  const next=()=>{const n=2+rnd(6);box.innerHTML='';for(let k=0;k<n;k++)box.insertAdjacentHTML('beforeend',pic(d.k));nb.innerHTML='';for(let v=1;v<=8;v++){const b=el('button','numbtn',v);b.onclick=()=>{if(v===n){b.classList.add('good');say(String(n));sfx.good();right++;ok.textContent=right+' of '+d.rounds;if(++round>=d.rounds){ok.textContent='Great counting!';complete(idx)}else later(next,700)}else{shake(b);sfx.bad()}};nb.append(b)}};
+  const next=()=>{const n=2+rnd(6);box.innerHTML='';for(let k=0;k<n;k++)box.insertAdjacentHTML('beforeend',CR.picFlat(d.k));nb.innerHTML='';for(let v=1;v<=8;v++){const b=el('button','numbtn',v);b.onclick=()=>{if(v===n){b.classList.add('good');say(String(n));sfx.good();right++;ok.textContent=right+' of '+d.rounds;if(++round>=d.rounds){ok.textContent='Great counting!';complete(idx)}else later(next,700)}else{shake(b);sfx.bad()}};nb.append(b)}};
   st.append(box,nb,ok);next();
 };
 /* balloon pop */
