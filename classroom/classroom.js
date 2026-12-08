@@ -62,6 +62,7 @@ const ICV={
 const ISVG=(k,c='')=>`<svg class="ic icv ${c}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICV[k]||''}</svg>`;
 const ANIMALS=['elephant','giraffe','hippo','monkey','panda','parrot','penguin','rabbit','snake'];
 const PH=k=>((window.CRPHOTOS||{})[k]);
+const picFlat=(k,cls='')=>{const a=ANIMALS.includes(k);return `<span class="pic ${cls}"><img src="img/${a?'animals/'+k+'.png':'e/'+code(k)+'.svg'}" alt="${k}" draggable="false"></span>`}
 const pic=(k,cls='')=>{const ph=PH(k);if(ph)return `<span class="pic photo ${cls}"><img src="${ph}" alt="${k}" draggable="false"></span>`;const a=ANIMALS.includes(k);return `<span class="pic ${cls}"><img src="img/${a?'animals/'+k+'.png':'e/'+code(k)+'.svg'}" alt="${k}" draggable="false"></span>`};
 const picSrc=k=>PH(k)||(ANIMALS.includes(k)?`img/animals/${k}.png`:`img/e/${code(k)}.svg`);
 const imgCache={};
@@ -96,13 +97,14 @@ CR.isDone=idx=>!!S.done[S.L+':'+idx];
 
 /* ---- drag helper (pointer events: mouse, pen and touch) ---- */
 CR.makeDrag=function(chip,zones,canDrop,onDrop){
-  let sx,sy,id=null;
+  let sx,sy,id=null,ph=null;
   const hit=(x,y)=>{chip.style.visibility='hidden';const n=document.elementFromPoint(x,y);chip.style.visibility='';const z=n&&n.closest&&n.closest('[data-zone]');return z&&zones.contains(z)?z:null};
-  chip.addEventListener('pointerdown',e=>{if(chip.dataset.locked)return;id=e.pointerId;chip.setPointerCapture(id);sx=e.clientX;sy=e.clientY;chip.classList.add('drag');if(chip.dataset.w)say(chip.dataset.w);e.preventDefault()});
+  chip.addEventListener('pointerdown',e=>{if(chip.dataset.locked)return;if(!ph&&chip.parentNode&&!chip.parentNode.closest('[data-zone]')){const r=chip.getBoundingClientRect(),k=SC();ph=document.createElement('div');ph.className='chipph';ph.style.cssText=`width:${r.width/k}px;height:${r.height/k}px;flex:none;visibility:hidden`;chip.parentNode.insertBefore(ph,chip.nextSibling)}id=e.pointerId;chip.setPointerCapture(id);sx=e.clientX;sy=e.clientY;chip.classList.add('drag');if(chip.dataset.w)say(chip.dataset.w);e.preventDefault()});
   chip.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;chip.style.transform=`translate(${(e.clientX-sx)/SC()}px,${(e.clientY-sy)/SC()}px) scale(1.08)`;const z=hit(e.clientX,e.clientY);$$('[data-zone]',zones).forEach(d=>d.classList.toggle('hot',d===z))});
-  chip.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;chip.classList.remove('drag');$$('[data-zone]',zones).forEach(d=>d.classList.remove('hot'));const z=hit(e.clientX,e.clientY);chip.style.transform='';
-    if(z){if(canDrop(chip,z)){onDrop(chip,z);sfx.good()}else{sfx.bad();chip.classList.add('shake');setTimeout(()=>chip.classList.remove('shake'),400)}}});
-  chip.addEventListener('pointercancel',e=>{if(e.pointerId===id){id=null;chip.classList.remove('drag');chip.style.transform=''}});
+  chip.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;chip.classList.remove('drag');$$('[data-zone]',zones).forEach(d=>d.classList.remove('hot'));const z=hit(e.clientX,e.clientY);chip.style.transform='';let placed=false;
+    if(z){if(canDrop(chip,z)){onDrop(chip,z);sfx.good();placed=true}else{sfx.bad();chip.classList.add('shake');setTimeout(()=>chip.classList.remove('shake'),400)}}
+    if(ph&&!placed){ph.remove();ph=null}});
+  chip.addEventListener('pointercancel',e=>{if(e.pointerId===id){id=null;chip.classList.remove('drag');chip.style.transform='';if(ph){ph.remove();ph=null}}});
 };
 
 /* ---- navigation ---- */
@@ -166,7 +168,10 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const p=pt(e);
   if(ann.tool==='eraser'){eraseAt(p);return}
   if(!ann.cur)return;if(ann.cur.p)ann.cur.p.push(p);else ann.cur.b=p;redraw()});
-const endDraw=e=>{if(e.pointerId!==pid)return;pid=null;if(ann.cur){itemsNow().push(ann.cur);ann.cur=null;redraw()}};
+const endDraw=e=>{if(e.pointerId!==pid)return;pid=null;if(ann.cur){
+  /* a plain tap with the pen on a button or answer taps that button, like Meet and Zoom whiteboards over content */
+  if(e.type==='pointerup'&&ann.cur.p&&ann.cur.p.length<=2){cv.style.pointerEvents='none';const t=document.elementFromPoint(e.clientX,e.clientY);cv.style.pointerEvents='';const hitEl=t&&t.closest&&t.closest('button,input,[role=button],.opt,.numbtn,.mbtn,.balloon,.card');if(hitEl&&$('#stage').contains(hitEl)){ann.cur=null;redraw();hitEl.click();return}}
+  itemsNow().push(ann.cur);ann.cur=null;redraw()}};
 cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
 function eraseAt(p){const w=W(),h=H(),r=18,L=itemsNow();const n=L.length;
   const near=(x,y)=>Math.hypot(x*w-p[0]*w,y*h-p[1]*h)<r;
@@ -221,7 +226,7 @@ function openWidget(id,title,build,opts={}){
   if(inPip){w.classList.add('inpipw');CR.pipDoc.querySelector('#pipWidgets').append(w)}else $('#widgets').append(w);
   const n=Object.keys(widgets).length;const area=$('#slidebody');
   if(!inPip)w.style.left=Math.max(6,Math.min(area.clientWidth-w.offsetWidth-6,area.clientWidth-w.offsetWidth-14-n*26))+'px';
-  if(!inPip)w.style.top=(10+n*26)+'px';
+  if(!inPip)w.style.top=(64+n*26)+'px';
   let sx,sy,ox,oy,pid=null;
   h.addEventListener('pointerdown',e=>{if(e.target===x||inPip)return;pid=e.pointerId;h.setPointerCapture(pid);sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;w.style.zIndex=++wz});
   h.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const a=$('#slidebody');w.style.left=Math.max(0,Math.min(a.clientWidth-60,ox+(e.clientX-sx)/SC()))+'px';w.style.top=Math.max(0,Math.min(a.clientHeight-40,oy+(e.clientY-sy)/SC()))+'px'});
@@ -231,7 +236,7 @@ function openWidget(id,title,build,opts={}){
 function closeWidget(id){const o=widgets[id];if(!o)return;if(o.cleanup)o.cleanup();o.w.remove();delete widgets[id];markTools()}
 function closeAllWidgets(){Object.keys(widgets).forEach(closeWidget)}
 function markTools(){$$('.tbtn[data-w]').forEach(b=>b.classList.toggle('on',!!widgets[b.dataset.w]))}
-CR.openWidget=openWidget;
+CR.openWidget=openWidget;CR.picFlat=picFlat;
 
 /* wheel */
 const WCOL=['#ef476f','#ffd166','#06d6a0','#118ab2','#9b5de5','#f78c6b','#43aa8b','#277da1'];

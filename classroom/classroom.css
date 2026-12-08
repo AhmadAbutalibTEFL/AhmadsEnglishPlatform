@@ -706,7 +706,7 @@ body:not(.inroom) .live-only{display:none!important}
 .flyreact{position:absolute;bottom:14px;width:46px;height:46px;z-index:4;pointer-events:none;animation:flyup 2.5s ease-out forwards}
 .flyreact svg{width:100%;height:100%}
 @keyframes flyup{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-20px) scale(1)}100%{transform:translateY(-190px) scale(1.1);opacity:0}}
-.chatpanel{position:fixed;right:14px;bottom:84px;z-index:70;width:min(340px,calc(100vw - 28px));height:min(420px,60vh);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.chatpanel{position:fixed;right:14px;bottom:124px;z-index:70;width:min(340px,calc(100vw - 28px));height:min(420px,60vh);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
 .chatpanel[hidden]{display:none}
 .chatpanel .chead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
 .chatpanel .cclose{font-size:24px;line-height:1;width:32px;height:32px;border-radius:50%;background:var(--soft)}
@@ -740,3 +740,7 @@ body.standalone #fsBtn,body.standalone .ffs,body.standalone #fsHint{display:none
 .sharehint button{background:var(--accent);color:#fff;font-weight:800;border-radius:999px;padding:8px 16px}
 .sharehint button,.sharehint span{white-space:nowrap}
 @media (max-height:520px){.sharehint{top:8px;font-size:12px;padding:5px 5px 5px 12px;gap:8px}.sharehint button{padding:6px 12px}.fstip{bottom:64px;padding:8px 12px;max-width:min(380px,80vw)}.fstip b{font-size:13px}.fstip span{font-size:11px}}
+
+/* sorting: chips in a bucket stay small so the tray never jumps */
+.bucket .chip{padding:4px 8px}.bucket .chip .pic{width:48px;height:48px}.bucket .chip span{font-size:13px!important}
+.bucket .stack{min-height:128px;align-content:flex-start}
