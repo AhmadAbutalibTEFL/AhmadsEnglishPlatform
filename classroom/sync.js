@@ -113,9 +113,9 @@ function snapAnn(){var A=CR.ann,key=CR.sk();return JSON.stringify({key:key,items
 function watch(){
   if(!live)return;
   var a=snapAnn();
-  if(a!==lastAnn){lastAnn=a;var o=JSON.parse(a);send({t:"ann",key:o.key,items:o.items,cur:o.cur})}
+  if(a!==lastAnn){lastAnn=a;if(role==="teacher"||CR.S.studentDraw){var o=JSON.parse(a);send({t:"ann",key:o.key,items:o.items,cur:o.cur})}}
   var misc=JSON.stringify([CR.S.studentDraw]);
-  if(misc!==lastMisc){lastMisc=misc;send({t:"misc",sd:CR.S.studentDraw})}
+  if(role==="teacher"&&misc!==lastMisc){lastMisc=misc;send({t:"misc",sd:CR.S.studentDraw})}
 }
 function applyAnn(m){
   var A=CR.ann;
@@ -140,7 +140,7 @@ function handle(m){
     var S=CR.S;send({t:"state",L:S.L,i:S.i,seed:lastSeed,stars:S.stars,done:S.done,sd:S.studentDraw,ann:CR.ann.items,log:log.slice(),n:evN});return}
   if(m.t==="state"&&role==="student"){
     CR._remoteNav({t:"lesson",L:m.L,i:m.i,seed:m.seed});
-    var S2=CR.S;S2.stars=m.stars||0;S2.done=m.done||{};S2.studentDraw=!!m.sd;document.body.classList.toggle("sdraw",S2.studentDraw);
+    var S2=CR.S;S2.stars=m.stars||0;S2.done=m.done||{};CR.setStudentDraw(m.sd);
     CR.ann.items=m.ann||{};CR.renderStars();CR.redraw();
     CR.fast=true;try{(m.log||[]).forEach(replay)}finally{CR.fast=false}evN=m.n||0;beatBad=0;lastAnn=snapAnn();return}
   if(m.from==="teacher"&&(m.t==="go"||m.t==="lesson")){CR._remoteNav(m);return}
@@ -148,8 +148,8 @@ function handle(m){
     if(CR.S.L!==m.L||CR.S.i!==m.i){CR._remoteNav({t:CR.S.L!==m.L?"lesson":"go",L:m.L,i:m.i,seed:m.seed==null?newSeed():m.seed})}return}
   if(m.t==="p"||m.t==="c"||m.t==="i"){if(!(m.t==="p"&&m.e==="pointermove"))evN++;replay(m);if(role==="teacher"&&!(m.t==="p"&&m.e==="pointermove"))log.push(m);return}
   if(m.t==="s"){var st=$("#stage");if(st){var prev=replaying;replaying=true;st.scrollTop=m.top*st.scrollHeight;setTimeout(function(){replaying=prev},50)}return}
-  if(m.t==="ann"){applyAnn(m);return}
-  if(m.t==="misc"){CR.S.studentDraw=!!m.sd;document.body.classList.toggle("sdraw",CR.S.studentDraw);return}
+  if(m.t==="ann"){if(m.from==="teacher"||(role==="teacher"&&m.from==="student"&&CR.S.studentDraw))applyAnn(m);return}
+  if(m.t==="misc"){if(role==="student"&&m.from==="teacher")CR.setStudentDraw(m.sd);return}
   if(m.t==="star"){CR.addStar();return}
   if(m.t==="video"){window.CRVIDEO&&CRVIDEO.receive(m);return}
   if(m.t==="sched"){window.CRLESSON&&CRLESSON.receive(m);return}
