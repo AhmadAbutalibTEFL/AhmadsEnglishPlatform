@@ -1223,12 +1223,14 @@
 
     /* Shown while locked content is not loaded. Texts are short and plain on purpose. */
     function lockBanner() {
-        var st = ns.lockState, msg, btn = '';
+        var st = ns.lockState, msg, btn = '', sample = '';
         if (st === "checking") msg = "Checking your access...";
         else if (st === "error") msg = "Could not check your access. Check your internet connection and reload the page.";
         else if (st === "signedout") { msg = "Most of this course is locked. Sign in with Google, then enter the code from your teacher. No code? Ask the administrator for a code."; btn = '<a class="secondary-button" href="account.html">Sign in and enter a code</a>'; }
         else { msg = "This part of the course is locked. Ask the administrator for a code, then enter it on the My access page."; btn = '<a class="secondary-button" href="account.html">Enter a code</a>'; }
-        return '<div class="ielts-card ielts-lock" role="status"><h3>Locked</h3><p>' + msg + '</p>' + btn + '</div>';
+        /* The Listening quick check needs no sign-in and no code; offer it next to the lock notice. */
+        if (st === "signedout" || st === "nocode") sample = '<button type="button" class="start-button" data-ielts-sample-quiz>Try a free IELTS sample \u2192</button>';
+        return '<div class="ielts-card ielts-lock" role="status"><h3>Locked</h3><p>' + msg + '</p>' + sample + btn + '</div>';
     }
 
     function render() {
@@ -1332,6 +1334,8 @@
             state.lessonChecked = false; state.lessonAnswer = null; render();
         } else if (el.hasAttribute("data-ielts-quiz-start")) {
             window.showIELTS(state.view, state.track, { type: "quiz" });
+        } else if (el.hasAttribute("data-ielts-sample-quiz")) {
+            window.showIELTS("listening", state.track, { type: "quiz" });
         } else if (el.hasAttribute("data-ielts-quiz-back")) {
             window.showIELTS(state.view);
         } else if (el.hasAttribute("data-ielts-quiz-submit")) {
