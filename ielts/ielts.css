@@ -244,3 +244,4 @@
 .ielts-lock { border-color:var(--l19); background:var(--b44); margin-bottom: 18px; }
 .ielts-lock h3 { margin: 0 0 8px; }
 .ielts-lock a { display: inline-block; margin-top: 8px; text-decoration: none; }
+.ielts-lock .start-button { margin: 8px 12px 0 0; }
