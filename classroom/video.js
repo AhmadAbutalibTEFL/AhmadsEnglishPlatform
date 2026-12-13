@@ -49,19 +49,65 @@ function join(){
     V.call=window.DailyIframe.createCallObject({subscribeToTracksAutomatically:true});
     ["participant-joined","participant-updated","participant-left","track-started","track-stopped"].forEach(function(e){V.call.on(e,refresh)});
     V.call.on("left-meeting",function(){if(V.call&&V.exp&&Date.now()/1000>=V.exp-2)clearCall()});
+    V.call.on("nonfatal-error",function(e){
+      /* the background processor itself failed on this device: fall back to plain video */
+      if(e&&(e.type==="video-processor-error"||(e.errorMsg&&/processor/i.test(e.errorMsg)))&&window.CRBG&&CRBG.saved()!=="off"){
+        try{localStorage.setItem("cr.bg","off")}catch(err){}
+        CR.toast("Backgrounds don't work on this device, so yours is off.");refreshBgUi()}});
+    V.call.on("input-settings-updated",function(){refreshBgUi()});
     V.call.on("error",function(){note("Video problem. Reload the page to try again.");V.joined=false});
     V.call.on("camera-error",function(){
       /* camera or mic blocked: still join so this person can see the teacher and the shared screen */
       try{V.call.destroy()}catch(e){}V.call=null;V.joined=false;
       if(!V.viewOnly){V.viewOnly=true;CR.toast("Camera or mic is blocked, so you will only watch and listen. Allow them in your browser to be seen.");join()}
-      else{$("#vidBtn").hidden=false}});
-    V.call.join({url:V.info.url,token:V.info.token,userName:V.role,startVideoOff:!!V.viewOnly,startAudioOff:!!V.viewOnly}).then(function(){refresh();if(V.poll)clearInterval(V.poll);V.poll=setInterval(refresh,1500)},function(){note("Could not join video");V.joined=false;$("#vidBtn").hidden=false});
+      else{$("#vidBtn").hidden=false}refreshBgUi()});
+    V.call.join({url:V.info.url,token:V.info.token,userName:V.role,startVideoOff:!!V.viewOnly,startAudioOff:!!V.viewOnly}).then(function(){refresh();if(V.poll)clearInterval(V.poll);V.poll=setInterval(refresh,1500);
+      /* apply the background this person picked last time, then show the control */
+      if(window.CRBG&&CRBG.supported()&&CRBG.saved()!=="off")CRBG.apply(V.call,CRBG.saved()).then(function(ok){if(!ok){try{localStorage.setItem("cr.bg","off")}catch(e){}CR.toast("Backgrounds don't work on this device, so yours is off.")}refreshBgUi()});
+      refreshBgUi()},function(){note("Could not join video");V.joined=false;$("#vidBtn").hidden=false});
   }catch(e){note("Video is not available");V.joined=false}
 }
 function wireButtons(){
   var mic=$("#mic"),cam=$("#cam");
   mic&&mic.addEventListener("click",function(){if(V.call)V.call.setLocalAudio(CR.S.mic)});
   cam&&cam.addEventListener("click",function(){if(V.call)V.call.setLocalVideo(CR.S.cam)});
+  wireBg();
+}
+/* Background picker: one button beside mic/cam, only when this device can run Daily's
+   video processor and this person is actually publishing video (not watch-only). */
+function wireBg(){
+  var b=$("#bgBtn");if(!b||b._crw)return;b._crw=1;
+  b.innerHTML=(window.CR&&CR.ISVG)?CR.ISVG("bg"):"";
+  b.onclick=function(){toggleBgMenu()};
+  document.addEventListener("pointerdown",function(e){var m=$("#bgMenu");if(m&&!m.hidden&&!m.contains(e.target)&&e.target!==b&&!b.contains(e.target))m.hidden=true});
+}
+function refreshBgUi(){
+  var b=$("#bgBtn");if(!b||!window.CRBG)return;
+  b.hidden=!(CRBG.supported()&&V.joined&&!V.viewOnly);
+  b.classList.toggle("on",CRBG.saved()!=="off");
+}
+function toggleBgMenu(){
+  var m=$("#bgMenu");if(!m)return;
+  if(!m.hidden){m.hidden=true;return}
+  m.innerHTML="";var cur=CRBG.saved();
+  CRBG.CHOICES.forEach(function(c){
+    var x=document.createElement("button");x.type="button";x.className="bgopt"+(c.id===cur?" on":"");
+    var th=document.createElement("span");th.className="bgth "+c.id;
+    if(c.img){var im=document.createElement("img");im.src=c.img;im.alt="";th.append(im)}
+    var lb=document.createElement("span");lb.textContent=c.label;
+    x.append(th,lb);
+    x.onclick=function(){chooseBg(c.id)};
+    m.append(x);
+  });
+  m.hidden=false;
+}
+function chooseBg(id){
+  var m=$("#bgMenu");if(m)m.hidden=true;
+  CRBG.apply(V.call,id).then(function(ok){
+    if(!ok){try{localStorage.setItem("cr.bg","off")}catch(e){}CR.toast("Backgrounds don't work on this device, so yours is off.")}
+    refreshBgUi();
+  });
+  refreshBgUi();
 }
 /* Student side: token arrives from the teacher */
 V.receive=function(m){
@@ -80,6 +126,7 @@ function clearCall(){
   V.joined=false;V.info=null;V.full=null;V.exp=0;V.endsAt=0;V.warned=0;
   setVideo("teacher",null);setVideo("student",null);
   var b=$("#vidBtn");if(b)b.hidden=true;var e=$("#vidEnd");if(e)e.hidden=true;
+  var m=$("#bgMenu");if(m)m.hidden=true;refreshBgUi();
   refreshTeacherUi();
 }
 function startClock(exp,endsAt){
@@ -146,7 +193,7 @@ function endAll(){
   clearCall();note("Video ended");setTimeout(function(){note("")},3000);
 }
 V.start=function(role,room,send){
-  V.role=role;V.send=send;V.room=room;ensureUi();wireButtons();flipUi();
+  V.role=role;V.send=send;V.room=room;ensureUi();wireButtons();flipUi();refreshBgUi();
   if(role!=="teacher")return;
   if(!window.supabase){return}
   V.sb=window.supabase.createClient(SB_URL,SB_KEY);
