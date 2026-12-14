@@ -93,14 +93,13 @@
 #est-path-screen .ep-card{background:var(--b2);border-radius:16px;box-shadow:var(--sh);padding:12px 14px;margin:10px 0}
 #est-path-screen .ep-card h3{margin:0 0 6px;font-size:15px}
 #est-path-screen .ep-your{background:linear-gradient(135deg,var(--b35),var(--b2))}
-#est-path-screen .ep-passage{background:var(--b36);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14.5px;line-height:1.6}
+#est-path-screen .ep-passage{background:var(--b36);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14.5px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
 #est-path-screen .ep-passage u{text-decoration:none;font-weight:700;background:linear-gradient(transparent 62%,var(--hl) 62%)}
 #est-path-screen .ep-pass{margin:6px 0}
 #est-path-screen .ep-pass>summary{font-weight:700;font-size:13px;color:var(--t23);padding:6px 0;display:flex;align-items:center}
 #est-path-screen .ep-pass>summary em{font-weight:400;font-style:normal;color:var(--mu);margin-left:8px;font-size:12px}
 #est-path-screen .ep-pass>summary::after{content:"\203A";margin-left:auto;font-size:20px;color:var(--t27);transition:transform .2s}
 #est-path-screen .ep-pass[open]>summary::after{transform:rotate(90deg)}
-#est-path-screen .ep-pass .ep-passage{max-height:230px;overflow:auto}
 #est-path-screen .ep-q{font-weight:700;margin:10px 0 6px;font-size:15px}
 #est-path-screen .ep-chip{display:inline-block;font-size:11.5px;color:var(--t32);background:var(--b27);border-radius:99px;padding:3px 10px;margin:0 0 8px}
 #est-path-screen .ep-count{font-size:12px;color:var(--mu);margin:0 0 2px}
@@ -260,7 +259,6 @@
 #est-path-screen .ep-cB{position:sticky;top:76px;margin:0}
 #est-path-screen .ep-cA.ep-sticky{position:sticky;top:76px}
 #est-path-screen .ep-cA.ep-sticky .ep-passage{max-height:calc(100vh - 240px);overflow:auto}
-#est-path-screen .ep-pass .ep-passage{max-height:none}
 #est-path-screen .ep-acc{padding:0 18px}
 #est-path-screen .ep-acc>summary{font-size:16px;padding:14px 0}
 #est-path-screen .ep-acc-b p,#est-path-screen .ep-acc-b li{font-size:15.5px}

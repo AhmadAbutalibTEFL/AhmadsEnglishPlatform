@@ -149,12 +149,16 @@
         return '<header class="ep-top"><button type="button" class="ep-ic" id="' + backId + '" aria-label="Back">\u2039</button>' +
             '<div class="ep-tt"><b>' + esc(title) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div></header>";
     }
+    function passageBody(text) {
+        var inner = /<u>|<span|<b>/.test(text) ? text : esc(text);
+        return '<div class="ep-passage">' + inner + '</div>';
+    }
     function passageHtml(q, open) {
-        var inner = /<u>|<span|<b>/.test(q.passage) ? q.passage : esc(q.passage);
+        var inner = passageBody(q.passage);
         if (q.long) {
-            return '<details class="ep-pass"' + (open ? " open" : "") + "><summary>Passage <em>tap to show or hide</em></summary><div class=\"ep-passage\">" + inner + "</div></details>";
+            return '<details class="ep-pass"' + (open ? " open" : "") + "><summary>Passage <em>tap to show or hide</em></summary>" + inner + "</details>";
         }
-        return '<div class="ep-passage">' + inner + "</div>";
+        return inner;
     }
 
     /* ---------- Course map ---------- */
@@ -276,7 +280,7 @@
         });
         h += '</div><aside class="ep-cB">';
         var yt = l.yourTurn;
-        h += '<section class="ep-card ep-your"><h3>Your turn</h3><div class="ep-passage">' + (/<u>/.test(yt.passage) ? yt.passage : esc(yt.passage)) + '</div><p class="ep-q">' + esc(yt.q) + '</p><div class="ep-opts">';
+        h += '<section class="ep-card ep-your"><h3>Your turn</h3>' + passageBody(yt.passage) + '<p class="ep-q">' + esc(yt.q) + '</p><div class="ep-opts">';
         yt.c.forEach(function (c, i) { h += '<button type="button" class="ep-choice" data-yt="' + i + '"><b>' + L4(i) + "</b><span>" + esc(c) + "</span></button>"; });
         h += '</div><div class="ep-fb" id="ep-yt-fb" hidden></div></section>';
         if (id && l.bank && l.bank.length && window.PMEMedia && window.PMEMedia.get('pdfs/est-' + id + '-student.pdf')) {
