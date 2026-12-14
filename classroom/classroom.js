@@ -677,13 +677,11 @@ function buildFloatBar(){
   if($('#floatBar'))return;
   const b=el('div','floatbar only-t');b.id='floatBar';b.hidden=true;
   b.append(el('span','fgrip',''));
-  [['pen','Pen',()=>setTool('pen')],['eraser','Eraser',()=>setTool('eraser')],['hand','Pointer (stop drawing)',()=>setTool('hand',true)]].forEach(([k,t,f])=>{const x=el('button','fbtn',ISVG(k));x.type='button';x.title=t;x.setAttribute('aria-label',t);x.onclick=f;b.append(x)});
-  COLORS.slice(0,7).forEach(c=>{const x=el('button','fcol');x.type='button';x.style.background=c;x.title='Pen colour';x.setAttribute('aria-label','Pen colour');x.onclick=()=>{ann.color=c;setTool('pen')};b.append(x)});
+  /* Sharing keeps its presenter utilities here; drawing lives in Annotate. */
   const star=el('button','fbtn',ISVG('star'));star.type='button';star.title='Give star';star.setAttribute('aria-label','Give star');star.onclick=()=>$('#give').click();b.append(star);
   const tim=el('button','fbtn',ISVG('timer'));tim.type='button';tim.title='Timer';tim.setAttribute('aria-label','Timer');tim.onclick=()=>openWidget('timer','Timer',timerWidget);b.append(tim);
   const fs=el('button','fbtn ffs',ISVG('full'));fs.type='button';fs.title='Full screen';fs.setAttribute('aria-label','Full screen');fs.onclick=()=>{hideFsHint();fullscreen()};b.append(fs);
   if(!!window.documentPictureInPicture){const po=el('button','fbtn fpip','Pop out');po.type='button';po.title='Float the videos and controls above every window';po.onclick=pipPopOut;b.append(po)}
-  const back=el('button','fbtn fback','Back to slides');back.type='button';back.title='Stop sharing and go back to the slides';back.onclick=()=>stopShare();b.append(back);
   $('#slidebody').append(b);
   b.style.left=Math.max(0,($('#slidebody').clientWidth-b.offsetWidth)/2)+'px';b.style.top='64px';
   makeFloat(b,b,'crFloatBar');restoreFloat(b,'crFloatBar');
