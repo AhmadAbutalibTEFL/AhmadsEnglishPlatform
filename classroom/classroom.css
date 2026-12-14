@@ -339,13 +339,6 @@ textarea.wr{width:100%;max-width:720px;flex:1;min-height:140px;border-radius:16p
 .ovlist .d{margin-left:auto}
 
 /* annotation bar */
-.annbar{position:absolute;z-index:40;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 8px;box-shadow:0 8px 28px rgba(20,24,70,.25);max-width:calc(100% - 16px);overflow-x:auto}
-.annbar .tool{height:44px;min-width:44px;padding:0 8px;flex:none}
-.annbar .tool .ic{width:24px;height:24px}
-.annbar .cdot{width:30px;height:30px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);flex:none;padding:0}
-.annbar .cdot.on{box-shadow:0 0 0 3px var(--accent)}
-.annbar .sep{width:1px;height:28px;background:var(--line);flex:none}
-.annbar[hidden]{display:none}
 .sdot{display:grid;place-items:center;flex:none;width:36px;height:44px}
 .sdot i{display:block;border-radius:50%;background:var(--ink)}
 .stampbar{position:absolute;z-index:40;left:50%;top:70px;transform:translateX(-50%);display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 8px 28px rgba(20,24,70,.25);max-width:calc(100% - 16px);overflow-x:auto}
@@ -394,7 +387,6 @@ textarea.wr{width:100%;max-width:720px;flex:1;min-height:140px;border-radius:16p
 .items{max-width:440px;gap:10px}
 .colorbox{position:relative;min-height:220px;overflow:hidden}
 .colorbox canvas{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%}
-.annbar{top:auto;bottom:10px}
 .stampbar{top:auto;bottom:68px}
 .ruled{background-image:repeating-linear-gradient(#fff 0 39px,#cfd6f5 39px 40px)}
 .wbpaper{margin-bottom:56px}
@@ -755,3 +747,42 @@ body.standalone #fsBtn,body.standalone .ffs,body.standalone #fsHint{display:none
 .bgth.blur{background:url(img/bg-library.jpg) center/cover;filter:blur(2px) saturate(.9)}
 .bgth.off::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:3px;background:var(--bad);border-radius:2px;transform:translate(-50%,-50%) rotate(-30deg)}
 #bgBtn.on{background:var(--accent)}
+
+/* Annotate menu: one labelled flyout behind the pen button (replaces the strip) */
+.anncontrol{position:relative;z-index:65;flex:none}
+.anncontrol:has(#penBtn:hidden){display:none}
+.annotbtn{width:auto;display:flex;gap:7px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:700}
+.annrow:focus-visible,.annotbtn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.annmenu{position:absolute;z-index:45;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;width:min(300px,92vw);max-height:555px;overscroll-behavior:contain;overflow-y:auto;box-shadow:0 12px 36px rgba(20,24,70,.35)}
+.annmenu[hidden]{display:none}
+.annrow{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:10px;font-size:14px;color:var(--ink);text-align:left}
+.annrow .ic{width:20px;height:20px;flex:none}
+.annrow.on{background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.annrow.annsub{padding-left:42px;font-size:13px}
+.annsub-arrow{margin-left:auto;color:var(--mute);font-size:16px}
+.anntog{margin-left:auto;width:34px;height:20px;border-radius:999px;background:var(--line);position:relative;flex:none}
+.anntog::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.anntog.on{background:var(--accent)}
+.anntog.on::after{left:auto;right:2px}
+.annsep{display:block;height:1px;background:var(--line);margin:5px 6px}
+.anncols{display:flex;gap:8px;flex-wrap:wrap;padding:6px 10px 10px 42px}
+.anncols .cdot{width:26px;height:26px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);padding:0}
+.anncols .cdot.on{box-shadow:0 0 0 3px var(--accent)}
+
+/* sharing chip: obvious status + red Stop, top centre (Meet-style) */
+.sharebar{left:50%;transform:translateX(-50%);top:10px;z-index:48;white-space:nowrap}
+.sharebar[hidden],.sharestop[hidden]{display:none}
+.sharestop{background:#b6232a;color:#fff}
+.sharestop:hover{background:#cf3a3f}
+
+@media (max-width: 900px) and (orientation: landscape){
+  .annmenu{left:auto;right:-65px;transform:none;width:530px;max-height:480px;display:grid;grid-template-columns:1fr 1fr;gap:3px}
+  .annrow{font-size:21px;min-height:49px;gap:8px}
+  .annrow.annsub{font-size:19px;padding-left:20px}
+  .annsep{display:none}
+  .anncols{grid-column:1/-1;padding:5px 12px}
+  .anncols .cdot{width:41px;height:41px}
+  .sharebar,.sharestop{font-size:19px}
+}
+html.light .annotbtn:not(.on){background:#e7e8fb;color:#1b1e3a}
+html.light .annotbtn.on{color:#fff}
