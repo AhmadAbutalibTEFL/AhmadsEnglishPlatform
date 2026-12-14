@@ -201,6 +201,7 @@ V.start=function(role,room,send){
     var s=r&&r.data&&r.data.session;
     if(!s){note("Sign in on the account page to turn on video");return}
     V.canStart=true;refreshTeacherUi();lookup();
+    if(window.PMEActivity&&!V.act)V.act=window.PMEActivity.start(V.sb,"classroom",{keepAlive:function(){return V.joined}});
   });
 };
 /* Called by the live channel when the other person comes or goes */
