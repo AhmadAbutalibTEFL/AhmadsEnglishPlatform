@@ -495,6 +495,31 @@
   }
  ],
  "quizPerSkill": 3,
+ "exam": {
+  "papers": ["January 2026", "March 2026", "May 2026"],
+  "perLesson": {
+   "central": [4, 7, 6],
+   "evidence": [4, 6, 7],
+   "literal": [5, 0, 1],
+   "inferences": [10, 10, 6],
+   "reasoning": [0, 2, 4],
+   "words": [3, 4, 4],
+   "function": [4, 5, 5],
+   "tone": [4, 3, 3],
+   "structure": [3, 2, 1],
+   "relevance": [9, 7, 7],
+   "concise": [3, 3, 3],
+   "diction": [7, 7, 10],
+   "transitions": [3, 4, 3],
+   "boundaries": [6, 3, 2],
+   "commas": [3, 3, 4],
+   "colons-dashes": [4, 2, 1],
+   "apostrophes": [2, 3, 2],
+   "pronoun-agreement": [4, 5, 6],
+   "verbs": [6, 3, 5],
+   "parallel": [1, 6, 5]
+  }
+ },
  "about": {
   "title": "How the EST works",
   "lead": "The EST High School Assessment is a 90 minute test with three timed parts. Every question is multiple choice. Here is what each part checks, so you know what you are practising for.",
