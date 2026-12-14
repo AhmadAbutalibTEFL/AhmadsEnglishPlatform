@@ -147,7 +147,8 @@ function fitFrame(){const f=document.getElementById('frame');const vv=window.vis
 function sizeAnn(){const b=$('#slidebody');const d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(b.clientWidth*d);cv.height=Math.round(b.clientHeight*d);cx.setTransform(d,0,0,d,0,0)}
 function W(){return $('#slidebody').clientWidth}function H(){return $('#slidebody').clientHeight}
 function drawItem(it){const w=W(),h=H();cx.save();cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=cx.fillStyle=it.c;
-  if(it.k==='pen'||it.k==='hl'){cx.globalAlpha=it.k==='hl'?.35:1;cx.lineWidth=it.k==='hl'?it.s*4:it.s;cx.beginPath();it.p.forEach((p,i)=>i?cx.lineTo(p[0]*w,p[1]*h):cx.moveTo(p[0]*w,p[1]*h));if(it.p.length===1)cx.lineTo(it.p[0][0]*w+.1,it.p[0][1]*h);cx.stroke()}
+  let fadeA=1;if(it.fx){const left=it.fx-Date.now();fadeA=left<1500?Math.max(0,left/1500):1}
+  if(it.k==='pen'||it.k==='hl'){cx.globalAlpha=(it.k==='hl'?.35:1)*fadeA;cx.lineWidth=it.k==='hl'?it.s*4:it.s;cx.beginPath();it.p.forEach((p,i)=>i?cx.lineTo(p[0]*w,p[1]*h):cx.moveTo(p[0]*w,p[1]*h));if(it.p.length===1)cx.lineTo(it.p[0][0]*w+.1,it.p[0][1]*h);cx.stroke()}
   else if(it.k==='line'||it.k==='arrow'){const[x1,y1,x2,y2]=[it.a[0]*w,it.a[1]*h,it.b[0]*w,it.b[1]*h];cx.lineWidth=it.s;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
     if(it.k==='arrow'){const a=Math.atan2(y2-y1,x2-x1),l=14+it.s*2;cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-l*Math.cos(a-.45),y2-l*Math.sin(a-.45));cx.moveTo(x2,y2);cx.lineTo(x2-l*Math.cos(a+.45),y2-l*Math.sin(a+.45));cx.stroke()}}
   else if(it.k==='rect'){cx.lineWidth=it.s;cx.strokeRect(it.a[0]*w,it.a[1]*h,(it.b[0]-it.a[0])*w,(it.b[1]-it.a[1])*h)}
@@ -175,18 +176,23 @@ function setStudentDraw(on){
 }
 CR.setStudentDraw=setStudentDraw;
 cv.addEventListener('pointerdown',e=>{
-  if(!canAnnotate()||ann.tool==='hand')return;e.preventDefault();const p=pt(e);
+  if(!canAnnotate()||ann.tool==='hand')return;
+  const m=$('#annMenu');if(m&&!m.hidden)return; /* menu open: taps navigate the menu, never draw */
+  e.preventDefault();const p=pt(e);
   if(ann.tool==='text'){textAt(p,e);return}
   if(ann.tool==='stamp'){itemsNow().push({k:'stamp',i:ann.stamp,a:p,z:64});sfx.tap();redraw();return}
   pid=e.pointerId;cv.setPointerCapture(pid);
   if(ann.tool==='eraser'){eraseAt(p);return}
-  const k=ann.tool;ann.cur=(k==='pen'||k==='hl')?{k,c:ann.color,s:ann.size,p:[p]}:{k,c:ann.color,s:ann.size,a:p,b:p};redraw()});
+  const k=ann.tool==='fade'?'pen':ann.tool;ann.cur=(k==='pen'||k==='hl')?{k,c:ann.color,s:ann.size,p:[p]}:{k,c:ann.color,s:ann.size,a:p,b:p};
+  if(ann.tool==='fade')ann.cur.fade=1;
+  redraw()});
 cv.addEventListener('pointermove',e=>{if(!canAnnotate()||e.pointerId!==pid)return;const p=pt(e);
   if(ann.tool==='eraser'){eraseAt(p);return}
   if(!ann.cur)return;if(ann.cur.p)ann.cur.p.push(p);else ann.cur.b=p;redraw()});
 const endDraw=e=>{if(!canAnnotate()||e.pointerId!==pid)return;pid=null;if(ann.cur){
   /* a plain tap with the pen on a button or answer taps that button, like Meet and Zoom whiteboards over content */
   if(e.type==='pointerup'&&ann.cur.p&&ann.cur.p.length<=2){cv.style.pointerEvents='none';const t=document.elementFromPoint(e.clientX,e.clientY);cv.style.pointerEvents='';const hitEl=t&&t.closest&&t.closest('button,input,[role=button],.opt,.numbtn,.mbtn,.balloon,.card');if(hitEl&&$('#stage').contains(hitEl)){ann.cur=null;redraw();hitEl.click();return}}
+  if(ann.cur.fade)ann.cur.fx=Date.now()+6000; /* disappearing ink: expires 6s after it lands */
   itemsNow().push(ann.cur);ann.cur=null;redraw()}};
 cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
 function eraseAt(p){const w=W(),h=H(),r=18,L=itemsNow();const n=L.length;
@@ -202,35 +208,67 @@ function textAt(p,e){const b=$('#slidebody');const inp=el('input','atext');inp.t
   const fs=ann.size*3+14;let done=false;const fin=()=>{if(done)return;done=true;const v=inp.value.trim();inp.remove();if(v&&canAnnotate()){itemsNow().push({k:'text',c:ann.color,f:fs,t:v,a:p});redraw()}};
   inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')fin();if(ev.key==='Escape'){done=true;inp.remove()}});inp.addEventListener('blur',fin)}
 
-/* annotation toolbar */
-function buildAnnbar(){
-  const b=$('#annbar');b.innerHTML='';
-  const tl=[['hand',ISVG('hand'),'Hand: use the slide'],['pen',ISVG('pen'),'Pen'],['hl',ISVG('hl'),'Highlighter'],['line',ISVG('line'),'Line'],['arrow',ISVG('arrow'),'Arrow'],['rect',ISVG('rect'),'Box'],['ell',ISVG('ell'),'Circle'],['text',ISVG('text'),'Text'],['stamp',ISVG('stamp'),'Stickers'],['eraser',ISVG('eraser'),'Eraser']];
-  tl.forEach(([k,h,t])=>{const x=el('button','tool'+(ann.tool===k?' on':''),h);x.title=t;x.setAttribute('aria-label',t);x.dataset.tool=k;x.onclick=()=>setTool(k);b.append(x)});
-  b.append(el('i','sep'));
-  COLORS.slice(0,7).forEach(c=>{const x=el('button','cdot'+(ann.color===c?' on':''));x.style.background=c;x.setAttribute('aria-label','colour');x.onclick=()=>{ann.color=c;if(ann.tool==='hand'||ann.tool==='eraser')setTool('pen');buildAnnbar()};b.append(x)});
-  b.append(el('i','sep'));
-  [3,6,12].forEach(s=>{const x=el('button','sdot');x.setAttribute('aria-label','size '+s);x.innerHTML=`<i style="width:${s+4}px;height:${s+4}px;${ann.size===s?'background:var(--accent)':''}"></i>`;x.onclick=()=>{ann.size=s;buildAnnbar()};b.append(x)});
-  b.append(el('i','sep'));
-  const u=el('button','tool',ISVG('undo'));u.title='Undo';u.setAttribute('aria-label','Undo');u.onclick=()=>{itemsNow().pop();redraw()};b.append(u);
-  const c=el('button','tool',ISVG('trash'));c.title='Clear slide drawings';c.setAttribute('aria-label','Clear');c.onclick=()=>{ann.items[sk()]=[];redraw()};b.append(c);
-  if(S.teacher){const sd=el('button','tool only-t'+(S.studentDraw?' on':''),ISVG('child'));sd.title='Let the student draw';sd.setAttribute('aria-label','Student can draw');sd.onclick=()=>{setStudentDraw(!S.studentDraw);toast(S.studentDraw?'The student can draw now':'Student drawing is off');buildAnnbar()};b.append(sd)}
-  const x=el('button','tool',ISVG('x'));x.title='Close pen';x.setAttribute('aria-label','Close');x.onclick=()=>setTool('hand',true);b.append(x);
-  // sticker tray
-  let sb=$('#stampbar');if(sb)sb.remove();
-  if(ann.tool==='stamp'){sb=el('div','stampbar');sb.id='stampbar';ST.forEach(k=>{const x=el('button',ann.stamp===k?'on':'',I(k));x.onclick=()=>{ann.stamp=k;buildAnnbar()};sb.append(x)});$('#slidebody').append(sb)}
+/* Annotation tools stay active after the menu closes, until Done annotating. */
+function buildStampTray(){
+  $('#stampbar')?.remove();
+  if(ann.tool!=='stamp')return;
+  const tray=el('div','stampbar');tray.id='stampbar';
+  ST.forEach(k=>{const x=el('button',ann.stamp===k?'on':'',I(k));x.type='button';x.setAttribute('aria-label',k);x.onclick=()=>{ann.stamp=k;buildStampTray()};tray.append(x)});
+  $('#slidebody').append(tray);
 }
 function setTool(k,hideBar){
   if(!canAnnotate()){k='hand';hideBar=true}
   ann.tool=k;
   const live=k!=='hand';cv.classList.toggle('live',live);cv.style.cursor=k==='text'?'text':k==='eraser'?'cell':'crosshair';
-  $('#penBtn').classList.toggle('on',live||(!hideBar&&!$('#annbar').hidden));
-  const bar=$('#annbar');
-  if(hideBar){bar.hidden=true;const sb=$('#stampbar');if(sb)sb.remove();$('#penBtn').classList.remove('on');return}
-  bar.hidden=false;buildAnnbar();
+  $('#penBtn').classList.toggle('on',live);
+  if(hideBar)closeAnnMenu();
+  buildStampTray();updateShareLabel();
+}
+/* Annotate menu: one labelled flyout behind the pen button (Meet-style), replacing the strip */
+function closeAnnMenu(focus=false){const m=$('#annMenu');if(!m||m.hidden)return;m.hidden=true;$('#penBtn').setAttribute('aria-expanded','false');if(focus)$('#penBtn').focus()}
+function openAnnMenu(){const m=$('#annMenu');if(!m)return;m._exp=null;buildAnnMenu(m);m.hidden=false;$('#penBtn').setAttribute('aria-expanded','true');m.querySelector('button')?.focus()}
+function pickAnn(k){setTool(k);closeAnnMenu(true)}
+function buildAnnMenu(m){
+  const focused=m.contains(document.activeElement)?document.activeElement.dataset.ann:null;
+  const scroll=m.scrollTop;m.innerHTML='';
+  const row=(icon,label,fn,on,sub)=>{const x=el('button','annrow'+(on?' on':''),ISVG(icon)+'<span>'+label+'</span>'+(sub?'<span class="annsub-arrow">›</span>':''));x.type='button';x.setAttribute('aria-label',label);x.dataset.ann=label;if(sub)x.setAttribute('aria-expanded',String(sub===m._exp));else if(on!==undefined)x.setAttribute('aria-pressed',String(on));x.onclick=fn;m.append(x)};
+  const sep=()=>m.append(el('i','annsep'));
+  row('pen','Pen',()=>pickAnn('pen'),ann.tool==='pen');
+  row('hl','Highlighter',()=>pickAnn('hl'),ann.tool==='hl');
+  row('pen','Disappearing ink',()=>pickAnn('fade'),ann.tool==='fade');
+  row('text','Text box',()=>pickAnn('text'),ann.tool==='text');
+  row('line','Lines and shapes',()=>{m._exp=m._exp==='shapes'?null:'shapes';buildAnnMenu(m)},['line','arrow','rect','ell'].includes(ann.tool),'shapes');
+  if(m._exp==='shapes'){
+    [['line','Line'],['arrow','Arrow'],['rect','Box'],['ell','Circle']].forEach(([k,t])=>{
+      const x=el('button','annrow annsub'+(ann.tool===k?' on':''),ISVG(k)+'<span>'+t+'</span>');x.type='button';x.onclick=()=>pickAnn(k);m.append(x)});
+  }
+  row('ell','Colour',()=>{m._exp=m._exp==='colour'?null:'colour';buildAnnMenu(m)},false,'colour');
+  if(m._exp==='colour'){
+    const wrap=el('div','anncols');
+    COLORS.slice(0,7).forEach((c,i)=>{const x=el('button','cdot'+(ann.color===c?' on':''));x.type='button';x.style.background=c;x.dataset.ann='Colour '+i;x.setAttribute('aria-label','Colour '+c);x.setAttribute('aria-pressed',String(ann.color===c));x.onclick=()=>{ann.color=c;buildAnnMenu(m)};wrap.append(x)});
+    m.append(wrap);
+  }
+  row('ell','Stroke size',()=>{m._exp=m._exp==='size'?null:'size';buildAnnMenu(m)},false,'size');
+  if(m._exp==='size')[3,6,12].forEach((n,i)=>row('ell',['Thin','Medium','Thick'][i],()=>{ann.size=n;buildAnnMenu(m)},ann.size===n));
+  row('stamp','Stickers',()=>pickAnn('stamp'),ann.tool==='stamp');
+  sep();
+  row('eraser','Eraser',()=>pickAnn('eraser'),ann.tool==='eraser');
+  row('undo','Undo',()=>{itemsNow().pop();redraw();closeAnnMenu()});
+  row('trash','Clear slide drawings',()=>{ann.items[sk()]=[];redraw();closeAnnMenu()});
+  if(S.teacher){
+    sep();
+    const sd=el('button','annrow'+(S.studentDraw?' on':''),ISVG('child')+'<span>Let the student draw</span><span class="anntog'+(S.studentDraw?' on':'')+'"></span>');
+    sd.type='button';sd.dataset.ann='Student drawing';sd.setAttribute('aria-pressed',String(S.studentDraw));
+    sd.onclick=()=>{setStudentDraw(!S.studentDraw);toast(S.studentDraw?'The student can draw now':'Student drawing is off');buildAnnMenu(m)};
+    m.append(sd);
+  }
+  sep();
+  row('x','Done annotating',()=>{closeAnnMenu(true);setTool('hand',true)});
+  m.scrollTop=scroll;
+  if(focused)[...m.querySelectorAll('[data-ann]')].find(x=>x.dataset.ann===focused)?.focus({preventScroll:true});
 }
 CR.setTool=setTool;CR.ann=ann;CR.sk=sk;CR.renderStars=renderStars;CR.setRole=t=>setRole(t);CR.openModal=(h,c)=>openModal(h,c);CR.closeModal2=()=>closeModal();CR.hover=()=>laserOn||!!spotEl;CR.laserOn=()=>laserOn;
-$('#penBtn').onclick=()=>{const bar=$('#annbar');if(bar.hidden)setTool(ann.tool==='hand'?'pen':ann.tool);else setTool('hand',true)};
+$('#penBtn').onclick=()=>{if(!canAnnotate())return;const m=$('#annMenu');if(m.hidden)openAnnMenu();else closeAnnMenu()};
 
 /* ---- widgets (draggable, like Classroomscreen) ---- */
 const widgets={};let wz=1;
@@ -356,7 +394,7 @@ function openModal(html,cls){const m=$('#modal');m.innerHTML='';const s=el('div'
 function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
 CR.closeModal=closeModal;
 function toolsSheet(){
-  const L=[['pen','Pen & notes',()=>{closeModal();setTool('pen')}],['wheel','Spin wheel',()=>{closeModal();openWidget('wheel','Spin the wheel',b=>{CR.wheel(b)})}],
+  const L=[['pen','Annotate',()=>{closeModal();openAnnMenu()}],['wheel','Spin wheel',()=>{closeModal();openWidget('wheel','Spin the wheel',b=>{CR.wheel(b)})}],
    ['timer','Timer',()=>{closeModal();openWidget('timer','Timer',timerWidget)}],['dice','Dice & coin',()=>{closeModal();openWidget('dice','Dice & coin',diceWidget)}],
    ['score','Scoreboard',()=>{closeModal();openWidget('score','Scoreboard',scoreWidget)}],['light','Traffic light',()=>{closeModal();openWidget('light','Traffic light',lightWidget)}],
    ['stamp','Stickers',()=>{closeModal();ann.stamp=ann.stamp||'thumbs';setTool('stamp')}],['laser','Laser pointer',()=>{closeModal();toggleLaser()}],
@@ -418,9 +456,14 @@ function setShareUi(on,remote){
   const fb=$('#floatBar');if(fb){fb.hidden=!on||!!CR.pipDoc;if(on&&!CR.pipDoc)restoreFloat(fb,'crFloatBar')}
   const side=$('.side');if(on&&side)restoreFloat(side,'crFloatCams');
   if(!on&&side){['left','top','right','bottom','width','transform'].forEach(k=>side.style[k]='')}
-  const bar=$('#shareBar');if(!bar)return;bar.innerHTML='';
-  if(on){bar.append(el('span','sharet',remote?'The teacher is sharing their screen':'Sharing your screen - pen and tools still work'));
-    if(!remote){const x=el('button','sharestop','Back to slides');x.type='button';x.onclick=()=>stopShare();bar.append(x)}}
+  $('#shareBar').hidden=!on;
+  $('#shareStop').hidden=!on||remote;
+  updateShareLabel();
+}
+function updateShareLabel(){
+  const label=$('#shareStatus');
+  const text=shareLocal?'Sharing screen'+(ann.tool!=='hand'?' · annotating':''):'The teacher is sharing their screen';
+  if(label.textContent!==text)label.textContent=text;
 }
 function showShare(track,audio,remote){
   const sv=$('#shareView'),v=$('#shareVid');if(!sv||!v)return;
@@ -449,11 +492,17 @@ async function startShare(){
   }catch(e){/* the picker was cancelled or the browser refused */}
   if(!CR.share.on&&!(V&&V.call))setTimeout(()=>{if(!CR.share.on)pipClose()},400);
 }
-function stopShare(){
-  const V=window.CRVIDEO;
-  if(V&&V.call){try{V.call.stopScreenShare()}catch(e){}}
-  if(shareStream){shareStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});shareStream=null}
-  shareLocal=false;CR.screenShare(null,null,false);
+async function stopShare(){
+  if(!shareLocal&&!shareStream)return;
+  const V=window.CRVIDEO,btn=$('#shareStop');
+  if(btn.disabled)return;
+  btn.disabled=true;
+  try{
+    if(V&&V.call)await V.call.stopScreenShare();
+    if(shareStream){shareStream.getTracks().forEach(t=>t.stop());shareStream=null}
+    if(shareLocal)CR.screenShare(null,null,false);
+  }catch(e){toast('Could not stop sharing. Use the browser’s Stop sharing control.')}
+  finally{btn.disabled=false}
 }
 function toggleShare(){CR.share.on?stopShare():startShare()}
 
@@ -552,8 +601,8 @@ function pipBuildUi(d,w){
   const bottom=d.createElement('div');bottom.className='pipbottom';
   const fill=()=>{pa.innerHTML='';
     const row=()=>{const r=d.createElement('div');r.className='prow';pa.append(r);return r};
-    const r1=row();[['hand','Pointer (use the slide)'],['pen','Pen'],['hl','Highlighter'],['line','Line'],['arrow','Arrow'],['rect','Box'],['ell','Circle'],['text','Text'],['eraser','Eraser']].forEach(([k,t])=>
-      r1.append(mk(ISVG(k),t,()=>{if(k==='hand')setTool('hand',true);else setTool(k);fill()},ann.tool===k||(k==='hand'&&ann.tool==='hand')?'on':'')));
+    const r1=row();[['hand','Pointer (use the slide)'],['pen','Pen'],['hl','Highlighter'],['fade','Disappearing ink'],['line','Line'],['arrow','Arrow'],['rect','Box'],['ell','Circle'],['text','Text'],['eraser','Eraser']].forEach(([k,t])=>
+      r1.append(mk(ISVG(k==='fade'?'pen':k),t,()=>{if(k==='hand')setTool('hand',true);else setTool(k);fill()},ann.tool===k||(k==='hand'&&ann.tool==='hand')?'on':'')));
     const r2=row();COLORS.slice(0,7).forEach(c=>{const x=d.createElement('button');x.type='button';x.className='pcol'+(ann.color===c?' on':'');x.style.background=c;x.title='Colour';x.setAttribute('aria-label','Colour');x.onclick=()=>{ann.color=c;if(ann.tool==='hand'||ann.tool==='eraser')setTool('pen');fill()};r2.append(x)});
     const sp=d.createElement('i');sp.className='psep';r2.append(sp);
     [3,6,12].forEach(s=>{const x=d.createElement('button');x.type='button';x.className='psz'+(ann.size===s?' on':'');x.title='Pen size';x.setAttribute('aria-label','Pen size '+s);x.innerHTML='<i style="width:'+(s+4)+'px;height:'+(s+4)+'px"></i>';x.onclick=()=>{ann.size=s;fill()};r2.append(x)});
@@ -628,13 +677,11 @@ function buildFloatBar(){
   if($('#floatBar'))return;
   const b=el('div','floatbar only-t');b.id='floatBar';b.hidden=true;
   b.append(el('span','fgrip',''));
-  [['pen','Pen',()=>setTool('pen')],['eraser','Eraser',()=>setTool('eraser')],['hand','Pointer (stop drawing)',()=>setTool('hand',true)]].forEach(([k,t,f])=>{const x=el('button','fbtn',ISVG(k));x.type='button';x.title=t;x.setAttribute('aria-label',t);x.onclick=f;b.append(x)});
-  COLORS.slice(0,7).forEach(c=>{const x=el('button','fcol');x.type='button';x.style.background=c;x.title='Pen colour';x.setAttribute('aria-label','Pen colour');x.onclick=()=>{ann.color=c;setTool('pen')};b.append(x)});
+  /* Sharing keeps its presenter utilities here; drawing lives in Annotate. */
   const star=el('button','fbtn',ISVG('star'));star.type='button';star.title='Give star';star.setAttribute('aria-label','Give star');star.onclick=()=>$('#give').click();b.append(star);
   const tim=el('button','fbtn',ISVG('timer'));tim.type='button';tim.title='Timer';tim.setAttribute('aria-label','Timer');tim.onclick=()=>openWidget('timer','Timer',timerWidget);b.append(tim);
   const fs=el('button','fbtn ffs',ISVG('full'));fs.type='button';fs.title='Full screen';fs.setAttribute('aria-label','Full screen');fs.onclick=()=>{hideFsHint();fullscreen()};b.append(fs);
   if(!!window.documentPictureInPicture){const po=el('button','fbtn fpip','Pop out');po.type='button';po.title='Float the videos and controls above every window';po.onclick=pipPopOut;b.append(po)}
-  const back=el('button','fbtn fback','Back to slides');back.type='button';back.title='Stop sharing and go back to the slides';back.onclick=()=>stopShare();b.append(back);
   $('#slidebody').append(b);
   b.style.left=Math.max(0,($('#slidebody').clientWidth-b.offsetWidth)/2)+'px';b.style.top='64px';
   makeFloat(b,b,'crFloatBar');restoreFloat(b,'crFloatBar');
@@ -648,11 +695,11 @@ function setupFloatCams(){
 
 /* roles + controls */
 function setRole(t){S.teacher=t;const b=document.body;b.classList.toggle('teacher',t);b.classList.toggle('student',!t);b.classList.toggle('sdraw',S.studentDraw);$('#rT').setAttribute('aria-pressed',t);$('#rS').setAttribute('aria-pressed',!t);$('#note').hidden=!t;
-  if(!t){if(!canAnnotate())revokeLocalPen();closeAllWidgets();if(spotEl)toggleSpot();if(curtain)toggleCurtain();if(laserOn)toggleLaser();if(shareLocal)stopShare();$('#annbar').hidden||buildAnnbar()}
-  else if(!$('#annbar').hidden)buildAnnbar();
+  if(!t){if(!canAnnotate())revokeLocalPen();closeAllWidgets();if(spotEl)toggleSpot();if(curtain)toggleCurtain();if(laserOn)toggleLaser();if(shareLocal)stopShare()}
+  closeAnnMenu();
   const u=new URL(location.href);t?u.searchParams.delete('view'):u.searchParams.set('view','student');history.replaceState(null,'',u)}
 CR.setRand=f=>{CRand=f};
-window.CR_BUILD='2026-12-13 video backgrounds v15';
+window.CR_BUILD='2026-12-14 annotate menu v16';
 CR.setTheme=(light,quiet)=>{light=!!light;document.documentElement.classList.toggle('light',light);const b=document.getElementById('themeBtn');if(b)b.textContent=light?'☀':'☾';CR.light=light;try{if(!quiet)localStorage.setItem('crLight',light?'1':'0')}catch(e){}};
 CR.boot=function(){
   try{CR.setTheme(localStorage.getItem('crLight')==='1',true)}catch(e){CR.setTheme(false,true)}
@@ -664,7 +711,7 @@ CR.boot=function(){
   if(window.visualViewport)visualViewport.addEventListener('resize',refitLater);
   try{matchMedia('(orientation:landscape)').addEventListener('change',refitLater)}catch(e){}
   addEventListener('pointerdown',function once(){removeEventListener('pointerdown',once,true);try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},true);
-  $('#mic').innerHTML=ISVG('mic');$('#cam').innerHTML=ISVG('cam');$('#penBtn').innerHTML=ISVG('pen');$('#toolsBtn').innerHTML=ISVG('tools');$('#give').innerHTML=ISVG('star')+'<span>Give star</span>';
+  $('#mic').innerHTML=ISVG('mic');$('#cam').innerHTML=ISVG('cam');$('#penBtn').innerHTML=ISVG('pen')+'<span>Annotate</span>';$('#toolsBtn').innerHTML=ISVG('tools');$('#give').innerHTML=ISVG('star')+'<span>Give star</span>';
   $$('.offtag').forEach(o=>o.innerHTML=ISVG('x'));
   $('#prev').onclick=()=>CR.go(S.i-1);$('#next').onclick=()=>CR.go(S.i+1);
   $('#give').onclick=()=>{if(addStar())toast('Star for the student!')};
@@ -675,6 +722,14 @@ CR.boot=function(){
   buildFloatBar();setupFloatCams();
   maybeFsHint();
   $('#rT').onclick=()=>setRole(true);$('#rS').onclick=()=>setRole(false);
+  /* Expire on both screens, even if no further annotation messages arrive. */
+  setInterval(()=>{let dirty=false;const now=Date.now();
+    for(const key in ann.items){const L=ann.items[key];if(!L.some(it=>it.fx&&it.fx<=now))continue;ann.items[key]=L.filter(it=>!it.fx||it.fx>now);if(key===sk())dirty=true}
+    if(!dirty&&(ann.items[sk()]||[]).some(it=>it.fx&&it.fx-now<1500))dirty=true; /* keep redrawing while a fade is in its last 1.5s */
+    if(dirty)redraw()},90);
+  $('#shareStop').onclick=stopShare;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#annMenu').hidden){e.preventDefault();closeAnnMenu(true)}});
+  document.addEventListener('pointerdown',e=>{const m=$('#annMenu');const pb=$('#penBtn');if(m&&!m.hidden&&!m.contains(e.target)&&!pb.contains(e.target)){closeAnnMenu();if(e.target===cv){e.preventDefault();e.stopPropagation()}}},true);
   $('#mic').onclick=e=>{S.mic=!S.mic;e.currentTarget.classList.toggle('off',!S.mic)};
   $('#cam').onclick=e=>{S.cam=!S.cam;e.currentTarget.classList.toggle('off',!S.cam);$('#camT').classList.toggle('off',!S.cam)};
   addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test((e.target||{}).tagName))return;if(e.key==='ArrowRight')CR.go(S.i+1);if(e.key==='ArrowLeft')CR.go(S.i-1)});
