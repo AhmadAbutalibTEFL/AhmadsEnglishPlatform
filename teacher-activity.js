@@ -17,6 +17,8 @@
     function run() {
       if (st.timer || st.stopped) return;
       st.lastInput = Date.now();
+      // App-open call: lets the server store this teacher's real sign-in once. Counts no activity.
+      try { Promise.resolve(sb.rpc("teacher_heartbeat", { p_platform: platform, p_seconds: 0 })).then(function (r) { if (r && r.data === false) { st.stopped = true; stop(); } }).catch(function () {}); } catch (e) {}
       st.timer = setInterval(function () {
         if (active()) st.acc += TICK / 1000;
         if (++st.ticks % SEND_EVERY) return;

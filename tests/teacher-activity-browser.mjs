@@ -28,24 +28,26 @@ async function open(path,{teacher,signedIn=true,hbFalse=false}){
   const page=await context.newPage(); page.on('pageerror',e=>errors.push(path+': '+e.message));
   await page.clock.install(); await page.goto(base+path); return {context,page};
 }
-const hb=(page)=>page.evaluate(()=>window.__calls.filter(c=>c[0]==='teacher_heartbeat').map(c=>c[1]));
+const hb=(page)=>page.evaluate(()=>window.__calls.filter(c=>c[0]==='teacher_heartbeat'&&c[1].p_seconds>0).map(c=>c[1]));
+const opens=(page)=>page.evaluate(()=>window.__calls.filter(c=>c[0]==='teacher_heartbeat'&&c[1].p_seconds===0).length);
 try{
   // PassMyEnglish: teacher is recorded while active.
   let {context,page}=await open('index.html',{teacher:true});
+  await page.clock.runFor(100); assert.equal(await opens(page),1,'one app-open call');
   await page.mouse.move(50,50); await page.clock.runFor(61000);
   let c=await hb(page); assert.equal(c.length,1); assert.equal(c[0].p_platform,'passmyenglish'); assert.ok(c[0].p_seconds>=55&&c[0].p_seconds<=60);
   await page.clock.runFor(400000); c=await hb(page); assert.ok(c.slice(1).reduce((a,x)=>a+x.p_seconds,0)<=60,'idle tab: only the 2 minute grace counts');
   await context.close();
   // Student: never calls the signal, and does not even ask the server to record.
   ({context,page}=await open('index.html',{teacher:false}));
-  await page.mouse.move(50,50); await page.clock.runFor(130000); assert.equal((await hb(page)).length,0); await context.close();
+  await page.mouse.move(50,50); await page.clock.runFor(130000); assert.equal((await hb(page)).length,0); assert.equal(await opens(page),0,'students make no call'); await context.close();
   // Signed out: nothing.
   ({context,page}=await open('index.html',{teacher:true,signedIn:false}));
   await page.mouse.move(50,50); await page.clock.runFor(130000); assert.equal((await hb(page)).length,0); await context.close();
   // Tracking off on the server: one call, then it stops.
   ({context,page}=await open('index.html',{teacher:true,hbFalse:true}));
   await page.mouse.move(50,50); await page.clock.runFor(61000); await page.mouse.move(80,80); await page.clock.runFor(300000);
-  assert.equal((await hb(page)).length,1); await context.close();
+  assert.equal((await hb(page)).length,0); assert.equal(await opens(page),1,'only the app-open call, then it stops'); await context.close();
   // Classroom page loads with the new script and no errors; module present.
   ({context,page}=await open('classroom/index.html',{teacher:true}));
   assert.equal(await page.evaluate(()=>typeof window.PMEActivity.start),'function');
