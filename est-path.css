@@ -293,3 +293,15 @@ section#est-path-screen.hero{background:transparent!important;box-shadow:none!im
 .pme-lockcard { background:var(--b44); border:1px solid var(--l19); border-radius:16px; padding: 14px 16px; margin: 12px 0; }
 .pme-lockcard h3 { margin: 0 0 8px; }
 .pme-lockcard a { display: inline-block; margin-top: 8px; text-decoration: none; }
+
+
+/* exam-frequency + area tags on the course map and lesson header */
+#est-path-screen .ep-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+#est-path-screen .ep-tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;line-height:1.35;white-space:nowrap}
+#est-path-screen .ep-tag-area{background:var(--pr2);color:var(--pr)}
+#est-path-screen .ep-tag-freq{background:var(--ok2);color:var(--ok)}
+#est-path-screen .ep-tt .ep-tags{margin-top:3px}
+#est-path-screen .ep-tt .ep-tag{font-size:11px;padding:2px 9px}
+#est-path-screen .ep-freq{margin:8px 0}
+#est-path-screen .ep-freq>summary{font-size:12.5px;color:var(--mu);font-weight:600;padding:4px 2px}
+#est-path-screen .ep-freq .ep-acc-b{font-size:12.5px;color:var(--mu);padding:0 2px 6px}

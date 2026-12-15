@@ -145,9 +145,9 @@
     function nav(route) { if (typeof window.estNavCommit === "function") window.estNavCommit(route, BACK); }
     function goBackTo(fn) { BACK = true; try { fn(); } finally { BACK = false; } }
     function goHome() { goBackTo(renderHome); }
-    function top(title, sub, backId) {
+    function top(title, sub, backId, chips) {
         return '<header class="ep-top"><button type="button" class="ep-ic" id="' + backId + '" aria-label="Back">\u2039</button>' +
-            '<div class="ep-tt"><b>' + esc(title) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div></header>";
+            '<div class="ep-tt"><b>' + esc(title) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + (chips || "") + "</div></header>";
     }
     function passageBody(text) {
         var inner = /<u>|<span|<b>/.test(text) ? text : esc(text);
@@ -163,6 +163,25 @@
 
     /* ---------- Course map ---------- */
     function allLessonIds(u) { return u.lessons.filter(function (l) { return l.id; }).map(function (l) { return l.id; }); }
+    function areaOf(l) { return l.skill === "Grammar" ? "Writing" : "Reading"; }
+    function examAvg(id) {
+        var x = (D.exam && D.exam.perLesson) ? D.exam.perLesson[id] : null;
+        if (!x || !x.length) return null;
+        var t = 0; x.forEach(function (n) { t += n; });
+        return String(Math.round(10 * t / x.length) / 10).replace(/\.0$/, "");
+    }
+    function tagsHtml(id) {
+        var l = D.lessons[id], avg = examAvg(id);
+        if (!l || !avg) return "";
+        return '<span class="ep-tags"><span class="ep-tag ep-tag-area">' + areaOf(l) + '</span><span class="ep-tag ep-tag-freq">Avg ' + avg + " questions / paper</span></span>";
+    }
+    function freqNote(id) {
+        var x = (D.exam && D.exam.perLesson) ? D.exam.perLesson[id] : null;
+        if (!x || !x.length) return "";
+        var papers = D.exam.papers, t = 0;
+        var parts = x.map(function (n, i) { t += n; return papers[i] + ": " + n; });
+        return "<p>" + esc(parts.join(" \u00b7 ")) + ". " + t + " questions across " + x.length + " fully mapped EST I HS Literacy papers (85 questions each). The average counts every mapped question, including papers where this skill did not appear. It describes these past papers only and is not a prediction. It updates when another complete paper is mapped.</p>";
+    }
     function renderHome() {
         nav("est/path");
         var st = load(), done = 0, live = 0;
@@ -181,7 +200,7 @@
                 if (l.id) {
                     var lv = levelFor(l.id), n = D.lessons[l.id].bank.length;
                     h += '<button type="button" class="ep-row ep-live" data-lesson="' + l.id + '">' + ring(lv) +
-                        '<span class="ep-rt"><b>' + esc(l.t) + "</b><small>" + (D.lessons[l.id].locked ? "Needs an access code" : n + " real EST questions") + "</small></span>" + (D.lessons[l.id].locked ? "" : pill(lv)) + "</button>";
+                        '<span class="ep-rt"><b>' + esc(l.t) + "</b><small>" + (D.lessons[l.id].locked ? "Needs an access code" : n + " real EST questions") + "</small>" + tagsHtml(l.id) + "</span>" + (D.lessons[l.id].locked ? "" : pill(lv)) + "</button>";
                 } else {
                     h += '<div class="ep-row ep-soon"><span class="ep-ring ep-lock" style="--p:0"><i>\u2022</i></span><span class="ep-rt"><b>' + esc(l.t) + "</b><small>Coming soon</small></span></div>";
                 }
@@ -196,6 +215,7 @@
         h += "</div>";
         var cb = (st.quiz || {}).course;
         h += '<button type="button" class="ep-row ep-live ep-challenge" data-quiz="course"><span class="ep-ring" style="--p:0"><i>\u2691</i></span><span class="ep-rt"><b>Course challenge</b><small>15 mixed questions from every unit' + (cb != null ? " \u00b7 best " + cb : "") + "</small></span></button>";
+        h += '<details class="ep-acc ep-freq"><summary>How the frequency tags are counted</summary><div class="ep-acc-b"><p>Every question in the three fully mapped EST I HS Literacy papers of 2026 (January, March, May, 85 questions each) was matched to one lesson. The tag shows the average per paper, including papers where a skill did not appear. It describes past papers only, not a prediction, and it updates when another complete paper is mapped.</p></div></details>';
         h += '<p class="ep-credit">' + (totalQ > 40 ? totalQ + ' ' : 'Real ') + 'past-paper questions from the EST I HS Literacy 2026 tests (January, March, May), with the source on each. Lesson text is original to this course. Topics follow Erica Meltzer\u2019s books.</p>';
         h += '<button type="button" class="ep-btn ep-ghost" id="ep-back-est">\u2039 Back to EST</button>';
         render(h);
@@ -246,7 +266,7 @@
         var l = D.lessons[id];
         if (l.locked) { nav("est/path"); return lockedPage(); }
         nav("est/path/lesson/" + id + "/" + step);
-        var h = top(l.title, "Unit " + l.unit + " \u00b7 " + l.skill, "ep-home") + stepper(id, step) + '<main class="ep-main ep-in" id="ep-main">';
+        var h = top(l.title, "Unit " + l.unit + " \u00b7 " + areaOf(l), "ep-home", tagsHtml(id)) + stepper(id, step) + '<main class="ep-main ep-in" id="ep-main">';
         if (step === 0) h += lessonStep(l, id);
         else if (step === 1) h += tipsStep(id, l);
         else if (step === 2) h += workedStep(l);
@@ -270,6 +290,7 @@
     /* ---------- Step 1: Lesson (collapsible sections) ---------- */
     function lessonStep(l, id) {
         var h = '<div class="ep-two"><div class="ep-cA"><p class="ep-lead">' + l.lead + "</p>";
+        h += '<details class="ep-acc ep-freq"><summary>How the frequency tag is counted</summary><div class="ep-acc-b">' + freqNote(id) + "</div></details>";
         h += '<div class="ep-tools"><button type="button" class="ep-link" id="ep-expand">Expand all</button><button type="button" class="ep-link" id="ep-collapse">Collapse all</button></div>';
         l.article.forEach(function (s, i) {
             h += '<details class="ep-acc"' + (i < 2 ? " open" : "") + "><summary>" + esc(s.h) + "</summary><div class=\"ep-acc-b\">";
