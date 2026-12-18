@@ -911,6 +911,7 @@ function restartQuiz() {
 
 
 function hideAllScreens() {
+    if (window.ESTMocks) window.ESTMocks.unmount();
     const screens = document.querySelectorAll(".hero");
 
     screens.forEach(screen => {

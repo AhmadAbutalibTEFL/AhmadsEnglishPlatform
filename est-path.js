@@ -190,6 +190,7 @@
         var h = '<div class="ep-hero"><div><p class="ep-kicker">COURSE</p><h2>EST Course</h2><p class="ep-sub">Learn the skill, see it solved, then practise with real EST questions.</p></div>' +
             '<div class="ep-hero-stat"><b>' + done + "/" + live + '</b><small>lessons started</small></div></div>';
         h += '<div class="ep-bar"><i style="width:' + Math.round(100 * done / live) + '%"></i></div>';
+        h += '<div class="em-actions"><button type="button" id="ep-mocks" class="em-button" hidden>Timed past-paper mocks</button><button type="button" id="ep-mock-activity" class="em-button em-secondary" hidden>Student activity</button></div>';
         h += '<div class="ep-units">';
         D.units.forEach(function (u) {
             var ids = allLessonIds(u);
@@ -223,6 +224,13 @@
         $$("[data-quiz]").forEach(function (b) { b.onclick = function () { buzz(6); startQuiz(b.getAttribute("data-quiz")); }; });
         $$("[data-about]").forEach(function (b) { b.onclick = function () { renderAbout(); }; });
         $("#ep-back-est").onclick = function () { window.showESTCourse(); };
+        if (window.ESTMocks) {
+            var mocks = $("#ep-mocks"), activity = $("#ep-mock-activity");
+            mocks.onclick = function () { window.ESTMocks.enter(body(), "mocks", false); };
+            activity.onclick = function () { window.ESTMocks.enter(body(), "mock-activity", false); };
+            window.ESTMocks.attach(mocks);
+            window.ESTMocks.attachTeacher(activity);
+        }
     }
     function renderAbout() {
         nav("est/path/about");
@@ -409,6 +417,7 @@
     function startPractice(id) {
         var l = D.lessons[id], N = Math.min(4, l.bank.length), ids = pickFrom(id, N), idx = 0, firstTry = 0, results = [];
         var root = $("#ep-practice");
+        var trackDone = window.ESTMocks ? window.ESTMocks.trackPractice("lesson:" + id, root) : function () {};
         function bar() {
             var h = '<div class="ep-dots" aria-label="Progress">';
             ids.forEach(function (_, i) { h += '<span class="' + (i < results.length ? (results[i] ? "ok" : "miss") : i === idx ? "cur" : "") + '"></span>'; });
@@ -465,6 +474,7 @@
             $("#ep-skip").onclick = function () { tries = 1; finish(false); };
         }
         function summary() {
+            trackDone();
             var st = load(), p = (st.lessons || {})[id] || {};
             var scaled = firstTry >= N ? 4 : firstTry === N - 1 ? 3 : Math.min(2, firstTry);
             setLesson(id, { best: Math.max(p.best || 0, scaled), last: firstTry });
@@ -504,6 +514,7 @@
         Object.keys(counts).forEach(function (s) { pickFrom(s, Math.min(counts[s], bankOf(s).length)).forEach(function (id) { items.push(view(id)); }); });
         items = shuffle(items);
         var ans = [], idx = 0, N = items.length;
+        var trackDone = window.ESTMocks ? window.ESTMocks.trackPractice("quiz:" + cfg.kind, body()) : function () {};
         function draw() {
             var v = items[idx], q = v.q;
             var h = top(cfg.title, "Question " + (idx + 1) + " of " + N, "ep-qhome") + '<div class="ep-bar ep-thin"><i style="width:' + (100 * idx / N) + '%"></i></div><main class="ep-main ep-in">';
@@ -520,6 +531,7 @@
             if (pv) pv.onclick = function () { idx--; draw(); };
         }
         function result() {
+            trackDone();
             var score = 0, bySkill = {};
             items.forEach(function (v, i) {
                 var ok = ans[i] === v.a; if (ok) score++;
@@ -557,7 +569,8 @@
     window.estPathRestore = function (sub) {
         showScreen();
         var m;
-        if (sub === "about") renderAbout();
+        if ((sub === "mocks" || sub === "mock-activity") && window.ESTMocks) window.ESTMocks.enter(body(), sub, true);
+        else if (sub === "about") renderAbout();
         else if ((m = /^lesson\/([a-z-]+)\/([0-4])$/.exec(sub || "")) && D.lessons[m[1]]) openLesson(m[1], +m[2]);
         else if ((m = /^quiz\/(u[2-5][qt]|course)$/.exec(sub || ""))) startQuiz(m[1]);
         else renderHome();
