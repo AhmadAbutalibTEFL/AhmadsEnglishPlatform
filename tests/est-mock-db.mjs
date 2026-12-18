@@ -16,6 +16,7 @@ create table public.profiles(id uuid primary key,full_name text);
 create function public.has_course_access(crs text) returns boolean language sql stable as $$select exists(select 1 from public.course_access where course=crs and user_id=auth.uid() and revoked_at is null and (expires_at is null or expires_at>now()))$$;
 `);
 await db.exec(sql);
+await assert.rejects(db.exec('update public.est_mock_config set enabled=true'),/violates check constraint/);
 const A='00000000-0000-4000-8000-000000000001',B='00000000-0000-4000-8000-000000000002',T='00000000-0000-4000-8000-000000000003',U='00000000-0000-4000-8000-000000000004',X='00000000-0000-4000-8000-000000000005',E='00000000-0000-4000-8000-000000000006';
 const C1='00000000-0000-4000-8000-000000000011',C2='00000000-0000-4000-8000-000000000012';
 if (process.env.EST_PRIVATE_IMPORT) {
@@ -25,7 +26,7 @@ if (process.env.EST_PRIVATE_IMPORT) {
     for (const row of counts) assert.equal(row.n,row.module===1?35:25);
     await db.query('insert into auth.users values ($1)',[A]);
     await db.query("insert into public.course_access values ($1,'est',null,null,null)",[A]);
-    await db.exec('update public.est_mock_config set enabled=true;update public.est_mock_papers set ready=true;');
+    await db.exec('update public.est_mock_config set enabled=true,retention_job_ready=true;update public.est_mock_papers set ready=true;');
     for (const {paper_id:p} of counts.filter(x=>x.module===1)) {
         const data=(await db.query('select module,number,answer from public.est_mock_items where paper_id=$1',[p])).rows;
         await db.query("select set_config('app.test_uid',$1,false)",[A]);await db.exec('set role authenticated');
@@ -58,7 +59,7 @@ async function step(a, action='read', answers={}){return value('select public.es
 async function owner(){await db.exec('reset role');}
 await ctx(A);assert.equal(await value('select public.est_mock_catalog() as r'),null);
 await assert.rejects(value('select public.est_mock_start($1) as r',[paper]),/est_access_required/);
-await owner();await db.query('update public.est_mock_config set enabled=true,activity_owner=$1',[T]);
+await owner();await db.query('update public.est_mock_config set enabled=true,activity_owner=$1,retention_job_ready=true',[T]);
 await ctx('', 'anon');await assert.rejects(value('select public.est_mock_catalog() as r'),/permission denied/);
 for(const uid of [X,E]){await ctx(uid);assert.equal(await value('select public.est_mock_catalog() as r'),null);assert.equal(await value('select public.est_mock_print_key($1) as r',[paper]),null);}
 await ctx(A);assert.equal((await value('select public.est_mock_catalog() as r'))[0].paperLink,link);
@@ -80,11 +81,19 @@ assert.deepEqual(a.sections.map(s=>[s.correct,s.total,s.blank]),[[1,35,33],[0,25
 assert.deepEqual((await step(a,'finish',{2:'A'})).sections,a.sections);
 assert.equal(await value('select public.est_record_practice_completion($1,$2,$3) as r',[C1,'lesson:inferences',42]),false);
 await owner();await db.exec('update public.est_mock_config set teacher_activity_enabled=true');
-await ctx(A);assert.equal(await value('select public.est_record_practice_completion($1,$2,$3) as r',[C1,'lesson:inferences',42]),true);
+await ctx(A);const tracked=await value('select public.est_mock_start($1) as r',[paper]);assert(tracked.id);assert.equal(await value('select public.est_record_practice_completion($1,$2,$3) as r',[C1,'lesson:inferences',42]),true);
 assert.equal(await value('select public.est_record_practice_completion($1,$2,$3) as r',[C1,'lesson:inferences',42]),true);
 assert.equal(await value('select public.est_teacher_activity() as r'),null);
 await ctx(B);assert.equal(await value('select public.est_record_practice_completion($1,$2,$3) as r',[C2,'lesson:inferences',42]),false);
 await ctx(T);const activity=await value('select public.est_teacher_activity() as r');assert.equal(activity.length,2);assert(activity.every(r=>r.student_name==='Student Alpha'));assert(activity.every(r=>!('answers' in r)&&!('email' in r)));
 await ctx(U);assert.equal(await value('select public.est_teacher_activity() as r'),null);
 await owner();await db.query('update public.course_access set revoked_at=now() where user_id=$1',[A]);await ctx(A);await assert.rejects(step(a),/est_access_required/);
+assert.equal((await value('select public.est_my_data_notice() as r')).hasRecords,true);
+await assert.rejects(value('select public.est_purge_expired_activity() as r'),/permission denied/);
+const removed=await value('select public.est_delete_my_activity() as r');assert.deepEqual(removed,{attempts:2,practice:1});
+await ctx(T);assert.deepEqual(await value('select public.est_teacher_activity() as r'),[]);
+await owner();await db.query("update public.est_mock_attempts set started_at=now()-interval '7 months' where id=$1",[b.id]);
+await db.query("insert into public.est_practice_completions values ($1,$2,$3,'lesson:inferences',now()-interval '7 months',42),($4,$2,$3,'lesson:inferences',now()-interval '5 months',42)",[C1,B,U,C2]);
+assert.deepEqual(await value('select public.est_purge_expired_activity() as r'),{attempts:1,practice:1});
+assert.equal(await value('select count(*)::int as r from public.est_practice_completions'),1);
 await db.close();console.log('Mock database fixture passed: launch flags, signed-out/no-code/expiry/revocation, no key leak, own attempts, stale saves, pause timer, timeout, scoring and issuer-isolated activity.');

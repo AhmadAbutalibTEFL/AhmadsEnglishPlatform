@@ -32,6 +32,8 @@ async function fixture(sessionName,viewport){
             if(op==='est_mock_available')return {data:true};
             if(op==='est_teacher_available')return {data:name==='teacher'};
             if(op==='est_practice_available')return {data:false};
+            if(op==='est_my_data_notice')return {data:{enabled:true,hasRecords:!!s(),retentionMonths:6,trackedPractice:false}};
+            if(op==='est_delete_my_activity'){sessionStorage.removeItem('fixture-attempt');return {data:{attempts:1,practice:0}};}
             if(op==='has_course_access')return {data:false};
             if(op==='est_teacher_activity')return {data:name==='teacher'?[{student_name:'Synthetic student',activity:'January 2026',event_at:'2026-12-18T14:02:00Z',status:'submitted',active_seconds:37,total_seconds:97,kind:'mock'}]:null};
             if(name!=='student')return {data:null};
@@ -63,7 +65,7 @@ try {
         await page.screenshot({path:join(dir,mode+'-catalog.png')});
         assert.equal(await page.$$eval('.em-papers article',n=>n.length),3);
         await page.click('.em-papers article:first-child summary');await page.click('#em-print-key-2026-jan-v1');await waitText(page,'Open original answer key');
-        await page.click('#em-start-2026-jan-v1');await waitText(page,'Before you start');await page.click('#em-begin');await waitText(page,'Fixture question 1');
+        await page.click('#em-start-2026-jan-v1');await waitText(page,'What is recorded');await waitText(page,'Records are kept for 6 months');await page.click('#em-begin');await waitText(page,'Fixture question 1');
         assert.equal(await page.$$('.em-map button').then(x=>x.length),35);assert(!(await page.$('.em a[href*="drive.google"]')));
         await page.screenshot({path:join(dir,mode+'-exam.png')});
         await page.evaluate(()=>window.fixtureOnline(false));await page.click('input[value="A"]');await waitText(page,'Not synced yet');
@@ -80,6 +82,7 @@ try {
         await page.screenshot({path:join(dir,mode+'-results.png')});
         assert.equal(await page.$eval('body',b=>b.scrollWidth<=innerWidth),true);
         await page.click('[data-course-lesson="central"][data-step="0"]');await page.waitForFunction(()=>location.hash.endsWith('/lesson/central/0')&&document.querySelector('#est-path-body')?.innerText.match(/central idea/i)&&!document.querySelector('.em'));
+        await page.goto(base+'#/est/path/mock-privacy');await waitText(page,'My EST mock and activity data');await page.click('#em-delete');await waitText(page,'cannot be recovered');await page.click('#em-delete-cancel');await page.click('#em-delete');await page.click('#em-delete-confirm');await waitText(page,'records were deleted');assert.equal(await page.$('#em-delete'),null);
         assert.deepEqual(errors,[]);await context.close();console.log(mode+': catalog, print/key, answer/offline/reload, flag, pause, three module transitions, result and lesson navigation passed');
     }
     const teacher=await fixture('teacher',{width:375,height:812});await teacher.page.goto(base+'#/est/path/mock-activity');await waitText(teacher.page,'Synthetic student');await teacher.page.screenshot({path:join(dir,'phone-teacher.png')});assert.deepEqual(teacher.errors,[]);await teacher.context.close();

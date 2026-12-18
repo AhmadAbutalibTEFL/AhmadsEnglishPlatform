@@ -80,7 +80,7 @@
             if (p.length === 1) return { kind: "est" };
             if (p[1] === "path") {
                 var sub = p.slice(2).join("/");
-                if (sub === "" || sub === "about" || sub === "mocks" || sub === "mock-activity" || /^lesson\/[a-z-]+\/[0-4]$/.test(sub) || /^quiz\/(u[2-5][qt]|course)$/.test(sub)) return { kind: "estpath", sub: sub };
+                if (sub === "" || sub === "about" || sub === "mocks" || sub === "mock-activity" || sub === "mock-privacy" || /^lesson\/[a-z-]+\/[0-4]$/.test(sub) || /^quiz\/(u[2-5][qt]|course)$/.test(sub)) return { kind: "estpath", sub: sub };
                 return { kind: "est" };
             }
             var m = /^session-(\d+)$/.exec(p[1] || "");

@@ -3,7 +3,7 @@
     'use strict';
     const names = ['Writing', 'Reading', 'Reading and Writing'];
     const counts = [35, 25, 25];
-    let root, who, home, catalog, attempt, pending, flags, pos, tick, retry, banner, navToken = 0;
+    let root, who, home, catalog, attempt, pending, flags, pos, tick, retry, banner, privacyInfo, navToken = 0;
     let jumpOpen=null;
     let sampled = 0, saving = false, locked = false, sending = false, lastFocusRead = 0;
     const byId = id => document.getElementById(id);
@@ -55,6 +55,9 @@
         try {
             who=await auth(); if(!isActive(token)) return;
             if(!who) return denied();
+            if(mode==='mock-privacy') {
+                const data=await rpc('est_my_data_notice');if(isActive(token))privacy(data);return;
+            }
             if(mode==='mock-activity') {
                 const rows=await rpc('est_teacher_activity'); if (!isActive(token)) return;
                 if(rows===null) return denied('The teacher activity page is not available for this account.');
@@ -92,10 +95,14 @@
         try{const list=await rpc('est_mock_catalog');if(isActive(token)&&Array.isArray(list)){catalog=list;await drawCatalog(token);}}
         catch(_){if(isActive(token))status('Could not refresh the mock list. Try again when connected.');}
     }
-    function instructions(p) {
+    async function instructions(p) {
+        const token=navToken;
+        try {privacyInfo=await rpc('est_my_data_notice');} catch (_) {privacyInfo=null;}
+        if(!isActive(token))return;
+        if(!privacyInfo?.enabled){status('Could not verify the data notice. Try again when connected.');return;}
         show(header('Before you start',p.label,'You will see one module at a time. Select one answer per question.')+
             `<ol class="em-card em-instructions">${names.map((n,i)=>`<li><strong>${esc(n)}</strong> ${counts[i]} questions · 30 minutes</li>`).join('')}</ol>`+
-            '<p>Move between questions and mark anything you want to revisit before the module ends. At zero, the site closes that module. You cannot go back to a closed module.</p><p>Pausing hides the questions and stops the module clock. Closing the tab without pausing does not stop it. Results show test time and total time including pauses. Start online; if the connection drops, reconnect before time runs out to sync your answers.</p><p>Your attempt is saved to your account. When student activity is enabled, the teacher who issued your code can see what you attempted and your recorded time, but not your individual answers.</p>'+live()+
+            '<p>Move between questions and mark anything you want to revisit before the module ends. At zero, the site closes that module. You cannot go back to a closed module.</p><p>Pausing hides the questions and stops the module clock. Closing the tab without pausing does not stop it. Results show test time and total time including pauses. Start online; if the connection drops, reconnect before time runs out to sync your answers.</p>'+noticeHtml(privacyInfo,false)+live()+
             '<div class="em-actions">'+cls('em-begin','Start Module 1')+cls('em-catalog','Back to mocks','em-secondary')+'</div>');
         bind('em-catalog',drawCatalog.bind(null,navToken)); bind('em-begin',async()=>{
             const token=navToken, button=byId('em-begin'); button.disabled=true;
@@ -228,30 +235,60 @@
         if(!button||!window.PMEAccess)return;
         try{if(await auth()&&await rpc('est_teacher_available')&&button.isConnected)button.hidden=false;}catch(_){}
     }
-    // Practice collection is confined to full completed sets, never captures answers or input events server-side.
-    function trackPractice(activity, container) {
-        if (!window.PMEAccess || !container) return ()=>{};
+    function clearDrafts(){
+        if(!who)return;
+        try {for(const k of Object.keys(localStorage))if(k.startsWith('pme-est-mock-v1:'+who+':'))localStorage.removeItem(k);}catch(_){}
+    }
+    function noticeHtml(data, practice) {
+        const months=Number(data.retentionMonths);
+        const keep=months>=1&&months<=12?`${months} ${months===1?'month':'months'}`:"the site's EST retention period";
+        const what=practice?'If you finish this set, the site saves its name, finish time and estimated active time. It does not save your practice answers in this activity record.':'Your account keeps this mock attempt, the answers you need to resume or score it, and your test time and total time.';
+        const see=practice||data.trackedPractice?' The teacher who gave you your code can see which activity you did and the recorded times, not your individual answers.':' Other students cannot see your activity. If teacher activity is enabled later, only new attempts are included.';
+        return `<aside class="em-card em-notice"><h3>What is recorded</h3><p>${esc(what+see)} Records are kept for ${esc(keep)}. You can delete your records early in <a href="account.html#est-data">My access</a>.</p></aside>`;
+    }
+    function privacy(data, ask=false){
+        show(header('My access','My EST mock and activity data','This does not change your EST access code or your regular lesson progress.')+
+            (data?.enabled||data?.hasRecords?noticeHtml(data,false):'<p>There are no timed mock or activity records to show.</p>')+
+            (ask?'<p><strong>Delete your EST mock attempts and activity records?</strong> Scores, drafts and times cannot be recovered from the site.</p>':'')+live()+'<div class="em-actions">'+
+            (ask?cls('em-delete-confirm','Yes, delete my records')+cls('em-delete-cancel','Keep my records','em-secondary'):(data?.hasRecords?cls('em-delete','Delete my records','em-secondary'):''))+
+            '<a class="em-button em-secondary" href="account.html">Back to My access</a></div>');
+        bind('em-delete',()=>privacy(data,true));bind('em-delete-cancel',()=>privacy(data,false));
+        bind('em-delete-confirm',async()=>{
+            const t=navToken,button=byId('em-delete-confirm');button.disabled=true;
+            try{await rpc('est_delete_my_activity');if(!isActive(t))return;clearDrafts();banner='Your EST mock and activity records were deleted.';privacy({...data,hasRecords:false});}
+            catch(_){if(isActive(t)){button.disabled=false;status('Could not confirm deletion. Try again when connected.');}}
+        });focusHead();
+    }
+    // Ask before measuring, and only when the account and its issuer are configured for it.
+    function startPractice(activity, container, start){
+        const noTrack=()=>{};
+        if(!window.PMEAccess||!container){start(noTrack);return;}
         const route=location.hash;
-        let total=0,last=0,input=0,timer,done=false, enabled=false;
+        const stillHere=()=>container.isConnected&&container.offsetParent!==null&&location.hash===route;
+        auth().then(id=>id?rpc('est_my_data_notice'):null).then(data=>{
+            if(!stillHere())return;
+            if(!data?.trackedPractice){start(noTrack);return;}
+            container.innerHTML='<main class="em">'+noticeHtml(data,true)+'<div class="em-actions">'+cls('em-practice-start','Start practice')+'</div></main>';
+            const button=container.querySelector('#em-practice-start');button.onclick=()=>{button.disabled=true;start(trackPractice(activity,container,route));};
+        }).catch(()=>{if(stillHere())start(noTrack);});
+    }
+    function trackPractice(activity, container, route) {
+        let total=0,last=performance.now(),input=last,timer,done=false;
         const events=['pointerdown','keydown','touchstart','scroll'];
         const active=()=>{input=performance.now();};
         const sample=()=>{const now=performance.now();if(!document.hidden&&document.hasFocus()&&now-input<90000) total+=Math.min(5000,now-last);last=now;};
         const stop=()=>{clearInterval(timer);for(const e of events)container.removeEventListener(e,active,true);};
-        auth().then(who=>who?rpc('est_practice_available'):false).then(allowed=>{
-            if(!allowed||done||location.hash!==route||!container.isConnected)return;
-            enabled=true;last=input=performance.now();
-            for(const e of events)container.addEventListener(e,active,{capture:true,passive:true});
-            timer=setInterval(()=>{if(container.isConnected&&container.offsetParent!==null&&location.hash===route)sample();else stop();},3000);
-        }).catch(()=>{});
-        return ()=>{if(done)return;done=true;if(!enabled)return;sample();stop();
+        for(const e of events)container.addEventListener(e,active,{capture:true,passive:true});
+        timer=setInterval(()=>{if(container.isConnected&&container.offsetParent!==null&&location.hash===route)sample();else stop();},3000);
+        return ()=>{if(done)return;done=true;sample();stop();
             try{const id=crypto.randomUUID();rpc('est_record_practice_completion',{p_event:id,p_activity:activity,p_seconds:Math.min(7200,Math.floor(total/1000))}).catch(()=>{});}catch(_){}
         };
     }
     addEventListener('online',()=>{if(root?.isConnected&&attempt?.phase==='running')send(locked?'read':'save');});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&root?.isConnected&&attempt?.phase==='running'&&performance.now()-lastFocusRead>1600){lastFocusRead=performance.now();send(Object.keys(pending).length&&!locked?'save':'read');}});
     if(window.PMEAccess?.sb?.auth?.onAuthStateChange)window.PMEAccess.sb.auth.onAuthStateChange(evt=>{if(evt==='SIGNED_OUT'){
-        if(who)try{for(const k of Object.keys(localStorage))if(k.startsWith('pme-est-mock-v1:'+who+':'))localStorage.removeItem(k);}catch(_){}
+        clearDrafts();
         if(root){changedScreen();window.showESTPath();}who=null;
     }});
-    window.ESTMocks={enter,attach,attachTeacher,unmount:changedScreen,trackPractice};
+    window.ESTMocks={enter,attach,attachTeacher,unmount:changedScreen,startPractice};
 })();

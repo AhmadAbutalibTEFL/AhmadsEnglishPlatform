@@ -417,7 +417,7 @@
     function startPractice(id) {
         var l = D.lessons[id], N = Math.min(4, l.bank.length), ids = pickFrom(id, N), idx = 0, firstTry = 0, results = [];
         var root = $("#ep-practice");
-        var trackDone = window.ESTMocks ? window.ESTMocks.trackPractice("lesson:" + id, root) : function () {};
+        var trackDone = function () {};
         function bar() {
             var h = '<div class="ep-dots" aria-label="Progress">';
             ids.forEach(function (_, i) { h += '<span class="' + (i < results.length ? (results[i] ? "ok" : "miss") : i === idx ? "cur" : "") + '"></span>'; });
@@ -490,7 +490,8 @@
             $("#ep-tomap").onclick = goHome;
             $("#ep-toquiz").onclick = function () { startQuiz("u" + l.unit + "q"); };
         }
-        show();
+        if (window.ESTMocks) window.ESTMocks.startPractice("lesson:" + id, root, function (finish) { trackDone = finish; show(); });
+        else show();
     }
 
     /* ---------- Quiz: new random questions every time ---------- */
@@ -514,7 +515,7 @@
         Object.keys(counts).forEach(function (s) { pickFrom(s, Math.min(counts[s], bankOf(s).length)).forEach(function (id) { items.push(view(id)); }); });
         items = shuffle(items);
         var ans = [], idx = 0, N = items.length;
-        var trackDone = window.ESTMocks ? window.ESTMocks.trackPractice("quiz:" + cfg.kind, body()) : function () {};
+        var trackDone = function () {};
         function draw() {
             var v = items[idx], q = v.q;
             var h = top(cfg.title, "Question " + (idx + 1) + " of " + N, "ep-qhome") + '<div class="ep-bar ep-thin"><i style="width:' + (100 * idx / N) + '%"></i></div><main class="ep-main ep-in">';
@@ -556,7 +557,8 @@
             if (score >= 0.8 * N) burst(30);
             $("#ep-qhome").onclick = goHome; $("#ep-qmap").onclick = goHome; $("#ep-qagain").onclick = function () { startQuiz(cfg.kind); };
         }
-        draw();
+        if (window.ESTMocks) window.ESTMocks.startPractice("quiz:" + cfg.kind, body(), function (finish) { trackDone = finish; draw(); });
+        else draw();
     }
 
     /* ---------- Entry ---------- */
@@ -569,7 +571,7 @@
     window.estPathRestore = function (sub) {
         showScreen();
         var m;
-        if ((sub === "mocks" || sub === "mock-activity") && window.ESTMocks) window.ESTMocks.enter(body(), sub, true);
+        if ((sub === "mocks" || sub === "mock-activity" || sub === "mock-privacy") && window.ESTMocks) window.ESTMocks.enter(body(), sub, true);
         else if (sub === "about") renderAbout();
         else if ((m = /^lesson\/([a-z-]+)\/([0-4])$/.exec(sub || "")) && D.lessons[m[1]]) openLesson(m[1], +m[2]);
         else if ((m = /^quiz\/(u[2-5][qt]|course)$/.exec(sub || ""))) startQuiz(m[1]);

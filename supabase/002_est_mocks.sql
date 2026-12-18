@@ -5,7 +5,10 @@ create table public.est_mock_config (
     singleton boolean primary key default true check (singleton),
     enabled boolean not null default false,
     teacher_activity_enabled boolean not null default false,
+    retention_months smallint not null default 6 check (retention_months between 1 and 12),
+    retention_job_ready boolean not null default false,
     activity_owner uuid references auth.users(id) on delete set null,
+    check (not enabled or retention_job_ready),
     check (not teacher_activity_enabled or (enabled and activity_owner is not null))
 );
 insert into public.est_mock_config default values;
@@ -207,7 +210,7 @@ begin
     then raise exception 'mock_not_ready'; end if;
   -- Uniqueness makes concurrent clicks idempotent while the attempt is open.
   insert into public.est_mock_attempts(student_id,issued_by,paper_id,started_at,module_started_at,phase)
-  values (auth.uid(),public.est_mock_code_issuer(),p_paper,clock_timestamp(),clock_timestamp(),'running')
+  values (auth.uid(),case when public.est_practice_available() then public.est_mock_code_issuer() end,p_paper,clock_timestamp(),clock_timestamp(),'running')
   on conflict (student_id,paper_id) where phase<>'submitted' do nothing returning * into a;
   if not found then select * into a from public.est_mock_attempts where student_id=auth.uid() and paper_id=p_paper and phase<>'submitted'; end if;
   return public.est_mock_step(a.id);
@@ -243,6 +246,50 @@ begin
       ) q order by event_at desc limit 200
     ) s);
 end $$;
+
+-- Read just enough to show the account owner's notice and deletion controls, even
+-- after an EST code expires. Nothing about another user is returned.
+create function public.est_my_data_notice() returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare me uuid:=auth.uid();
+begin
+  if me is null then return null; end if;
+  return (select jsonb_build_object('retentionMonths',c.retention_months,
+     'hasRecords',exists(select 1 from public.est_mock_attempts a where a.student_id=me)
+                or exists(select 1 from public.est_practice_completions e where e.student_id=me),
+     'enabled',c.enabled,'trackedPractice',public.est_practice_available())
+    from public.est_mock_config c);
+end $$;
+
+-- Students remove only their own EST attempt/practice rows, not their access code,
+-- account, or lesson progress. This remains callable after access is revoked.
+create function public.est_delete_my_activity() returns jsonb language plpgsql security definer set search_path='' as $$
+declare me uuid:=auth.uid(); attempts integer; practice integer;
+begin
+  if me is null then raise exception 'sign_in_required'; end if;
+  delete from public.est_mock_attempts where student_id=me;
+  get diagnostics attempts=row_count;
+  delete from public.est_practice_completions where student_id=me;
+  get diagnostics practice=row_count;
+  return jsonb_build_object('attempts',attempts,'practice',practice);
+end $$;
+
+-- Run as the database owner from the reviewed retention job. Not a client RPC.
+-- The production job is registered and verified separately before any collection.
+create function public.est_purge_expired_activity() returns jsonb language plpgsql security definer set search_path='' as $$
+declare cutoff timestamptz; attempts integer; practice integer;
+begin
+  select statement_timestamp()-make_interval(months=>c.retention_months::int) into cutoff from public.est_mock_config c;
+  if cutoff is null then raise exception 'retention_not_configured'; end if;
+  delete from public.est_mock_attempts where started_at<cutoff;
+  get diagnostics attempts=row_count;
+  delete from public.est_practice_completions where finished_at<cutoff;
+  get diagnostics practice=row_count;
+  return jsonb_build_object('attempts',attempts,'practice',practice);
+end $$;
+create index est_mock_retention on public.est_mock_attempts(started_at);
+create index est_practice_retention on public.est_practice_completions(finished_at);
+revoke all on function public.est_purge_expired_activity(),public.est_my_data_notice(),public.est_delete_my_activity() from public,anon,authenticated;
+grant execute on function public.est_my_data_notice(),public.est_delete_my_activity() to authenticated;
 
 revoke all on function public.est_mock_access(),public.est_mock_code_issuer(),public.est_mock_catalog(),public.est_mock_available(),public.est_teacher_available(),public.est_practice_available(),public.est_mock_print_key(text),public.est_mock_view(public.est_mock_attempts,timestamptz),public.est_mock_start(text),public.est_mock_step(uuid,text,integer,jsonb),public.est_record_practice_completion(uuid,text,integer),public.est_teacher_activity() from public,anon,authenticated;
 grant execute on function public.est_mock_available() to anon,authenticated;
