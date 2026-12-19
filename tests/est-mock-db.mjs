@@ -16,6 +16,7 @@ create table public.profiles(id uuid primary key,full_name text);
 create function public.has_course_access(crs text) returns boolean language sql stable as $$select exists(select 1 from public.course_access where course=crs and user_id=auth.uid() and revoked_at is null and (expires_at is null or expires_at>now()))$$;
 `);
 await db.exec(sql);
+await db.exec(await readFile(new URL('../supabase/003_est_mock_pilot_gate.sql',import.meta.url),'utf8'));
 await assert.rejects(db.exec('update public.est_mock_config set enabled=true'),/violates check constraint/);
 const A='00000000-0000-4000-8000-000000000001',B='00000000-0000-4000-8000-000000000002',T='00000000-0000-4000-8000-000000000003',U='00000000-0000-4000-8000-000000000004',X='00000000-0000-4000-8000-000000000005',E='00000000-0000-4000-8000-000000000006';
 const C1='00000000-0000-4000-8000-000000000011',C2='00000000-0000-4000-8000-000000000012';
@@ -62,6 +63,13 @@ await assert.rejects(value('select public.est_mock_start($1) as r',[paper]),/est
 await owner();await db.query('update public.est_mock_config set enabled=true,activity_owner=$1,retention_job_ready=true',[T]);
 await ctx('', 'anon');await assert.rejects(value('select public.est_mock_catalog() as r'),/permission denied/);
 for(const uid of [X,E]){await ctx(uid);assert.equal(await value('select public.est_mock_catalog() as r'),null);assert.equal(await value('select public.est_mock_print_key($1) as r',[paper]),null);}
+await owner();await db.query("update public.est_mock_config set pilot_student=$1,pilot_until=now()+interval '15 minutes'",[A]);
+await ctx('', 'anon');assert.equal(await value('select public.est_mock_available() as r'),false);
+await ctx(B);assert.equal(await value('select public.est_mock_available() as r'),false);assert.equal(await value('select public.est_mock_catalog() as r'),null);
+await ctx(A);assert.equal(await value('select public.est_mock_available() as r'),true);
+await owner();await db.exec("update public.est_mock_config set pilot_until=now()-interval '1 second'");
+await ctx(A);assert.equal(await value('select public.est_mock_available() as r'),false);assert.equal(await value('select public.est_mock_catalog() as r'),null);
+await owner();await db.exec('update public.est_mock_config set pilot_until=null,pilot_student=null');
 await ctx(A);assert.equal((await value('select public.est_mock_catalog() as r'))[0].paperLink,link);
 assert.equal(await value('select public.est_mock_print_key($1) as r',[paper]),link);
 let a=await value('select public.est_mock_start($1) as r',[paper]);
