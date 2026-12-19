@@ -24,6 +24,7 @@
     <div class="acc-row"><button class="acc-btn" id="redeem">Unlock</button></div>
     <div class="acc-msg" id="msg" role="status"></div>
     <p class="acc-muted">Each code works once and stays tied to this Google account.</p></div>
+  <p id="est-data" hidden><a href="./#/est/path/mock-privacy">Manage my EST mock and activity data</a></p>
   <div class="acc-row"><button class="acc-btn ghost small" id="signout">Sign out</button> <a id="adminlink" href="admin.html" hidden>Admin</a> <a href="./" style="color:var(--t40);font-weight:600;text-decoration:none">Back to courses</a></div>
 </div>
 </div>
@@ -66,6 +67,7 @@
   }
   $("retry").onclick=load;
   await load();
+  A.sb.rpc("est_my_data_notice").then(function(r){if(!r.error&&r.data&&(r.data.enabled||r.data.hasRecords))$("est-data").hidden=false;}).catch(function(){});
   var ad=await A.sb.rpc("is_admin");if(ad.data===true)$("adminlink").hidden=false;
   $("redeem").onclick=async function(){
     var m=$("msg");m.className="acc-msg";A.setText(m,"");
