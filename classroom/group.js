@@ -1,4 +1,4 @@
-/* Pilot-only transport. No shared editing by pupils. The 1:1 flow never uses this transport. */
+/* Private classroom transport. Legacy booking URLs use it only for the enabled pilot teacher. */
 (function(){
   'use strict';
   const db='https://crtxvqamgksiigfpmxvg.supabase.co', key='sb_publishable_yzbx9HqvX-fodzJYbVZLnQ_sx8MS_lf';
@@ -10,10 +10,16 @@
   const store=(type,k,v)=>{try{if(v===undefined)return window[type].getItem(k);if(v===null)window[type].removeItem(k);else window[type].setItem(k,v);}catch{}return null};
   const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
   function init(q,bridge,oneToOne){
-    if(oneToOne||!window.supabase)return false;
+    const booked=!!oneToOne&&/^[0-9a-f]{32}$/i.test(oneToOne.code);
+    if((oneToOne&&!booked)||!window.supabase)return false;
+    const bookedId=booked?oneToOne.code.toLowerCase().replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5'):null;
     const ss=window.supabase.createClient(db,key);
     const hash=location.hash.slice(1),isGroup=q.has('group');
-    let id=q.get('group'),teacher=q.get('host')==='1',invite='',device='',invites=[],state=null,ended=false;
+    let id=bookedId||q.get('group'),teacher=booked?oneToOne.role==='teacher':q.get('host')==='1',invite='',device='',invites=[],shared='',state=null,ended=false;
+    let lessonClockStarted=false;
+    let managed=booked||q.get('join')==='1', isBooking=booked, doorControl, doorSelect, doorNotice, doorQueue, extraSeats, extraLabel, noticeSeen=new Set();
+    let entry,entryMsg,entryForm,entryName,entryButton, entryTimer, entryBusy=false, submitted=false, autoJoin=false;
+    let layoutBar, layoutStage, layout='sidebar', pinned='', speaker='', nextSpeaker='', speakerTimer, promoted=false;
     let busy=false,timer=0,queue=[],hand=false,call=null,connecting=false,offset=0,flaky=false,connected=false;
     let groupPanel,roster,status,clock,joinVideo,startVideo,courseBtn,inviteBtn,micBtn,camBtn,handBtn,finishBtn;
     let mediaStatus, leaveVideo, audioButton, screen, screenVideo, screenSound, shareBtn, shareStop, shareAudio, shareAudioLabel, shareLabel;
@@ -28,25 +34,26 @@
     const hostKey=()=>`cr.group.host.${id}`;
     async function request(action,extra={}){
       let token=key;
-      if(teacher||action==='create'||action==='enabled'){
+      if(action!=='booking-route'&&(teacher||action==='create'||action==='enabled')){
         const {data}=await ss.auth.getSession();token=data?.session?.access_token;
         if(!token)throw Object.assign(new Error('Sign in on PassMyEnglish first.'),{status:401});
       }
-      const r=await fetch(db+'/functions/v1/group-classroom',{method:'POST',headers:{Authorization:'Bearer '+token,apikey:key,'Content-Type':'application/json'},body:JSON.stringify({action,id,mode:teacher?'teacher':'student',...(!teacher&&{invite,device}),...extra}),signal:AbortSignal.timeout(12000)});
+      const r=await fetch(db+'/functions/v1/group-classroom',{method:'POST',headers:{Authorization:'Bearer '+token,apikey:key,'Content-Type':'application/json'},body:JSON.stringify({action,id,mode:teacher?'teacher':'student',...(!teacher&&{invite,device,booking:isBooking}),...extra}),signal:AbortSignal.timeout(12000)});
       const text=await r.text();let d;try{d=JSON.parse(text);}catch{d={error:'Group classrooms are not available yet.'};}
-      if(!r.ok)throw Object.assign(new Error(d.error||'The classroom cannot connect.'),{status:r.status});return d;
+      if(!r.ok)throw Object.assign(new Error(d.error||'The classroom cannot connect.'),{status:r.status,notDeployed:r.status===404&&d.code==='NOT_FOUND'});return d;
     }
     function msg(s){if(status)status.textContent=s;}
     function activate(){
       bridge.activate({enqueue,finish},teacher);
       $('#shareBtn').hidden=true;$('#bgBtn').hidden=true;$('#fsHint').hidden=true;
       $('#penBtn').hidden=!teacher;$('#cam').hidden=true;$('#mic').hidden=true;
+      if(managed)document.body.classList.add('group-managed');
       groupPanel=mk('section','','group-panel');groupPanel.setAttribute('aria-label','Group classroom');
-      const panelTitle=mk('div','GROUP CLASSROOM','group-panel-title');groupPanel.append(panelTitle);
+      const panelTitle=mk('div',managed?'CLASSROOM':'GROUP CLASSROOM','group-panel-title');groupPanel.append(panelTitle);
       const line=mk('div','','group-heading');status=mk('span','Connecting…','group-status');status.setAttribute('role','status');clock=mk('span','','group-clock');
       line.append(status,clock);groupPanel.append(line);
       const controls=mk('div','','group-controls');
-      if(teacher){inviteBtn=button('Invites',()=>inviteDialog());courseBtn=button('Open EST lesson',()=>enqueue({t:'board',board:state?.board==='est'?'slides':'est'}));startVideo=button('Start group call',startCall);controls.append(inviteBtn,courseBtn,startVideo);}
+      if(teacher){inviteBtn=button(managed?'Share link':'Invites',()=>inviteDialog());courseBtn=button('Open EST lesson',()=>enqueue({t:'board',board:state?.board==='est'?'slides':'est'}));startVideo=button(managed?'Start call':'Start group call',startCall);controls.append(inviteBtn,courseBtn,startVideo);}
       else{handBtn=button('Raise hand',()=>{hand=!hand;handBtn.setAttribute('aria-pressed',String(hand));handBtn.textContent=hand?'Lower hand':'Raise hand';enqueue({t:'hand',on:hand})});handBtn.setAttribute('aria-pressed','false');controls.append(handBtn);}
       joinVideo=button('Join call',joinCall);
       micBtn=button('Unmute',()=>changeDevice('audio'));
@@ -79,10 +86,11 @@
       const send=mk('button','Send','group-button');send.type='submit';chatForm.append(chatInput,send);chat.append(chatList,chatForm);
       chatForm.onsubmit=e=>{e.preventDefault();const text=chatInput.value.trim();if(text&&sendSocial('chat',text))chatInput.value='';};
       controls.append(chatToggle,reactToggle);
-      finishBtn=button(teacher?'End group lesson':'Leave group lesson',finish);
+      finishBtn=button(managed?(teacher?'End meeting':'Leave meeting'):(teacher?'End group lesson':'Leave group lesson'),finish);
       [joinVideo,micBtn,camBtn,shareBtn,audioButton,leaveVideo].filter(Boolean).forEach(b=>{b.hidden=true;controls.append(b)});
       controls.append(finishBtn);groupPanel.append(controls);
       groupPanel.append(...[shareAudioLabel,backgroundLabel].filter(Boolean),reactionBar,chat);
+      if(managed&&teacher)mountDoor();
       mediaStatus=mk('p','','group-media-status');mediaStatus.setAttribute('role','status');mediaStatus.hidden=true;groupPanel.append(mediaStatus);
       screen=mk('section','','group-screen');screen.hidden=true;screen.setAttribute('aria-label','Shared screen');
       const screenMedia=mk('div','','group-screen-media');
@@ -105,21 +113,32 @@
       }
       screen.append(shareBar);$('#slidebody').append(screen);
       roster=mk('div','','group-roster');groupPanel.append(roster);$('.side').append(groupPanel);
+      if(managed){
+        layoutStage=mk('section','','group-layout-stage');layoutStage.hidden=true;layoutStage.setAttribute('aria-label','Participant stage');$('#slidebody').append(layoutStage);
+        layoutBar=mk('div','','group-controls group-layout-picker');layoutBar.setAttribute('aria-label','Your call layout');
+        for(const [key,label] of [['sidebar','Sidebar'],['speaker','Speaker'],['gallery','Gallery']]){const b=button(label,()=>{layout=key;syncLayout();});b.dataset.layout=key;layoutBar.append(b);}
+        groupPanel.insertBefore(layoutBar,roster);
+      }
       if(!teacher){$('#stage').inert=true;$('#widgets').inert=true;$('#overlays').inert=true;$('.nav').inert=true;$('#lessonBtn').disabled=true;}
       window.CR_GROUP_COURSE?.mount(teacher,enqueue);
       setInterval(tickClock,1000);
     }
     function render(s,force){
-      state=s;offset=s.now-Date.now();bridge.receive(s,!!force);
+      state=s;isBooking=!!s.booking||booked;offset=s.now-Date.now();
+      if(isBooking&&!lessonClockStarted){lessonClockStarted=true;window.CRLESSON?.start(teacher?'teacher':'student',id.replaceAll('-',''),null);}
+      const drawing=!!s.oneToOneDrawing;
+      if(managed){document.body.classList.toggle('group-book-drawing',drawing);if(!teacher||!drawing)CR.setStudentDraw(!!s.studentDraw);}
+      bridge.receive(s,!!force);
       document.body.classList.toggle('group-est-open',s.board==='est');
       window.CR_GROUP_COURSE?.render(s,flaky);
       const peers=s.seats.filter(p=>p.online).length;
-      msg(teacher ? (peers?`${peers} of ${s.seats.length} students connected`:'Waiting for students') : s.teacherOnline?'Teacher connected':'Teacher reconnecting…');
+      msg(teacher ? (peers?`${peers} of ${s.door?.capacity??s.seats.length} students connected`:'Waiting for students') : s.teacherOnline?'Teacher connected':'Teacher reconnecting…');
       if(teacher){courseBtn.textContent=s.board==='est'?'Back to slides':'Open EST lesson';startVideo.hidden=s.video||!s.videoEnabled;startVideo.disabled=!peers||startingMedia;}else{hand=!!s.seats.find(x=>x.id===s.you)?.hand;handBtn.setAttribute('aria-pressed',String(hand));handBtn.textContent=hand?'Lower hand':'Raise hand';}
-      updateRoster(s);
+      updateRoster(s);if(s.door&&teacher)renderDoor(s.door);
       if(!s.mediaEnabled&&(call||connecting))dropVideo('The call is unavailable. The lesson stays open.');
       drawVideo();mediaControls();tickClock();
       if(s.ended)close('Group lesson ended.');
+      if(managed&&autoJoin&&s.video&&!connected&&!connecting){autoJoin=false;joinCall();}
     }
     function updateRoster(s){
       const list=[{id:'teacher',num:0,online:s.teacherOnline},...s.seats];
@@ -127,17 +146,78 @@
         let box=tiles.get(p.id);
         if(!box){
           box=mk('div','','group-person');box.append(mk('div','','group-preview'),mk('span','','group-person-label'));
+          if(managed){const pin=button('Pin',()=>{pinned=pinned===p.id?'':p.id;if(pinned)layout='speaker';syncLayout();});pin.classList.add('group-pin');box.append(pin);}
           if(teacher&&p.num){const lower=button('Lower hand',()=>enqueue({t:'lower-hand',seat:p.id}));lower.classList.add('group-lower-hand');lower.setAttribute('aria-label','Lower Student '+p.num+' hand');lower.hidden=true;box.append(lower);}
           roster.append(box);tiles.set(p.id,box);
         }
         const lower=box.querySelector('.group-lower-hand');if(lower)lower.hidden=!p.hand;
-        box.querySelector('.group-person-label').textContent=`${p.num?'Student '+p.num:'Teacher'}${p.id===s.you?' (you)':''}${p.hand?' · Hand up':''}${p.online?'':' · Away'}`;
-        box.classList.toggle('group-online',p.online);
+        box.querySelector('.group-person-label').textContent=`${p.num?(p.name||'Student '+p.num):'Teacher'}${p.id===s.you?' (you)':''}${p.hand?' · Hand up':''}${p.online?'':' · Away'}`;
+        box.dataset.person=p.name||(p.num?'Student '+p.num:'Teacher');box.classList.toggle('group-online',p.online);
       }
+    }
+    function mountDoor(){
+      doorControl=mk('section','','group-door');const top=mk('div','','group-controls');
+      const label=mk('label','Meeting door ');doorSelect=mk('select');
+      for(const [id,text] of [['open','Open'],['waiting','Waiting room'],['closed','Closed']]){const option=mk('option',text);option.value=id;doorSelect.append(option);}
+      label.append(doorSelect);top.append(label);doorControl.append(top);
+      extraLabel=mk('label','','group-option');extraSeats=mk('input');extraSeats.type='checkbox';extraLabel.append(extraSeats,mk('span','Allow more students'));extraLabel.hidden=true;doorControl.append(extraLabel);
+      extraSeats.onchange=async()=>{extraSeats.disabled=true;try{await request('seats',{expand:extraSeats.checked});}catch(e){CR.toast(e.message);}finally{extraSeats.disabled=false;poll();}};
+      doorNotice=mk('div','','group-door-notice');doorNotice.setAttribute('role','status');doorControl.append(doorNotice);
+      doorQueue=mk('ul','','group-door-queue');doorControl.append(doorQueue); groupPanel.append(doorControl);
+      doorSelect.onchange=async()=>{doorSelect.disabled=true;try{await request('door',{door:doorSelect.value});}catch(e){CR.toast(e.message);}finally{doorSelect.disabled=false;poll();}};
+    }
+    function renderDoor(d){
+      if(!doorControl)return;
+      if(!doorSelect.disabled)doorSelect.value=d.mode;
+      extraLabel.hidden=!isBooking;extraSeats.checked=d.capacity>1;extraSeats.disabled=!!d.frozen;
+      const pending=d.pending||[], open=d.mode==='waiting';
+      doorNotice.textContent=open?(pending.length?`${pending.length} waiting to join`:'Nobody is waiting'):(d.mode==='closed'?(d.closing?'Closing · blocking new joins while existing join passes expire':'New joins are blocked'):'Anyone with your link can request a seat');
+      if(open){
+        const ids=new Set(pending.map(x=>x.id));
+        for(const x of pending)if(!noticeSeen.has(x.id)){noticeSeen.add(x.id);CR.toast(`${x.name} is waiting to join`);}
+        for(const li of doorQueue.children)if(!ids.has(li.dataset.id))li.remove();
+        for(const x of pending)if(!Array.from(doorQueue.children).some(li=>li.dataset.id===x.id)){
+          const li=mk('li','','group-controls');li.dataset.id=x.id;li.append(mk('span',`${x.name} · guest name`));
+          for(const [allow,label] of [[true,'Admit'],[false,'Decline']]){
+            const b=button(label,async()=>{for(const el of li.querySelectorAll('button'))el.disabled=true;
+              try{await request('decide',{requestId:x.id,admit:allow});li.remove();}catch(e){CR.toast(e.message);for(const el of li.querySelectorAll('button'))el.disabled=false;}finally{poll();}
+            });b.setAttribute('aria-label',`${label} ${x.name}`);li.append(b);
+          }
+          doorQueue.append(li);
+        }
+      }else doorQueue.replaceChildren();
+      doorQueue.hidden=!open||!pending.length;
+    }
+    function syncLayout(){
+      if(!layoutBar)return;
+      layoutBar.hidden=!connected;
+      for(const b of layoutBar.children)b.setAttribute('aria-pressed',String(b.dataset.layout===layout));
+      const stageOn=connected&&layout!=='sidebar'&&screen.hidden;
+      $('#stage').inert=stageOn||(!teacher&&!state?.studentDraw);
+      document.body.classList.toggle('group-layout-on',stageOn);
+      if(stageOn&&roster.parentNode!==layoutStage)layoutStage.append(roster);
+      else if(!stageOn&&roster.parentNode!==groupPanel)groupPanel.append(roster);
+      layoutStage.hidden=!stageOn;
+      roster.dataset.layout=stageOn?layout:'sidebar';
+      const focus=pinned||speaker||'teacher';
+      for(const [id,box] of tiles){
+        box.classList.toggle('group-speaking',connected&&id===speaker);
+        box.classList.toggle('group-focused',id===focus&&stageOn&&layout==='speaker');
+        const pin=box.querySelector('.group-pin');pin.hidden=!connected;
+        pin.textContent=id===pinned?'Unpin':'Pin';pin.setAttribute('aria-label',`${pin.textContent} ${box.dataset.person}`);pin.setAttribute('aria-pressed',String(id===pinned));
+      }
+    }
+    function selectSpeaker(event){
+      const p=Object.values(call?.participants()||{}).find(x=>x.session_id===event?.activeSpeaker?.peerId);
+      const uid=p?.user_id===state?.videoTeacherId?'teacher':p?.user_id;
+      if(!uid||!tiles.has(uid)||uid===nextSpeaker)return;
+      nextSpeaker=uid;clearTimeout(speakerTimer);
+      speakerTimer=setTimeout(()=>{speaker=nextSpeaker;syncLayout();},uid==='teacher'?600:850);
     }
     function tickClock(){if(!clock||!state)return;const left=Math.max(0,Math.ceil((state.expires-Date.now()-offset)/1000));clock.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left`;if(left===0&&!ended)close('Group lesson ended.');}
     function enqueue(event){
-      if(ended||(!teacher&&event.t!=='hand'))return;
+      if(ended||(!teacher&&event.t!=='hand'&&!(state?.studentDraw&&event.t==='ann')))return;
+      if(event.t==='misc'&&!state?.oneToOneDrawing)return;
       if(event.t==='p'&&event.e==='pointermove'&&!event.d)return;
       if(event.t==='s'||event.t==='ann'||event.t==='est-scroll'){const i=queue.findLastIndex(x=>x.t===event.t&&x.key===event.key);if(i>=0)queue.splice(i,1)}
       if(event.t==='p'&&event.e==='pointermove'&&queue.at(-1)?.e==='pointermove')queue.pop();
@@ -160,6 +240,17 @@
     }
     function inviteDialog(){
       if(!teacher)return;
+      if(managed){
+        const root=CR.openModal('<h2>Share meeting link <button type="button" aria-label="Close">✕</button></h2><div class="livebox" id="groupLinks"></div>');
+        root.querySelector('h2 button').onclick=CR.closeModal2;const list=root.querySelector('#groupLinks'),url=new URL(location.pathname,location.origin);
+        if(isBooking){url.searchParams.set('room',id.replaceAll('-',''));url.searchParams.set('role','student');}
+        else if(shared){url.searchParams.set('group',id);url.searchParams.set('join','1');url.hash=shared;}
+        else {list.append(mk('p','This meeting link stays in the tab that created it. Share it from that tab.'));return;}
+        const field=mk('input');field.readOnly=true;field.value=url.href;field.setAttribute('aria-label','Meeting link');
+        list.append(mk('p','Send this one link to the students. Your meeting door controls who enters.'),field,button('Copy link',async()=>{try{await navigator.clipboard.writeText(field.value);CR.toast('Link copied');}catch{field.focus();field.select();}}));
+        if(navigator.share)list.append(button('Share…',()=>navigator.share({title:'Join my English class',url:field.value}).catch(()=>{})));
+        return;
+      }
       const root=CR.openModal('<h2>Private group invites <button type="button" aria-label="Close">✕</button></h2><div class="livebox" id="groupLinks"></div>');
       root.querySelector('h2 button').onclick=CR.closeModal2;const list=root.querySelector('#groupLinks');
       list.append(mk('small','Send one link to each student. Each link is for one browser and expires when the lesson ends.'));
@@ -170,7 +261,7 @@
     }
     // Same-call chat/reactions only. No messages enter the saved board or group database.
     function showSocial(who,kind,value,mine=false){
-      const seat=state?.seats.find(x=>x.id===who),name=mine?'You':who==='teacher'?'Teacher':seat?'Student '+seat.num:'';
+      const seat=state?.seats.find(x=>x.id===who),name=mine?'You':who==='teacher'?'Teacher':seat?(seat.name||'Student '+seat.num):'';
       if(!name)return;
       if(kind==='react'){CR.toast(name+' '+reactions[value][0]);return;}
       const row=mk('p','','group-chat-item');row.append(mk('b',name+': '),document.createTextNode(value));chatList.append(row);
@@ -265,7 +356,7 @@
       shareLabel.textContent=(teacher?'You are sharing your screen':'Teacher is sharing their screen')+(hasSound?' · Shared sound':'');
       screen.hidden=!active;
       if(active)fitInk();else if(teacher&&inkOn){inkOn=false;syncInkControls();}
-      document.body.classList.toggle('group-screen-live',!!active);
+      document.body.classList.toggle('group-screen-live',!!active);syncLayout();
     }
     function fitInk(){
       if(!screenInk||!screenVideo.videoWidth||!screenVideo.videoHeight)return;
@@ -340,6 +431,9 @@
         if(a){let el=audio.get(uid);if(!el){el=mk('audio');el.autoplay=true;el.hidden=true;groupPanel.append(el);audio.set(uid,el);}if(el.srcObject?.getTracks()[0]!==a){el.srcObject=new MediaStream([a]);el.play().catch(()=>{if(audio.get(uid)===el&&connected){blockedAudio=true;mediaControls();}});}}
         else if(audio.has(uid))clearAudio(uid);
       });
+      if(managed&&!promoted&&[...active].filter(id=>id!=='teacher').length>=2){promoted=true;groupPanel.querySelector('.group-panel-title').textContent='GROUP CALL';groupPanel.classList.add('group-promoted');}
+      if(speaker&&!active.has(speaker)){speaker='';nextSpeaker='';clearTimeout(speakerTimer);}
+      if(!active.has(pinned))pinned='';
       for(const [uid,box] of tiles)if(!active.has(uid)){const v=box.querySelector('video');if(v){v.srcObject=null;v.remove();}}
       for(const uid of audio.keys())if(!active.has(uid))clearAudio(uid);
       drawScreen();mediaControls();
@@ -355,6 +449,7 @@
         const c=window.DailyIframe.createCallObject({subscribeToTracksAutomatically:true});call=c;
         const current=()=>c===call&&!ended;
         ['participant-joined','participant-updated','participant-left','track-started','track-stopped'].forEach(e=>c.on(e,()=>{if(current())drawVideo();}));
+        if(managed)c.on('active-speaker-change',e=>{if(current())selectSpeaker(e);});
         c.on('left-meeting',()=>{if(current())dropVideo('Call disconnected. Rejoin when ready.');});
         c.on('error',()=>{if(current())dropVideo('Call disconnected. Rejoin when ready.');});
         c.on('camera-error',()=>{if(current())mediaMsg('Check your browser’s camera or microphone permission.');});
@@ -380,6 +475,7 @@
       finally{if(generation===callGeneration){connecting=false;mediaControls();}}
     }
     function dropVideo(message){
+      clearTimeout(speakerTimer);speaker=nextSpeaker='';
       const old=call;call=null;connected=false;connecting=false;callGeneration++;mediaInterrupted=false;blockedAudio=false;
       stopShare();for(const uid of audio.keys())clearAudio(uid);
       if(chatForm){chatForm.parentNode.hidden=true;chatList.replaceChildren();chatInput.value='';chatToggle.setAttribute('aria-expanded','false');chatToggle.textContent='Chat';reactionBar.hidden=true;reactToggle.setAttribute('aria-expanded','false');socialRate.clear();}
@@ -401,22 +497,64 @@
       root.querySelector('h2 button').onclick=CR.closeModal2;
       const b=root.querySelector('#groupCreate');b.onclick=async()=>{b.disabled=true;try{
         const d=await request('create',{count:Number(root.querySelector('#groupCount').value),minutes:Number(root.querySelector('#groupDuration').value)});
-        id=d.id;invites=d.invites;store('sessionStorage',hostKey(),JSON.stringify(invites));
-        const u=new URL(location.href);u.search='';u.searchParams.set('group',id);u.searchParams.set('host','1');u.hash='';history.replaceState(null,'',u);
+        id=d.id;managed=!!d.state.door;shared=d.link||'';invites=d.invites||[];store('sessionStorage',hostKey(),JSON.stringify({invites,shared}));
+        const u=new URL(location.href);u.search='';u.searchParams.set('group',id);u.searchParams.set('host','1');if(managed)u.searchParams.set('join','1');u.hash='';history.replaceState(null,'',u);
         CR.closeModal2();$('.group-launch')?.remove();activate();render(d.state,false);bridge.initial();poll();inviteDialog();
       }catch(e){root.querySelector('#groupCreateMessage').textContent=e.message;b.disabled=false;}};
     }
-    if(!isGroup){
-      ss.auth.getSession().then(async({data})=>{if(!data?.session)return;try{const d=await request('enabled');const active=validId.test(d.active||'')?d.active:null;$('.topr').insertBefore(button(active?'Resume group lesson':'Start group lesson',active?()=>{const u=new URL(location.pathname,location.origin);u.searchParams.set('group',active);u.searchParams.set('host','1');location.assign(u);}:showCreate),$('#liveBtn')).classList.add('group-launch');}catch{/* no pilot for this account */}});
-      return false;
-    }
-    if(!validId.test(id||'')){activate();close('Invalid group classroom link.');return true;}
-    if(teacher){try{invites=JSON.parse(store('sessionStorage',hostKey())||'[]');}catch{invites=[];}}
-    else {
+    function bindBrowser(){
       invite=secret.test(hash)?hash:store('sessionStorage',sessionKey());
       if(secret.test(hash)){store('sessionStorage',sessionKey(),hash);history.replaceState(null,'',location.pathname+location.search);}
       const dk=`cr.group.device.${id}`;device=store('localStorage',dk)||rnd();store('localStorage',dk,device);
     }
+    function showEntry(){
+      if(entry)return;
+      document.body.classList.add('group-before-entry');
+      entry=mk('main','','group-entry');entry.append(mk('p','BOOKMYCLASS','group-entry-brand'),mk('h1',teacher?'Open your classroom':'Join your English class'));
+      entryMsg=mk('p',teacher?'Checking your classroom…':'Checking the meeting…');entryMsg.setAttribute('role','status');entry.append(entryMsg);
+      entryForm=mk('form');entryForm.hidden=true;
+      const label=mk('label','Your name');entryName=mk('input');entryName.required=true;entryName.autocomplete='name';entryName.maxLength=48;label.append(entryName);entryForm.append(label);
+      if(!teacher)ss.auth.getSession().then(({data})=>{const n=data?.session?.user?.user_metadata?.full_name;if(typeof n==='string'&&!entryName.value)entryName.value=n.slice(0,48);}).catch(()=>{});
+      entryButton=mk('button','Ask to join','group-button');entryButton.type='submit';entryForm.append(entryButton);
+      entryForm.onsubmit=e=>{e.preventDefault();submitted=true;admit(entryName.value);};entry.append(entryForm);document.body.append(entry);
+    }
+    function hideEntry(){clearTimeout(entryTimer);entry?.remove();entry=null;document.body.classList.remove('group-before-entry');}
+    async function admit(name){
+      if(!entry||entryBusy)return;entryBusy=true;clearTimeout(entryTimer);entryButton.disabled=true;
+      let retry=true;
+      try{
+        const d=await request('enter',name?{name}:{});
+        if(d.join==='admitted'){hideEntry();activate();autoJoin=submitted;poll();return;}
+        entryForm.hidden=d.join!=='name';
+        if(d.join==='name'){entryMsg.textContent='Enter the name your teacher will recognize.';entryButton.textContent=d.mode==='open'?'Join':'Ask to join';}
+        if(d.join==='waiting')entryMsg.textContent='Waiting for your teacher. You’ll join after they admit you.';
+        if(d.join==='closed')entryMsg.textContent='The teacher has closed the meeting. This page will check when it reopens.';
+        if(d.join==='declined'){entryMsg.textContent='The teacher didn’t admit this request.';retry=false;}
+      }catch(e){entryForm.hidden=true;entryMsg.textContent=e.message;retry=!([403,409,410].includes(e.status)&&!(isBooking&&e.status===410));}
+      finally{entryBusy=false;if(entry){entryButton.disabled=false;if(retry)entryTimer=setTimeout(()=>admit(),2200);}}
+    }
+    if(booked){
+      showEntry();
+      request('booking-route').then(async d=>{
+        if(d.managed===false){hideEntry();oneToOne.fallback();return;}
+        if(d.managed!==true)throw new Error('Could not verify the meeting. Reload to try again.');
+        if(teacher){const res=await request('booking-open');hideEntry();activate();render(res.state,true);if(!res.state.nav)bridge.initial();poll();}
+        else{bindBrowser();admit();}
+      }).catch(e=>{if(e.notDeployed){hideEntry();oneToOne.fallback();}else entryMsg.textContent=e.message;});
+      return true;
+    }
+    if(!isGroup){
+      ss.auth.getSession().then(async({data})=>{if(!data?.session)return;try{const d=await request('enabled');const active=validId.test(d.active||'')?d.active:null;
+        const show=active?()=>{const u=new URL(location.pathname,location.origin);u.searchParams.set('group',active);u.searchParams.set('host','1');if(d.meet)u.searchParams.set('join','1');location.assign(u);}:showCreate;
+        if(d.meet){const live=$('#liveBtn');live.textContent=active?'Resume meeting':'Start meeting';live.onclick=show;}
+        else $('.topr').insertBefore(button(active?'Resume group lesson':'Start group lesson',show),$('#liveBtn')).classList.add('group-launch');
+      }catch{/* no pilot for this account */}});
+      return false;
+    }
+    if(!validId.test(id||'')){activate();close('Invalid classroom link.');return true;}
+    if(teacher){try{const saved=JSON.parse(store('sessionStorage',hostKey())||'null');invites=Array.isArray(saved)?saved:saved?.invites||[];shared=saved?.shared||'';}catch{} }
+    else bindBrowser();
+    if(managed&&!teacher){showEntry();admit();return true;}
     activate();
     if(!teacher&&!secret.test(invite||'')){close('Open your private student invitation to join.');return true;}
     if(teacher)flaky=true;

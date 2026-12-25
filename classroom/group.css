@@ -240,3 +240,43 @@ html.light .group-est-open {
  .group-pilot.group-call-connected .group-controls { gap:4px; }
  .group-pilot.group-call-connected .group-controls .group-button { min-height:29px; font-size:11px; padding:5px 7px; }
 }
+
+/* Managed door and personal video layouts. The lesson stays on stage whenever it is shared. */
+.group-before-entry #frame,.group-before-entry #rotHint { display:none!important; }
+.group-before-entry { min-height:100dvh; margin:0; background:#11172b; color:#f8fafc; display:grid; place-items:center; padding:16px; }
+.group-entry { width:min(100%,430px); box-sizing:border-box; padding:clamp(18px,5vw,32px); border:1px solid #7568ac; border-radius:20px; box-shadow:0 12px 40px #090c1a; background:#202641; color:#f8fafc; }
+.group-entry h1 { margin:0; font-size:clamp(24px,6vw,36px); color:inherit; }
+.group-entry p { line-height:1.45; }
+.group-entry .group-entry-brand { font-weight:800; letter-spacing:.15em; color:#c5b6ff; font-size:12px; }
+.group-entry form { display:grid; gap:12px; }
+.group-entry form[hidden] { display:none; }
+.group-entry input,.group-door select { width:100%; min-height:40px; margin-top:4px; padding:7px; color:#f8fafc; background:#151c33; border:1px solid #8792bd; border-radius:7px; font:inherit; }
+.group-entry .group-button { min-height:44px; background:#5949c3; }
+.group-managed .group-panel-title { display:block; font-size:11px; font-weight:800; letter-spacing:.12em; color:inherit; }
+.group-door { padding:7px; border:1px solid #7583ad; border-radius:8px; font-size:12px; }
+.group-door select { width:auto; min-height:30px; }
+.group-door-notice { margin-top:5px; }
+.group-door-queue { padding:0; margin:6px 0 0; list-style:none; }
+.group-door-queue li { padding:4px 0; border-top:1px solid #7583ad; }
+.group-door-queue li span { flex:1 1 75px; overflow-wrap:anywhere; }
+.group-layout-stage { position:absolute; inset:0; z-index:10; background:#121a30; border-radius:inherit; padding:8px; overflow:auto; }
+.group-layout-stage .group-roster { height:100%; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); }
+.group-layout-stage .group-roster[data-layout="speaker"] { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:minmax(0,3fr) minmax(0,1fr); }
+.group-layout-stage .group-focused { grid-row:1; grid-column:1/-1; }
+.group-layout-stage .group-person { position:relative; min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; }
+.group-layout-stage .group-preview { min-height:0; height:100%; }
+.group-layout-stage .group-focused video { object-fit:contain; }
+.group-pin { font-size:10px; padding:3px 5px; }
+.group-layout-stage .group-pin { position:absolute; top:5px; right:5px; }
+.group-layout-stage .group-lower-hand { position:absolute; right:3px; bottom:3px; }
+.group-speaking { outline:2px solid #ac9aff; outline-offset:-2px; }
+@media(max-width:570px) and (orientation:portrait) {
+  .group-managed .group-panel { max-height:none; }
+  .group-layout-stage { padding:4px; }
+}
+.group-pilot.group-managed:not(.group-book-drawing) [data-ann="Student drawing"] { display:none!important; }
+.group-layout-on #note { display:none; }
+.group-pilot.group-call-connected .group-layout-stage .group-person { display:grid; grid-template-rows:minmax(0,1fr) auto; }
+.group-pilot.group-call-connected .group-layout-stage .group-preview { height:100%; aspect-ratio:auto; }
+.group-layout-stage .group-person-label { background:#232b4b; color:#f8fafc; }
+.group-layout-stage .group-pin { left:5px; right:auto; }
