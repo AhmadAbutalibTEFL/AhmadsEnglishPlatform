@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
   const name = "class-" + code;
   // When the named teacher is cut over, legacy clients must not get a parallel pair of
   // Daily tokens through this endpoint. Other teachers and read-only dashboard paths stay as-is.
-  if (body.end !== true && Deno.env.get("CLASSROOM_MEET_V2") === "true" && uid && uid === Deno.env.get("GROUP_PILOT_TEACHER_ID")) {
+  if (body.end !== true && Deno.env.get("CLASSROOM_MEET_V2") === "true" && Deno.env.get("CLASSROOM_MEET_BOOKINGS") === "true" && uid && uid === Deno.env.get("GROUP_PILOT_TEACHER_ID")) {
     return json({ error: "Open your current BookMyClass meeting link in a refreshed classroom tab." }, 409);
   }
   const H = { Authorization: "Bearer " + key, "Content-Type": "application/json" };

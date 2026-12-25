@@ -11,6 +11,7 @@ const random = () => Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=
 const hex = async (secret:string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(secret))),byte=>byte.toString(16).padStart(2,"0")).join("");
 const callName = (id:string) => "group-"+id.replaceAll("-", "");
 const meetMode = () => env("CLASSROOM_MEET_V2") === "true";
+const bookedMeet = () => meetMode() && env("CLASSROOM_MEET_BOOKINGS") === "true";
 const day = (n:number) => new Date(n).toISOString();
 function videoEnabled(){const paid=env("DAILY_ALLOW_PAID");return env("GROUP_PILOT_DAILY_ENABLED")==="true" && (paid==="" || paid==="false") && !!env("DAILY_API_KEY");}
 function groupView(row:any,principal:string,now:number){
@@ -131,7 +132,7 @@ Deno.serve(async(req:Request)=>{
   if(req.method!=="POST")return reply({error:"POST only"},405);
   try{
     const b=await jsonBody(req),a=b.action;
-    if(a==="booking-route"&&(!meetMode()||!isId(env("GROUP_PILOT_TEACHER_ID"))))return reply({managed:false});
+    if(a==="booking-route"&&(!bookedMeet()||!isId(env("GROUP_PILOT_TEACHER_ID"))))return reply({managed:false});
     if(!isId(env("GROUP_PILOT_TEACHER_ID")))throw fail("Groups are not enabled yet.",503);
     const db=services();
     if(a==="booking-route"){
@@ -140,7 +141,7 @@ Deno.serve(async(req:Request)=>{
       return reply({managed:!!book&&book.teacher_id===env("GROUP_PILOT_TEACHER_ID")});
     }
     if(a==="booking-open"){
-      if(!meetMode()||!isId(b.id))throw fail("This classroom isn't available.",403);
+      if(!bookedMeet()||!isId(b.id))throw fail("This classroom isn't available.",403);
       return reply(await bookingOpen(db,b,req));
     }
     if((a==="enabled"||a==="create")&&!videoEnabled())throw fail("Group calls are not enabled yet.",503);
@@ -182,6 +183,7 @@ Deno.serve(async(req:Request)=>{
       if(!open(row,now))throw fail("This group lesson has ended.",410);
       if(s.door&&!meetMode())throw fail("This meeting is not available.",503);
       if(s.booking&&(a==="enter"||a==="video-token"||a==="start-video")){
+        if(!bookedMeet())throw fail("This booked meeting is not available.",503);
         const book=await lookupBooking(db,s.booking);
         if(!book||book.teacher_id!==row.owner_id||book.status!=="confirmed")throw fail("This booking is no longer open for joins.",403);
       }

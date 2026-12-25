@@ -445,6 +445,20 @@ try{
  console.log('Meet classroom: one link, signed-in and guest waiting, deny before entry, same-call group promotion, local layouts, closed, open, fourth-seat cap, end');
  const bid='acd1bb83-aba6-4bc0-9329-2609af4a0a36';bookings.set(bid,{id:bid,teacher_id:teacher,status:'confirmed',starts_at:new Date(Date.now()-60000).toISOString(),ends_at:new Date(Date.now()+44*60000).toISOString()});
  const bookingUrl=origin+'/classroom/index.html?room='+bid.replaceAll('-','');
+ assert.equal((await endpoint({id:bid,action:'booking-route'})).d.managed,false);
+ assert.equal((await endpoint({id:bid,action:'booking-open'},'teacher-fixture')).status,403);
+ for(const [role,type] of [['teacher','teacher'],['student','booked-student']]){
+   const normal=await ctx(type,{width:1280,height:800});
+   await normal.page.goto(bookingUrl+'&role='+role);await normal.page.locator('body.inroom.as-'+role).waitFor();
+   assert.equal(await normal.page.locator('.group-entry,.group-managed').count(),0);await normal.c.close();
+ }
+ assert.equal(rows.has(bid),false);
+ console.log('Ad-hoc Meet enabled for the named admin; their same booked links still use legacy 1:1 for both roles.');
+ env.CLASSROOM_MEET_BOOKINGS='true';
+ assert.equal((await endpoint({id:bid,action:'booking-route'})).d.managed,true);
+ env.CLASSROOM_MEET_V2='false';
+ assert.equal((await endpoint({id:bid,action:'booking-route'})).d.managed,false);
+ env.CLASSROOM_MEET_V2='true';
  const blocked=await ctx('teacher',{width:1280,height:800},{failManagedOpen:true});
  await blocked.page.goto(bookingUrl+'&role=teacher');await blocked.page.getByText('Meeting service unavailable',{exact:true}).waitFor();
  assert.equal(await blocked.page.locator('body.inroom').count(),0);
@@ -473,6 +487,9 @@ try{
  assert.equal((await endpoint({id:expandId,action:'enter',booking:true,device:'f'.repeat(64),name:'Second student'})).d.join,'admitted');
  assert.equal((await endpoint({id:expandId,action:'sync',device:'e'.repeat(64),epoch,events:[{...stroke,items:[]}]})).d.state.ink.fixture.length,1);
  assert.equal((await endpoint({id:expandId,mode:'teacher',action:'seats',expand:false},'teacher-fixture')).status,409);
+ delete env.CLASSROOM_MEET_BOOKINGS;
+ assert.equal((await endpoint({id:expandId,action:'video-token',booking:true,device:'e'.repeat(64)})).status,503);
+ assert.equal((await endpoint({id:expandId,action:'booking-route'})).d.managed,false);
  assert.equal((await endpoint({id:expandId,mode:'teacher',action:'end'},'teacher-fixture')).status,200);
  assert.deepEqual(errors,[]);console.log('Booked 1:1: old links routed through the common door, one student by default, no legacy broadcasts');
  }
