@@ -73,12 +73,15 @@ async function ctx(type,viewport){
       if(screen){x.fillStyle='#242348';x.font='bold 60px serif';x.fillText('Test PDF',64,126);x.font='30px sans-serif';x.fillText('Central ideas and summary',64,201);}
       const stream=canvas.captureStream(3);stream.getVideoTracks()[0].requestFrame();return stream;
     };
-    Object.defineProperty(navigator.mediaDevices,'getDisplayMedia',{configurable:true,value:async()=>{
+    Object.defineProperty(navigator.mediaDevices,'getDisplayMedia',{configurable:true,value:async opts=>{
+      window.fixtureCaptureOptions=opts;
       if(window.fixtureCancelShare)throw new DOMException('Canceled','NotAllowedError');
       if(window.fixtureDeferShare)await new Promise(r=>{window.fixtureFinishPicker=r;});
-      const stream=makeVideo(true);window.fixtureLastCapture=stream.getVideoTracks()[0];return stream;
+      const stream=makeVideo(true);
+      if(opts.audio&&!window.fixtureNoSourceAudio){const ac=new AudioContext();stream.addTrack(ac.createMediaStreamDestination().stream.getAudioTracks()[0]);}
+      window.fixtureLastCapture=stream.getVideoTracks()[0];return stream;
     }});
-    window.DailyIframe={createCallObject:()=>{
+    window.DailyIframe={supportedBrowser:()=>({supportsVideoProcessing:innerWidth>920}),createCallObject:()=>{
       const handlers=new Map();let mic=false,camera=false;
       const participants={};const emit=(kind,event={})=>handlers.get(kind)?.forEach(cb=>cb(event));
       const attach=(p,kind,media)=>{if(p.tracks[kind])p.tracks[kind].persistentTrack.stop();if(media)p.tracks[kind]={state:'playable',persistentTrack:media};else delete p.tracks[kind];emit(media?'track-started':'track-stopped');};
@@ -86,15 +89,17 @@ async function ctx(type,viewport){
         async join(d){const t=JSON.parse(d.token);participants.local={local:true,user_id:t.user_id,tracks:{}};window.fixtureToken=t;},participants:()=>participants,
         localAudio:()=>mic,localVideo:()=>camera,async setLocalAudio(v){mic=v;emit('participant-updated');},
         async setLocalVideo(v){camera=v;attach(participants.local,'video',v?makeVideo().getVideoTracks()[0]:null);},
-        startScreenShare({mediaStream}){window.fixtureSharedTrack=mediaStream.getVideoTracks()[0];emit('local-screen-share-started');},
-        stopScreenShare(){window.fixtureSharedTrack=null;emit('local-screen-share-stopped');},
+        updateInputSettings(opts){window.fixtureBackground=opts;return Promise.resolve();},
+        sendAppMessage(data,to){window.fixtureSentSocial={data,to};},
+        startScreenShare({mediaStream}){window.fixtureSharedAudio=mediaStream.getAudioTracks()[0]||null;window.fixtureSharedTrack=mediaStream.getVideoTracks()[0];emit('local-screen-share-started');},
+        stopScreenShare(){window.fixtureSharedTrack=null;window.fixtureSharedAudio=null;emit('local-screen-share-stopped');},
         destroy(){for(const p of Object.values(participants))for(const t of Object.values(p.tracks))t.persistentTrack.stop();emit('left-meeting');return Promise.resolve();}
       };
       window.fixtureEmit=emit;window.fixtureRemote=(uid,kind,on)=>{
         const user=participants[uid]??(participants[uid]={user_id:uid,local:false,tracks:{}});
         let track=null;
-        if(on&&kind==='audio'){const ac=new AudioContext();track=ac.createMediaStreamDestination().stream.getAudioTracks()[0];}
-        if(on&&kind!=='audio')track=makeVideo(kind==='screenVideo').getVideoTracks()[0];
+        if(on&&(kind==='audio'||kind==='screenAudio')){const ac=new AudioContext();track=ac.createMediaStreamDestination().stream.getAudioTracks()[0];}
+        if(on&&kind!=='audio'&&kind!=='screenAudio')track=makeVideo(kind==='screenVideo').getVideoTracks()[0];
         attach(user,kind,track);
       };
       return c;
@@ -150,6 +155,10 @@ try{
  assert.equal((await endpoint({...mutation,action:'end'})).status,403);
  assert.equal(await s1.page.locator('#stage').evaluate(e=>e.inert),true);assert.equal(await s1.page.getByRole('button',{name:'Open EST lesson'}).count(),0);
  await s1.page.getByRole('button',{name:'Raise hand'}).click();await p.getByText(/Student 1 · Hand up/).waitFor();
+ await p.getByRole('button',{name:'Lower Student 1 hand'}).click();
+ await s1.page.getByRole('button',{name:'Raise hand'}).waitFor();
+ await s1.page.getByRole('button',{name:'Raise hand'}).click();
+ await p.getByText(/Student 1 · Hand up/).waitFor();
  await p.locator('#next').click();await s1.page.waitForFunction(()=>window.CR.S.i===1);await s2.page.waitForFunction(()=>window.CR.S.i===1);
  await p.locator('#give').click();await s3.page.waitForFunction(()=>window.CR.S.stars===1);
  await p.evaluate(()=>CR.go(CR.lessons[0].slides.findIndex(s=>s.t==='count')));
@@ -177,7 +186,7 @@ try{
  assert.deepEqual(token.permissions,{canSend:['audio','video'],canAdmin:false});
  const t2=await endpoint({id,mode:'teacher',action:'video-token'},'teacher-fixture');assert.equal(t2.status,200);const hostToken=JSON.parse(t2.d.token);
  assert.equal(hostToken.enable_screenshare,true);assert.equal(hostToken.is_owner,false);assert.equal(hostToken.exp,token.exp);
- assert.deepEqual(hostToken.permissions,{canSend:['audio','video','screenVideo'],canAdmin:false});
+ assert.deepEqual(hostToken.permissions,{canSend:['audio','video','screenVideo','screenAudio'],canAdmin:false});
  const hostMediaId=hostToken.user_id;
  assert.equal((await endpoint({id,mode:'teacher',action:'video-token'},'fixture')).status,403);
  assert.equal((await endpoint({id,invite:'a'.repeat(64),device:'b'.repeat(64),action:'video-token'})).status,403);
@@ -230,17 +239,47 @@ try{
  });
  await p.waitForFunction(()=>window.fixtureLastCapture?.readyState==='ended');
  assert.equal(await p.locator('.group-screen').isVisible(),false);
+ await p.getByRole('combobox',{name:'Camera background'}).selectOption('blur');
+ assert.equal(await p.evaluate(()=>window.fixtureBackground.video.processor.type),'background-blur');
+ await s1.page.getByRole('button',{name:'Chat',exact:true}).click();
+ await s1.page.getByRole('textbox',{name:'Message everyone'}).fill('Hello group');
+ await s1.page.getByRole('button',{name:'Send',exact:true}).click();
+ await s1.page.getByRole('log',{name:'Group chat'}).getByText('Hello group').waitFor();
+ const outgoing=await s1.page.evaluate(()=>window.fixtureSentSocial);
+ await p.evaluate(([uid,data])=>{window.fixtureRemote(uid,'audio',false);window.fixtureEmit('app-message',{fromId:uid,data});},[token.user_id,outgoing.data]);
+ await p.getByRole('button',{name:'Chat · New',exact:true}).click();
+ await p.getByRole('log',{name:'Group chat'}).getByText('Student 1: Hello group').waitFor();
+ assert.equal(rows.get(id).payload.events.some(event=>event.t==='chat'),false);
+ await p.getByRole('button',{name:'Chat',exact:true}).click();
+ await s1.page.getByRole('button',{name:'Chat',exact:true}).click();
+ await p.getByRole('checkbox',{name:'Offer source sound in the picker'}).check();
  await p.getByRole('button',{name:'Share screen',exact:true}).click();await p.locator('.group-screen').waitFor();
+ assert.equal(await p.evaluate(()=>window.fixtureCaptureOptions.audio&&window.fixtureSharedAudio?.readyState==='live'),true);
  await p.locator('.group-screen video').evaluate(el=>el.play());
  await p.screenshot({path:shots+'/group-share-teacher.png'});
  for(const [name,page] of [['phone',s1.page],['landscape',s2.page],['desktop',s3.page]]){
-   await page.evaluate(uid=>{window.fixtureRemote(uid,'screenVideo',true);window.fixtureRemote(uid,'video',true);},hostMediaId);
+   await page.evaluate(uid=>{window.fixtureRemote(uid,'screenVideo',true);window.fixtureRemote(uid,'screenAudio',true);window.fixtureRemote(uid,'video',true);},hostMediaId);
    await page.locator('.group-screen').waitFor();
    await page.locator('.group-screen video').evaluate(el=>el.play());
-   await page.getByText('Teacher is sharing their screen',{exact:true}).waitFor();
+   await page.getByText('Teacher is sharing their screen · Shared sound',{exact:true}).waitFor();
+   await page.waitForFunction(()=>document.querySelector('.group-screen audio')?.srcObject?.getAudioTracks().length===1);
    assert.equal(await page.locator('#fsBtn').isVisible(),true);
    await page.screenshot({path:shots+`/group-share-student-${name}.png`});
  }
+ await p.locator('.group-screen').getByRole('button',{name:'Annotate',exact:true}).click();
+ const inkBox=await p.locator('.group-screen-ink').boundingBox();
+ assert.ok(inkBox.width>250);
+ await p.mouse.move(inkBox.x+80,inkBox.y+80);await p.mouse.down();await p.mouse.move(inkBox.x+200,inkBox.y+180,{steps:5});await p.mouse.up();
+ const ink=await p.evaluate(()=>window.fixtureSentSocial.data);
+ assert.equal(ink.kind,'ink');
+ await s1.page.evaluate(([uid,data])=>{window.fixtureEmit('app-message',{fromId:uid,data});},[hostMediaId,ink]);
+ assert.equal(await s1.page.locator('.group-screen-ink polyline').count(),1);
+ await s1.page.evaluate(([uid,data])=>{window.fixtureRemote(uid,'audio',false);window.fixtureEmit('app-message',{fromId:uid,data});},[token.user_id,ink]);
+ assert.equal(await s1.page.locator('.group-screen-ink polyline').count(),1);
+ await p.locator('.group-screen').getByRole('button',{name:'Done annotating',exact:true}).click();
+ await s1.page.getByRole('button',{name:'Reactions',exact:true}).click();
+ await s1.page.getByRole('button',{name:'Thumbs up'}).click();
+ assert.equal(await s1.page.evaluate(()=>window.fixtureSentSocial.data.kind),'react');
  await s1.page.evaluate(uid=>window.fixtureRemote(uid,'audio',true),hostMediaId);
  await s1.page.waitForFunction(()=>document.querySelector('.group-panel audio')?.srcObject?.getAudioTracks().length===1);
  assert.equal(await p.locator('.group-panel audio').count(),0);
@@ -250,8 +289,13 @@ try{
  await s3.page.getByRole('button',{name:'Join call',exact:true}).click();
  await s3.page.getByText('Call connected.',{exact:true}).waitFor();
  assert.equal(await s3.page.evaluate(()=>window.fixtureToken.user_id),rejoiningId);
+ await p.evaluate(()=>{window.fixtureNoSourceAudio=true;});
+ await p.getByRole('button',{name:'Share another source',exact:true}).click();
+ await p.getByText(/selected source did not provide sound/).waitFor();
+ assert.equal(await p.evaluate(()=>window.fixtureSharedAudio),null);
  await p.locator('.group-screen').getByRole('button',{name:'Stop sharing',exact:true}).click();
  await p.locator('.group-screen').waitFor({state:'hidden'});
+ await p.getByRole('checkbox',{name:'Offer source sound in the picker'}).uncheck();
  await p.getByRole('button',{name:'Share screen',exact:true}).click();await p.locator('.group-screen').waitFor();
  await p.evaluate(()=>window.fixtureEmit('network-connection',{type:'sfu',event:'interrupted'}));
  await p.locator('.group-screen').waitFor({state:'hidden'});
@@ -260,9 +304,10 @@ try{
  await p.getByText(/Call reconnected/).waitFor();assert.equal(await p.locator('.group-screen').isVisible(),false);
  await s2.page.evaluate(()=>window.fixtureEmit('network-connection',{type:'sfu',event:'interrupted'}));
  await s2.page.locator('.group-screen').waitFor({state:'hidden'});
+ assert.equal(await s2.page.locator('.group-screen audio').evaluate(el=>el.srcObject),null);
  await s2.page.evaluate(uid=>{window.fixtureRemote(uid,'screenVideo',false);window.fixtureEmit('network-connection',{type:'sfu',event:'connected'});},hostMediaId);
  assert.equal(await s2.page.locator('.group-screen').isVisible(),false);
- console.log('Group media UI: four joins, device controls, teacher-only sharing, rejected picker, explicit stop and no screen auto-restart after loss');
+ console.log('Group media UI: four joins, devices and backgrounds, same-call chat and reactions, teacher-only screen audio and ink, source switching, fallback, and no auto-restart');
  const before=await s1.page.locator('.group-course-content').textContent();
  teacherDelay=1;rows.get(id).payload.teacherSeen=Date.now()-10000;
  await s1.page.getByText('Teacher reconnecting…',{exact:true}).waitFor();await s1.page.locator('.group-screen').waitFor({state:'hidden'});assert.equal(await s1.page.locator('.group-course-content').textContent(),before);

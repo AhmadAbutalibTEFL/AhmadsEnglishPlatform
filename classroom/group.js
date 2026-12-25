@@ -16,7 +16,11 @@
     let id=q.get('group'),teacher=q.get('host')==='1',invite='',device='',invites=[],state=null,ended=false;
     let busy=false,timer=0,queue=[],hand=false,call=null,connecting=false,offset=0,flaky=false,connected=false;
     let groupPanel,roster,status,clock,joinVideo,startVideo,courseBtn,inviteBtn,micBtn,camBtn,handBtn,finishBtn;
-    let mediaStatus, leaveVideo, audioButton, screen, screenVideo, shareBtn, shareStop;
+    let mediaStatus, leaveVideo, audioButton, screen, screenVideo, screenSound, shareBtn, shareStop, shareAudio, shareAudioLabel, shareLabel;
+    let background, backgroundLabel, chatToggle, chatForm, chatInput, chatList, reactionBar, reactToggle;
+    let shareAnother, floatButton, floatWin=null, floatBusy=false, screenInk, screenPen, inkClear, inkOn=false, stroke=null;
+    const svgNS='http://www.w3.org/2000/svg';
+    const reactions={up:['👍','Thumbs up'],clap:['👏','Clap'],heart:['❤️','Love it']}, socialRate=new Map();
     let startingMedia=false, blockedAudio=false, localShare=null, sharePublished=false, shareWatch=0, shareGeneration=0, picking=false, mediaInterrupted=false, readShare=null;
     const canCapture=()=>typeof navigator.mediaDevices?.getDisplayMedia==='function';
     const audio=new Map(),tiles=new Map();
@@ -49,20 +53,56 @@
       camBtn=button('Camera on',()=>changeDevice('video'));
       audioButton=button('Enable sound',async()=>{
         blockedAudio=false;
-        const results=await Promise.allSettled([...audio.values()].map(el=>el.play()));
+        const results=await Promise.allSettled([...audio.values(),...(screenSound?.srcObject?[screenSound]:[])].map(el=>el.play()));
         if(ended||!connected)return;
         blockedAudio=results.some(r=>r.status==='rejected');mediaControls();
       });
       leaveVideo=button('Leave call',()=>dropVideo('You left the call. The lesson stays open.'));
-      if(teacher)shareBtn=button('Share screen',beginShare);
+      if(teacher){
+        shareBtn=button('Share screen',beginShare);
+        shareAudioLabel=mk('label','','group-option');shareAudio=mk('input');shareAudio.type='checkbox';
+        shareAudioLabel.append(shareAudio,mk('span','Offer source sound in the picker'));
+      }
+      backgroundLabel=mk('label','','group-option');backgroundLabel.append(mk('span','Camera background'));
+      background=mk('select');background.setAttribute('aria-label','Camera background');
+      for(const {id,label} of window.CRBG?.CHOICES||[]){const item=mk('option',label);item.value=id;background.append(item);}
+      background.value=window.CRBG?.saved()||'off';background.onchange=async()=>{const c=call;if(c&&!(await window.CRBG.apply(c,background.value))&&c===call)mediaMsg('That camera background could not be applied.');};backgroundLabel.append(background);
+      chatToggle=button('Chat',()=>{chatForm.parentNode.hidden=!chatForm.parentNode.hidden;chatToggle.setAttribute('aria-expanded',String(!chatForm.parentNode.hidden));if(!chatForm.parentNode.hidden){chatToggle.textContent='Chat';chatInput.focus();}});
+      chatToggle.setAttribute('aria-expanded','false');
+      reactToggle=button('Reactions',()=>{reactionBar.hidden=!reactionBar.hidden;reactToggle.setAttribute('aria-expanded',String(!reactionBar.hidden));});
+      reactToggle.setAttribute('aria-expanded','false');
+      reactionBar=mk('div','','group-controls group-reactions');reactionBar.hidden=true;
+      for(const [k,[symbol,name]] of Object.entries(reactions)){const b=button(symbol,()=>{sendSocial('react',k);reactionBar.hidden=true;reactToggle.setAttribute('aria-expanded','false');});b.setAttribute('aria-label',name);reactionBar.append(b);}
+      const chat=mk('section','','group-chat');chat.hidden=true;
+      chatList=mk('div','','group-chat-log');chatList.setAttribute('role','log');chatList.setAttribute('aria-label','Group chat');
+      chatForm=mk('form','','group-controls');chatInput=mk('input');chatInput.maxLength=300;chatInput.placeholder='Message everyone';chatInput.setAttribute('aria-label','Message everyone');
+      const send=mk('button','Send','group-button');send.type='submit';chatForm.append(chatInput,send);chat.append(chatList,chatForm);
+      chatForm.onsubmit=e=>{e.preventDefault();const text=chatInput.value.trim();if(text&&sendSocial('chat',text))chatInput.value='';};
+      controls.append(chatToggle,reactToggle);
       finishBtn=button(teacher?'End group lesson':'Leave group lesson',finish);
       [joinVideo,micBtn,camBtn,shareBtn,audioButton,leaveVideo].filter(Boolean).forEach(b=>{b.hidden=true;controls.append(b)});
       controls.append(finishBtn);groupPanel.append(controls);
+      groupPanel.append(...[shareAudioLabel,backgroundLabel].filter(Boolean),reactionBar,chat);
       mediaStatus=mk('p','','group-media-status');mediaStatus.setAttribute('role','status');mediaStatus.hidden=true;groupPanel.append(mediaStatus);
       screen=mk('section','','group-screen');screen.hidden=true;screen.setAttribute('aria-label','Shared screen');
-      screenVideo=mk('video');screenVideo.setAttribute('aria-label','Live screen share');screenVideo.muted=true;screenVideo.autoplay=true;screenVideo.playsInline=true;screen.append(screenVideo);
-      const shareBar=mk('div','','group-screen-bar');shareBar.append(mk('span',teacher?'You are sharing your screen':'Teacher is sharing their screen'));
-      if(teacher){shareStop=button('Stop sharing',()=>stopShare('Screen sharing stopped.'));shareBar.append(shareStop);}
+      const screenMedia=mk('div','','group-screen-media');
+      screenVideo=mk('video');screenVideo.setAttribute('aria-label','Live screen share');screenVideo.muted=true;screenVideo.autoplay=true;screenVideo.playsInline=true;screenMedia.append(screenVideo);
+      screenInk=document.createElementNS(svgNS,'svg');screenInk.classList.add('group-screen-ink');screenInk.setAttribute('viewBox','0 0 1000 1000');screenInk.setAttribute('preserveAspectRatio','none');screenInk.setAttribute('aria-hidden','true');screenMedia.append(screenInk);screen.append(screenMedia);
+      screenVideo.addEventListener('resize',fitInk);new ResizeObserver(fitInk).observe(screenMedia);
+      const shareBar=mk('div','','group-screen-bar');shareLabel=mk('span');shareBar.append(shareLabel);
+      screenSound=mk('audio');screenSound.autoplay=true;screenSound.hidden=true;screen.append(screenSound);
+      if(teacher){
+        shareStop=button('Stop sharing',()=>stopShare('Screen sharing stopped.'));
+        shareAnother=button('Share another source',()=>{if(!picking){stopShare();beginShare();}});
+        floatButton=button('Pop out',popOut);
+        screenPen=button('Annotate',()=>{inkOn=!inkOn;syncInkControls();});screenPen.setAttribute('aria-pressed','false');
+        inkClear=button('Clear ink',()=>{clearInk();sendInk('ink-clear',null);});
+        screenInk.addEventListener('pointerdown',e=>{if(!inkOn||!e.isPrimary||e.button!==0||!sharePublished)return;e.preventDefault();screenInk.setPointerCapture(e.pointerId);stroke={points:[inkPoint(e)],line:addInk([]),id:e.pointerId};});
+        screenInk.addEventListener('pointermove',e=>{if(stroke?.id===e.pointerId&&stroke.points.length<250){stroke.points.push(inkPoint(e));inkPath(stroke.line,stroke.points);}});
+        const end=e=>{if(stroke?.id!==e.pointerId)return;const points=stroke.points;stroke=null;if(points.length===1)points.push(inkPoint(e));sendInk('ink',points);};
+        screenInk.addEventListener('pointerup',end);screenInk.addEventListener('pointercancel',end);
+        const actions=mk('div','','group-controls');actions.append(screenPen,inkClear,shareAnother,floatButton,shareStop);shareBar.append(actions);
+      }
       screen.append(shareBar);$('#slidebody').append(screen);
       roster=mk('div','','group-roster');groupPanel.append(roster);$('.side').append(groupPanel);
       if(!teacher){$('#stage').inert=true;$('#widgets').inert=true;$('#overlays').inert=true;$('.nav').inert=true;$('#lessonBtn').disabled=true;}
@@ -86,9 +126,12 @@
       for(const p of list){
         let box=tiles.get(p.id);
         if(!box){
-          box=mk('div','','group-person');box.append(mk('div','','group-preview'),mk('span','','group-person-label'));roster.append(box);tiles.set(p.id,box);
+          box=mk('div','','group-person');box.append(mk('div','','group-preview'),mk('span','','group-person-label'));
+          if(teacher&&p.num){const lower=button('Lower hand',()=>enqueue({t:'lower-hand',seat:p.id}));lower.classList.add('group-lower-hand');lower.setAttribute('aria-label','Lower Student '+p.num+' hand');lower.hidden=true;box.append(lower);}
+          roster.append(box);tiles.set(p.id,box);
         }
-        box.lastChild.textContent=`${p.num?'Student '+p.num:'Teacher'}${p.id===s.you?' (you)':''}${p.hand?' · Hand up':''}${p.online?'':' · Away'}`;
+        const lower=box.querySelector('.group-lower-hand');if(lower)lower.hidden=!p.hand;
+        box.querySelector('.group-person-label').textContent=`${p.num?'Student '+p.num:'Teacher'}${p.id===s.you?' (you)':''}${p.hand?' · Hand up':''}${p.online?'':' · Away'}`;
         box.classList.toggle('group-online',p.online);
       }
     }
@@ -125,6 +168,35 @@
         list.append(label,button('Copy student '+x.num+' link',async()=>{try{await navigator.clipboard.writeText(inp.value);CR.toast('Link copied')}catch{inp.focus();inp.select();CR.toast('Select and copy the link')}}));});
       if(!invites.length)list.append(mk('p','Links are only saved in the tab that opened this lesson.'));
     }
+    // Same-call chat/reactions only. No messages enter the saved board or group database.
+    function showSocial(who,kind,value,mine=false){
+      const seat=state?.seats.find(x=>x.id===who),name=mine?'You':who==='teacher'?'Teacher':seat?'Student '+seat.num:'';
+      if(!name)return;
+      if(kind==='react'){CR.toast(name+' '+reactions[value][0]);return;}
+      const row=mk('p','','group-chat-item');row.append(mk('b',name+': '),document.createTextNode(value));chatList.append(row);
+      while(chatList.children.length>100)chatList.firstChild.remove();chatList.scrollTop=chatList.scrollHeight;
+      if(!mine&&chatForm.parentNode.hidden)chatToggle.textContent='Chat · New';
+    }
+    function sendSocial(kind,value){
+      if(!connected||!call||ended)return false;
+      try{call.sendAppMessage({classroomGroup:1,kind,value},'*');showSocial(state.you,kind,value,true);return true;}
+      catch{mediaMsg('Could not send that to the call.');return false;}
+    }
+    function receiveSocial(event){
+      if(!connected||!call||ended)return;
+      const sender=call.participants()[event.fromId],data=event.data;
+      if(!sender||sender.local||data?.classroomGroup!==1)return;
+      const who=sender.user_id===state?.videoTeacherId?'teacher':sender.user_id;
+      if(who!=='teacher'&&!state?.seats.some(x=>x.id===who))return;
+      if(data?.classroomGroup===1&&typeof data.kind==='string'&&who==='teacher'&&!teacher&&!screen.hidden){
+        if(data.kind==='ink-clear'){clearInk();return;}
+        if(data.kind==='ink'&&Array.isArray(data.value)&&data.value.length>=2&&data.value.length<=250&&data.value.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>Number.isInteger(x)&&x>=0&&x<=1000))){addInk(data.value);return;}
+      }
+      if(typeof data.value!=='string')return;
+      if(!((data.kind==='chat'&&data.value.length<=300&&data.value.trim())||(data.kind==='react'&&Object.hasOwn(reactions,data.value))))return;
+      const now=Date.now();if(now-(socialRate.get(who)||0)<350)return;socialRate.set(who,now);
+      showSocial(who,data.kind,data.value);
+    }
     function mediaMsg(text){if(mediaStatus){mediaStatus.textContent=text;mediaStatus.hidden=!text;}}
     function mediaControls(){
       if(!joinVideo)return;
@@ -138,12 +210,18 @@
       micBtn.setAttribute('aria-pressed',String(!!(connected&&call?.localAudio())));
       camBtn.setAttribute('aria-pressed',String(!!(connected&&call?.localVideo())));
       audioButton.hidden=ended||!connected||!blockedAudio;
+      backgroundLabel.hidden=!connected||ended||!window.CRBG?.supported();
+      chatToggle.disabled=!(connected&&!ended);
+      reactToggle.disabled=!(connected&&!ended);
       if(shareBtn){
         shareBtn.hidden=ended||!connected||!canCapture();
         shareBtn.disabled=picking||mediaInterrupted||flaky;
+        shareAudioLabel.hidden=shareBtn.hidden;shareAudio.disabled=shareBtn.disabled;
         shareBtn.textContent=localShare?'Stop sharing':picking?'Choose a tab or window…':'Share screen';
         shareBtn.setAttribute('aria-pressed',String(!!localShare));
         shareBtn.onclick=localShare?()=>stopShare('Screen sharing stopped.'):beginShare;
+        shareAnother.disabled=shareBtn.disabled;floatButton.hidden=!window.documentPictureInPicture?.requestWindow;
+        updateFloatControls();
       }
     }
     async function changeDevice(kind){
@@ -170,6 +248,7 @@
       const publisher=call&&teacherId&&Object.values(call.participants()).find(p=>p.user_id===teacherId&&p.local===teacher);
       const track=ended||!connected||mediaInterrupted||flaky||!state?.teacherOnline?null:teacher?(sharePublished?localShare?.getVideoTracks()[0]:null):playable(publisher,'screenVideo');
       const active=track?.readyState==='live'&&(!track.muted||teacher);
+      if(readShare!==track||!active)clearInk();
       if(readShare!==track){
         if(readShare)for(const e of ['mute','unmute','ended'])readShare.removeEventListener(e,drawScreen);
         readShare=track;
@@ -178,16 +257,59 @@
       if(active){
         if(screenVideo.srcObject?.getVideoTracks()[0]!==track){screenVideo.srcObject=new MediaStream([track]);screenVideo.play().catch(()=>{});}
       }else screenVideo.srcObject=null;
+      const sound=active&&!teacher?playable(publisher,'screenAudio'):null;
+      if(sound&&screenSound.srcObject?.getAudioTracks()[0]!==sound){
+        screenSound.srcObject=new MediaStream([sound]);screenSound.play().catch(()=>{if(screenSound.srcObject?.getAudioTracks()[0]===sound){blockedAudio=true;mediaControls();}});
+      }else if(!sound)screenSound.srcObject=null;
+      const hasSound=teacher?localShare?.getAudioTracks().some(t=>t.readyState==='live'):!!sound;
+      shareLabel.textContent=(teacher?'You are sharing your screen':'Teacher is sharing their screen')+(hasSound?' · Shared sound':'');
       screen.hidden=!active;
+      if(active)fitInk();else if(teacher&&inkOn){inkOn=false;syncInkControls();}
       document.body.classList.toggle('group-screen-live',!!active);
+    }
+    function fitInk(){
+      if(!screenInk||!screenVideo.videoWidth||!screenVideo.videoHeight)return;
+      const w=screenVideo.clientWidth,h=screenVideo.clientHeight,d=Math.min(w/screenVideo.videoWidth,h/screenVideo.videoHeight);
+      const iw=screenVideo.videoWidth*d,ih=screenVideo.videoHeight*d;
+      Object.assign(screenInk.style,{width:iw+'px',height:ih+'px',left:(w-iw)/2+'px',top:(h-ih)/2+'px'});
+    }
+    function inkPoint(e){const r=screenInk.getBoundingClientRect(),v=(p,o,d)=>Math.round(Math.min(1,Math.max(0,(p-o)/Math.max(1,d)))*1000);return [v(e.clientX,r.left,r.width),v(e.clientY,r.top,r.height)];}
+    function inkPath(line,points){line.setAttribute('points',points.map(p=>p.join(',')).join(' '));}
+    function addInk(points){const line=document.createElementNS(svgNS,'polyline');inkPath(line,points);screenInk.append(line);while(screenInk.childElementCount>40)screenInk.firstChild.remove();return line;}
+    function clearInk(){stroke=null;screenInk?.replaceChildren();}
+    function syncInkControls(){if(screenPen){screenPen.setAttribute('aria-pressed',String(inkOn));screenPen.textContent=inkOn?'Done annotating':'Annotate';screenInk.classList.toggle('active',inkOn);}}
+    function sendInk(kind,value){if(!teacher||!sharePublished||!call)return;try{call.sendAppMessage({classroomGroup:1,kind,value},'*');}catch{mediaMsg('Could not send annotations to the call.');}}
+    function updateFloatControls(){
+      if(!floatWin||floatWin.closed)return;
+      const d=floatWin.document;
+      d.querySelector('[data-mic]').textContent=micBtn.textContent;
+      d.querySelector('[data-cam]').textContent=camBtn.textContent;
+      const preview=d.querySelector('video');if(preview.srcObject!==screenVideo.srcObject){preview.srcObject=screenVideo.srcObject;preview.play().catch(()=>{});}
+    }
+    async function popOut(){
+      if(!teacher||!sharePublished||floatBusy||floatWin&&!floatWin.closed)return;
+      floatBusy=true;
+      try{
+        const w=await window.documentPictureInPicture.requestWindow({width:330,height:240});
+        if(ended||!sharePublished){w.close();return;}
+        const d=w.document;d.title='Group classroom controls';
+        d.body.style.cssText='margin:0;padding:10px;display:grid;gap:9px;background:#15182e;color:#fff;font:14px system-ui';
+        const video=d.createElement('video');video.muted=true;video.autoplay=true;video.playsInline=true;video.style.cssText='width:100%;max-height:65vh;object-fit:contain;background:#080b1a';d.body.append(video);
+        const b=(label,fn)=>{const x=d.createElement('button');x.type='button';x.textContent=label;x.onclick=fn;d.body.append(x);return x;};
+        b('Mute',()=>changeDevice('audio')).dataset.mic='';b('Camera off',()=>changeDevice('video')).dataset.cam='';b('Stop sharing',()=>stopShare('Screen sharing stopped.'));
+        floatWin=w;w.addEventListener('pagehide',()=>{video.srcObject=null;if(floatWin===w)floatWin=null;},{once:true});updateFloatControls();
+      }catch{if(!ended&&sharePublished)mediaMsg('Could not pop out controls in this browser.');}
+      finally{floatBusy=false;}
     }
     async function beginShare(){
       const c=call;if(!teacher||!c||!connected||picking||localShare||mediaInterrupted||flaky||ended||!canCapture())return;
       const generation=++shareGeneration;picking=true;mediaControls();let chosen;
       try{
-        chosen=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false,selfBrowserSurface:'exclude',systemAudio:'exclude'});
+        const wantSound=!!shareAudio.checked;
+        chosen=await navigator.mediaDevices.getDisplayMedia({video:true,audio:wantSound,selfBrowserSurface:'exclude',systemAudio:'exclude',windowAudio:wantSound?'window':'exclude'});
         const track=chosen.getVideoTracks()[0];
         if(generation!==shareGeneration||c!==call||!connected||mediaInterrupted||flaky||ended||!track||track.readyState!=='live')return;
+        if(!wantSound)for(const audioTrack of chosen.getAudioTracks()){audioTrack.stop();chosen.removeTrack(audioTrack);}
         localShare=chosen;track.addEventListener('ended',()=>{if(localShare===chosen)stopShare('Screen sharing stopped.');},{once:true});
         mediaMsg('Starting screen share…');
         shareWatch=setTimeout(()=>{if(localShare===chosen&&!sharePublished)stopShare('Screen sharing did not start. Try again.');},10000);
@@ -204,6 +326,7 @@
       const c=call,stream=localShare;shareGeneration++;localShare=null;sharePublished=false;clearTimeout(shareWatch);
       stream?.getTracks().forEach(t=>t.stop());
       if(c&&stream)Promise.resolve().then(()=>c.stopScreenShare()).catch(()=>{});
+      if(floatWin&&!floatWin.closed)floatWin.close();floatWin=null;
       drawScreen();mediaControls();if(message&&!ended)mediaMsg(message);
     }
     function drawVideo(){
@@ -236,7 +359,8 @@
         c.on('error',()=>{if(current())dropVideo('Call disconnected. Rejoin when ready.');});
         c.on('camera-error',()=>{if(current())mediaMsg('Check your browser’s camera or microphone permission.');});
         c.on('local-screen-share-started',()=>{if(current()&&localShare&&!mediaInterrupted&&!flaky){
-          sharePublished=true;clearTimeout(shareWatch);drawScreen();mediaMsg('Sharing your screen. Your microphone controls are unchanged.');
+          sharePublished=true;clearTimeout(shareWatch);drawScreen();
+          mediaMsg(localShare.getAudioTracks().length?'Sharing picture and source sound. Your mic is separate.':shareAudio.checked?'Picture is sharing, but the selected source did not provide sound. Try a browser tab and select Share tab audio.':'Sharing your screen. Your microphone controls are unchanged.');
         }});
         c.on('local-screen-share-stopped',()=>{if(current()&&localShare)stopShare('Screen sharing stopped.');});
         c.on('nonfatal-error',e=>{if(current()&&localShare&&e.type==='screen-share-error')stopShare('Could not share your screen.');});
@@ -248,7 +372,9 @@
             mediaInterrupted=false;mediaMsg(teacher?'Call reconnected. Tap Share screen to share again.':'Call reconnected.');drawVideo();
           }
         });
+        c.on('app-message',e=>{if(current())receiveSocial(e);});
         await c.join({url:d.url,token:d.token,startAudioOff:true,startVideoOff:true});if(!current())return;
+        if(window.CRBG?.supported()&&background.value!=='off')window.CRBG.apply(c,background.value);
         connected=true;drawVideo();mediaMsg(teacher&&!canCapture()?'Call connected. To share your screen, join from a supported desktop browser.':'Call connected.');
       }catch(e){if(!ended&&generation===callGeneration)dropVideo(e.message||'Video could not connect.');}
       finally{if(generation===callGeneration){connecting=false;mediaControls();}}
@@ -256,6 +382,7 @@
     function dropVideo(message){
       const old=call;call=null;connected=false;connecting=false;callGeneration++;mediaInterrupted=false;blockedAudio=false;
       stopShare();for(const uid of audio.keys())clearAudio(uid);
+      if(chatForm){chatForm.parentNode.hidden=true;chatList.replaceChildren();chatInput.value='';chatToggle.setAttribute('aria-expanded','false');chatToggle.textContent='Chat';reactionBar.hidden=true;reactToggle.setAttribute('aria-expanded','false');socialRate.clear();}
       for(const box of tiles.values()){const v=box.querySelector('video');if(v){v.srcObject=null;v.remove();}}
       if(old)Promise.resolve().then(()=>old.destroy()).catch(()=>{});
       if(message&&!ended)mediaMsg(message);mediaControls();

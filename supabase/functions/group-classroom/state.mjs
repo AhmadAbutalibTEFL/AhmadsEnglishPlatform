@@ -52,6 +52,7 @@ function safeEvent(m) {
   if(t==='est-step'&&int(m.step,0,4)) return {t,step:m.step};
   if(t==='est-answer'&&int(m.answer,0,3)) return {t,answer:m.answer};
   if(t==='hand') return {t,on:!!m.on};
+  if(t==='lower-hand'&&typeof m.seat==='string'&&uuid.test(m.seat)) return {t,seat:m.seat};
   return null;
 }
 export function append(s, messages, principal, epoch, now) {
@@ -63,6 +64,7 @@ export function append(s, messages, principal, epoch, now) {
     if(!m) continue;
     if(!isTeacher&&m.t==='hand') {const seat=s.invites.find(x=>x.id===principal); if(seat) seat.hand=m.on; continue;}
     if(!isTeacher) continue;
+    if(m.t==='lower-hand'){const seat=s.invites.find(x=>x.id===m.seat);if(seat)seat.hand=false;continue;}
     if(m.t==='board') {s.board=m.board;s.epoch++;continue;}
     if(m.t==='est-scroll') {if(s.board==='est') s.est.scroll=m.scroll;continue;}
     if(m.t==='est-step') {if(s.board==='est') {s.est.step=m.step;s.est.scroll=0;s.est.answer=null;}continue;}
