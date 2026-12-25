@@ -4,7 +4,7 @@
 .group-button:disabled { opacity:.66; cursor:not-allowed; }
 .group-button:focus-visible { outline:2px solid #b3aaff; outline-offset:2px; }
 .group-pilot .only-t[hidden],.group-pilot [hidden],.inroom .group-launch { display:none!important; }
-.group-pilot #camT,.group-pilot #camS,.group-pilot #handBtn,.group-pilot #reactBtn,.group-pilot #chatBtn,.group-pilot #bgBtn { display:none!important; }
+.group-pilot #camT,.group-pilot #camS,.group-pilot:not(.group-managed) #handBtn,.group-pilot:not(.group-managed) #reactBtn,.group-pilot:not(.group-managed) #chatBtn,.group-pilot:not(.group-managed) #bgBtn { display:none!important; }
 .group-panel { min-width:0; min-height:0; width:100%; height:100%; padding:8px; border-radius:12px; display:flex; flex-direction:column; gap:8px; background:#141b32; color:#f8fafc; overflow:auto; }
 .group-heading,.group-controls { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
 .group-heading { justify-content:space-between; font-size:13px; }
@@ -43,7 +43,6 @@
   .group-pilot #rotHint { display:none!important; }
 }
 .group-pilot .side { grid-template-rows:minmax(0,1fr); }
-.group-pilot .role { display:none; }
 .group-pilot.group-reconnecting #stage,.group-pilot.group-reconnecting #ann,.group-pilot.group-reconnecting .nav,.group-pilot.group-reconnecting .group-course-content { pointer-events:none; }
 @media(max-width:570px) and (orientation:portrait) {
  .group-pilot, .group-pilot #frame { overflow:visible; }
@@ -57,9 +56,9 @@
  .group-pilot .prompt { font-size:17px; }
  .group-pilot .group-button { min-height:34px; }
 }
-.group-pilot #endBtn,.group-pilot #fsHint { display:none!important; }
+.group-pilot:not(.group-managed) #endBtn,.group-pilot #fsHint { display:none!important; }
 .group-pilot.as-student .nav,.group-est-open #note,.group-est-open .nav,.group-est-open #penBtn,.group-est-open #toolsBtn,.group-est-open #give { display:none!important; }
-.group-est-open.as-student .bar { display:none; }
+.group-est-open.as-student:not(.group-managed) .bar { display:none; }
 .group-est-open .brand:after { content:'Shared EST lesson'; color:var(--ink); font-weight:700; }
 .group-est-open .brand #lessonBtn { display:none; }
 @media(max-width:570px) and (orientation:portrait) { .group-est-open .slidebody { aspect-ratio:auto; min-height:min(51dvh,420px); } }
@@ -250,11 +249,10 @@ html.light .group-est-open {
 .group-entry .group-entry-brand { font-weight:800; letter-spacing:.15em; color:#c5b6ff; font-size:12px; }
 .group-entry form { display:grid; gap:12px; }
 .group-entry form[hidden] { display:none; }
-.group-entry input,.group-door select { width:100%; min-height:40px; margin-top:4px; padding:7px; color:#f8fafc; background:#151c33; border:1px solid #8792bd; border-radius:7px; font:inherit; }
+.group-entry input { width:100%; min-height:40px; margin-top:4px; padding:7px; color:#f8fafc; background:#151c33; border:1px solid #8792bd; border-radius:7px; font:inherit; }
 .group-entry .group-button { min-height:44px; background:#5949c3; }
 .group-managed .group-panel-title { display:block; font-size:11px; font-weight:800; letter-spacing:.12em; color:inherit; }
 .group-door { padding:7px; border:1px solid #7583ad; border-radius:8px; font-size:12px; }
-.group-door select { width:auto; min-height:30px; }
 .group-door-notice { margin-top:5px; }
 .group-door-queue { padding:0; margin:6px 0 0; list-style:none; }
 .group-door-queue li { padding:4px 0; border-top:1px solid #7583ad; }
@@ -280,3 +278,115 @@ html.light .group-est-open {
 .group-pilot.group-call-connected .group-layout-stage .group-preview { height:100%; aspect-ratio:auto; }
 .group-layout-stage .group-person-label { background:#232b4b; color:#f8fafc; }
 .group-layout-stage .group-pin { left:5px; right:auto; }
+
+/* Managed lessons use the same media toolbar as regular 1:1. */
+.group-managed .bar .cbtn:disabled { opacity:.6; cursor:not-allowed; }
+.group-managed #endBtn:disabled { opacity:.6; }
+@media(max-width:570px) and (orientation:portrait) {
+ .group-managed .bar { flex-wrap:wrap; gap:6px; padding-inline:8px; }
+ .group-managed:not(.group-screen-live) .slidebody:has(.stage.introslide) { min-height:clamp(252px,70vw,320px); }
+ .group-managed .stage.introslide { padding:9px; gap:6px; justify-content:safe center; }
+ .group-managed .stage.introslide .hero { margin-top:12px; }
+ .group-managed .stage.introslide .hero h1 { font-size:clamp(19px,6vw,31px); }
+ .group-managed .stage.introslide .hero p { font-size:clamp(13px,4vw,19px); margin-top:4px; }
+ .group-managed .stage.introslide .vcard { padding:5px; }
+ .group-managed .stage.introslide .vcard span { font-size:12px; }
+}
+.group-managed #handBtn[aria-pressed="true"],.group-managed #shareBtn[aria-pressed="true"] { background:var(--accent); color:#fff; }
+@media(max-width:570px) and (orientation:portrait) {
+ .group-managed .stage.introslide .vocab { width:100%; min-width:0; gap:5px; }
+ .group-managed .stage.introslide .vcard { min-width:0; }
+ .group-managed .stage.introslide .vocab .pic.photo { width:min(84px,80%); min-height:0; height:auto; aspect-ratio:1; outline-width:3px; }
+ .group-managed .stage.introslide .vcard span { max-width:100%; overflow-wrap:anywhere; }
+}
+
+/* Compact versions of the classroom toolbar controls. Form labels stay readable. */
+.group-pilot .group-button.group-icon-button {
+  display:inline-grid;place-items:center;flex:none;width:38px;height:38px;min-width:38px;min-height:38px;
+  padding:0;border:1px solid transparent;border-radius:50%;background:var(--soft);color:var(--ink);
+}
+.group-pilot .group-button.group-icon-button[hidden] { display:none; }
+.group-pilot .group-button.group-icon-button .ic { width:20px;height:20px; }
+.group-pilot .group-button.group-icon-button:hover:not(:disabled) { border-color:var(--accent); }
+.group-pilot .group-button.group-icon-button[aria-pressed="true"],
+.group-pilot .group-button.group-icon-button[aria-expanded="true"] { background:var(--accent);color:#fff;border-color:currentColor; }
+.group-pilot .group-button.group-icon-button[aria-disabled="true"] { opacity:.66;cursor:wait; }
+.group-pilot .group-button.group-icon-button[data-icon="callEnd"] { background:#e5484d;color:#fff; }
+.group-door-label { flex:1 0 min-content;min-width:max-content;font-weight:700; }
+.group-door-queue .group-icon-button[data-icon="check"] { border-color:var(--accent); }
+.group-key-tip { position:fixed;z-index:99999;pointer-events:none;padding:4px 9px;border-radius:6px;background:#16162b;color:#fff;font:600 12px/1.4 system-ui; }
+@media (pointer:coarse) { .group-pilot .group-button.group-icon-button { width:44px;height:44px;min-width:44px;min-height:44px; } }
+
+/* Managed rooms give the width to the lesson. Controls and video use horizontal rails. */
+.group-managed .main { grid-template-columns:minmax(0,1fr);gap:0;padding:8px 12px; }
+.group-managed .side { display:none; }
+.group-managed .group-panel {
+  position:relative;z-index:44;flex:0 0 auto;width:auto;height:auto;margin:0 12px 6px;padding:4px 7px;gap:4px;
+  border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);overflow:visible;
+}
+.group-managed .group-meeting-strip { display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 9px; }
+.group-managed .group-heading { justify-content:center;gap:4px 8px;font-size:12px; }
+.group-managed .group-clock { color:var(--mute);white-space:nowrap; }
+.group-managed .group-media-status { color:var(--mute); }
+.group-managed .group-layout-picker { border-inline-start:1px solid var(--line);padding-inline-start:7px; }
+.group-managed .group-flyout {
+  position:absolute;right:0;bottom:calc(100% + 5px);z-index:1;width:min(360px,100%);max-height:min(46dvh,340px);
+  overflow:auto;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);
+}
+.group-managed .group-react-flyout,.group-managed .group-bg-flyout { width:max-content;max-width:100%;right:50%;transform:translateX(50%); }
+.group-managed .group-door .group-option { margin-top:7px; }
+.group-managed .group-icon-button[data-waiting]:not([data-waiting=""]) { position:relative; }
+.group-managed .group-icon-button[data-waiting]:not([data-waiting=""])::after {
+  content:attr(data-waiting);position:absolute;top:-4px;right:-4px;border-radius:10px;background:var(--accent);color:white;
+  min-width:16px;padding:1px 3px;font:700 11px/14px system-ui;
+}
+.group-managed .group-panel > .group-roster { display:flex;justify-content:center;flex-wrap:nowrap;gap:4px; }
+.group-managed .group-panel > .group-roster .group-person { position:relative;flex:0 1 110px; }
+.group-managed.group-call-connected .group-panel > .group-roster .group-preview { height:clamp(28px,5.3dvh,55px);aspect-ratio:auto; }
+.group-managed .group-panel > .group-roster .group-person-label { color:#f8fafc;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:2px 4px; }
+.group-managed .group-panel > .group-roster .group-pin { position:absolute;top:1px;left:1px; }
+.group-managed .group-panel > .group-roster .group-lower-hand { position:absolute;top:1px;right:1px;margin:0; }
+.group-managed:not(:has(.group-flyout:not([hidden]))) .group-panel { z-index:auto; }
+.group-managed .group-panel > .group-roster .group-pin,.group-managed .group-panel > .group-roster .group-lower-hand { opacity:0; }
+.group-managed .group-person:is(:hover,:focus-within) :is(.group-pin,.group-lower-hand) { opacity:1; }
+@media (pointer:coarse) { .group-managed .group-panel > .group-roster :is(.group-pin,.group-lower-hand) { opacity:1; } }
+@media (max-width:570px) and (orientation:portrait) {
+  .group-managed .main { padding:6px; }
+  .group-managed .group-panel { margin:0 6px 4px; }
+  .group-managed .group-meeting-strip { gap:3px 6px; }
+  .group-managed #frame { min-height:100dvh; }
+  .group-managed .slidewrap { min-height:clamp(285px,43dvh,420px);flex:1; }
+}
+@media (max-width:1050px) and (max-height:560px) and (orientation:landscape) {
+  .group-managed .main { padding:3px 8px; }
+  .group-managed .group-panel { margin:0 8px 3px;padding-block:2px; }
+  .group-managed .group-panel > .group-roster .group-person { flex-basis:90px; }
+  .group-managed .group-panel > .group-roster .group-preview:empty::after { font-size:8px; }
+  .group-managed .group-panel > .group-roster .group-person-label { font-size:10px; }
+}
+.group-managed .toast { top:68px;bottom:auto;max-width:calc(100% - 20px);width:max-content; }
+.group-managed .group-layout-stage .group-preview video { object-fit:contain; }
+.group-managed #note:not(.open) { padding-block:4px; }
+.group-managed :is(.annotbtn,.givestar) > span { display:none; }
+.group-managed :is(.annotbtn,.givestar) { width:54px;display:grid;place-items:center;padding:0; }
+@media (max-width:570px) and (orientation:portrait) {
+  .group-managed.as-teacher .stage.introslide .hero { margin-top:49px; }
+}
+@media (max-width:1050px) and (max-height:560px) and (orientation:landscape) {
+  .group-managed .stage.introslide { padding:5px 9px;gap:3px;justify-content:safe center; }
+  .group-managed .stage.introslide::before { height:24px;background-size:auto 24px; }
+  .group-managed .stage.introslide::after { height:22px; }
+  .group-managed .stage.introslide .hero { margin-top:8px; }
+  .group-managed .stage.introslide .hero h1 { font-size:clamp(16px,5.2dvh,28px); }
+  .group-managed .stage.introslide .hero p { font-size:clamp(12px,3.7dvh,17px);margin:2px 0; }
+  .group-managed .stage.introslide .vocab { flex:none;max-width:min(100%,580px); }
+  .group-managed .stage.introslide .vcard { padding:3px;gap:3px; }
+  .group-managed .stage.introslide .vcard .pic { width:clamp(22px,12dvh,65px);height:auto;aspect-ratio:1;outline-width:3px; }
+  .group-managed .stage.introslide .vcard span { font-size:clamp(10px,3.1dvh,14px); }
+}
+@media (max-width:1050px) and (max-height:560px) and (orientation:landscape) {
+  .group-managed .group-panel { flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 9px; }
+  .group-managed .group-panel > .group-roster .group-person { flex:0 1 70px;min-width:56px; }
+  .group-managed .stage.introslide .vcard .pic { width:clamp(22px,12dvh,65px);height:clamp(22px,12dvh,65px); }
+  .group-managed .stage.introslide .vcard .pic img { width:100%;height:100%;object-fit:cover; }
+}

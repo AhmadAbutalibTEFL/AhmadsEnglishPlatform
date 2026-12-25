@@ -23,6 +23,21 @@ const code=k=>IC[k]||k;
 const I=(k,c='')=>`<img class="ic ${c}" src="img/e/${code(k)}.svg" alt="" draggable="false">`;
 /* Designed UI icons: same stroke family as the website sidebar icons (site-chrome.js ICON_PATHS). Emoji stay for lesson pictures and stickers only. */
 const ICV={
+ chat:'<path d="M20 15a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
+ reactions:'<circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M9 9h.01M15 9h.01"/>',
+ invite:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M19 8v6m-3-3h6"/>',
+ callEnd:'<path d="M3 16v-3c2.4-2.3 5.4-3.5 9-3.5s6.6 1.2 9 3.5v3h-5l-1-3H9l-1 3z"/>',
+ doorOpen:'<path d="M3 21h18M5 21V5h11v16M5 5l7-3v19M9 12h.01"/>',
+ doorWaiting:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ doorClosed:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>',
+ layoutSide:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18m-12 0v6m6-6v6"/>',
+ layoutSpeaker:'<rect x="3" y="4" width="18" height="10" rx="2"/><rect x="4" y="17" width="4" height="3" rx=".6"/><rect x="10" y="17" width="4" height="3" rx=".6"/><rect x="16" y="17" width="4" height="3" rx=".6"/>',
+ layoutGrid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ pin:'<path d="m16 3 5 5-2 2-2-.5-3.5 3.5V16H11l-3-3-1-1v-2h3l3.5-3.5L13 5zM10 14l-6 6"/>',
+ send:'<path d="m22 2-6.5 20-4.6-8.9L2 8.5zM11 13l6-6"/>',
+ popout:'<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="11" y="11" width="7" height="6" rx="1"/>',
+ micOff:'<path d="m3 3 18 18M9 9v2a3 3 0 0 0 5 2M9 5a3 3 0 0 1 6 0v4M5 10v1a7 7 0 0 0 12 5M19 10v1l-.1 1M12 18v4M8 22h8"/>',
+ camOff:'<path d="m3 3 18 18M3 7v10a1 1 0 0 0 1 1h11M8 6h5a2 2 0 0 1 2 2v2l6-3.5v10"/>',
  star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
  screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 13.5V7"/><path d="m8.5 10.5 3.5-3.5 3.5 3.5"/><path d="M8 21h8"/>',
  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/>',
@@ -694,7 +709,7 @@ function setupFloatCams(){
 }
 
 /* roles + controls */
-function setRole(t){S.teacher=t;const b=document.body;b.classList.toggle('teacher',t);b.classList.toggle('student',!t);b.classList.toggle('sdraw',S.studentDraw);$('#rT').setAttribute('aria-pressed',t);$('#rS').setAttribute('aria-pressed',!t);$('#note').hidden=!t;
+function setRole(t){S.teacher=t;const b=document.body;b.classList.toggle('teacher',t);b.classList.toggle('student',!t);b.classList.toggle('sdraw',S.studentDraw);$('#note').hidden=!t;
   if(!t){if(!canAnnotate())revokeLocalPen();closeAllWidgets();if(spotEl)toggleSpot();if(curtain)toggleCurtain();if(laserOn)toggleLaser();if(shareLocal)stopShare()}
   closeAnnMenu();
   const u=new URL(location.href);t?u.searchParams.delete('view'):u.searchParams.set('view','student');history.replaceState(null,'',u)}
@@ -721,7 +736,6 @@ CR.boot=function(){
   const fsH=$('#fsHint');if(fsH)fsH.onclick=hideFsHint;
   buildFloatBar();setupFloatCams();
   maybeFsHint();
-  $('#rT').onclick=()=>setRole(true);$('#rS').onclick=()=>setRole(false);
   /* Expire on both screens, even if no further annotation messages arrive. */
   setInterval(()=>{let dirty=false;const now=Date.now();
     for(const key in ann.items){const L=ann.items[key];if(!L.some(it=>it.fx&&it.fx<=now))continue;ann.items[key]=L.filter(it=>!it.fx||it.fx>now);if(key===sk())dirty=true}
@@ -736,7 +750,6 @@ CR.boot=function(){
   addEventListener('resize',()=>{fitFrame();sizeAnn();redraw();(CR.onResize||[]).forEach(f=>f())});
   new ResizeObserver(()=>{sizeAnn();redraw()}).observe($('#slidebody'));
   const q=new URLSearchParams(location.search);
-  if(q.get('view')==='student')setRole(false);
   renderStars();
   const l=parseInt(q.get('lesson')||'1',10)-1,s=parseInt(q.get('slide')||'1',10)-1;
   S.L=CR.lessons[l]?l:0;CR.go(isNaN(s)?0:s);

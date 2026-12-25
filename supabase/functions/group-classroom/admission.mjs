@@ -57,7 +57,7 @@ export function decide(s,id,admit,now){
   }
 }
 export function setCapacity(s,expand){
-  if(!s.booking||s.door.frozen)throw groupError('Choose group expansion before starting the call.',409);
+  if(s.door.frozen)throw groupError('Choose group expansion before starting the call.',409);
   const next=expand?3:1;
   if(s.invites.length>next)throw groupError('More than one student is already admitted.',409);
   s.door.capacity=next;
