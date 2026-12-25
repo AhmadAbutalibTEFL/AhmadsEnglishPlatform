@@ -10,7 +10,11 @@ const random = () => Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=
 const hex = async (secret:string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(secret))),byte=>byte.toString(16).padStart(2,"0")).join("");
 const callName = (id:string) => "group-"+id.replaceAll("-", "");
 const day = (n:number) => new Date(n).toISOString();
-function videoEnabled(){return env("GROUP_PILOT_DAILY_ENABLED")==="true" && env("DAILY_ALLOW_PAID")!=="true" && !!env("DAILY_API_KEY");}
+function videoEnabled(){const paid=env("DAILY_ALLOW_PAID");return env("GROUP_PILOT_DAILY_ENABLED")==="true" && (paid==="" || paid==="false") && !!env("DAILY_API_KEY");}
+function groupView(row:any,principal:string,now:number){
+  const s=view(row,principal,now), enabled=videoEnabled();
+  return {...s,video:s.video&&enabled,mediaEnabled:enabled,videoEnabled:principal==="teacher"&&enabled};
+}
 function services(){let key=env("SUPABASE_SERVICE_ROLE_KEY");if(!key){const o=JSON.parse(env("SUPABASE_SECRET_KEYS")||"{}"); key=o.default||Object.values(o)[0];}if(!key)throw fail("Groups are not enabled yet.",503);return createClient(env("SUPABASE_URL"),key);}
 const open = (row:any,now:number) => !!row && !row.ended && now < Date.parse(row.expires_at);
 async function teacher(req:Request){
@@ -69,11 +73,11 @@ async function flipVideo(db:any,id:string,owner:string,now:number){
   if(ledger.error||ledger.data?.teacher_id!==owner||ledger.data?.reserved_pm!==need||Date.parse(ledger.data?.expires_at)!==s.expires)throw fail("Could not verify the full video reservation.",503);
   if(!open(await load(db,id),Date.now())||!videoEnabled())throw fail("Video is no longer available for this room.",409);
   // Admit a single connection per issued identity AND verify the provider's limits before giving anyone a token.
-  let r=await api("rooms","POST",{name,privacy:"private",properties:{max_participants:CAP,enable_chat:false,exp,eject_at_room_exp:true,enforce_unique_user_ids:true}});
+  let r=await api("rooms","POST",{name,privacy:"private",properties:{max_participants:CAP,enable_chat:false,enable_screenshare:true,enable_adaptive_simulcast:true,exp,eject_at_room_exp:true,enforce_unique_user_ids:true}});
   if(r.status===400)r=await api("rooms/"+name);
   if(!r.ok)throw fail("The video provider did not accept the four-seat room. No video tokens issued.",503);
   const daily=await r.json(),c=daily?.config;
-  if(daily?.name!==name||daily?.privacy!=="private"||!c||c.max_participants!==CAP||c.exp!==exp||c.eject_at_room_exp!==true||c.enforce_unique_user_ids!==true||(c.enable_recording&&c.enable_recording!=="off")||typeof daily.url!=="string"||!/^https:\/\/[a-z0-9-]+\.daily\.co\/group-[a-f0-9]{32}$/i.test(daily.url))throw fail("The provider did not confirm the required video limits. No video tokens issued.",503);
+  if(daily?.name!==name||daily?.privacy!=="private"||!c||c.max_participants!==CAP||c.exp!==exp||c.eject_at_room_exp!==true||c.enforce_unique_user_ids!==true||c.enable_screenshare!==true||c.enable_adaptive_simulcast!==true||(c.enable_recording&&c.enable_recording!=="off")||typeof daily.url!=="string"||!/^https:\/\/[a-z0-9-]+\.daily\.co\/group-[a-f0-9]{32}$/i.test(daily.url))throw fail("The provider did not confirm the required video limits. No video tokens issued.",503);
   for(let i=0;i<8;i++){
     const fresh=await load(db,id);if(!open(fresh,Date.now())||!videoEnabled()){await api("rooms/"+name,"DELETE");throw fail("This lesson ended.",410);}
     if(fresh.payload.video)return;
@@ -86,7 +90,7 @@ async function videoToken(row:any,principal:string){
   const isT=principal==="teacher";
   const seat=row.payload.invites.find((x:any)=>x.id===principal);
   const {exp,url,teacherId}=row.payload.video;
-  const r=await api("meeting-tokens","POST",{properties:{room_name:callName(row.id),exp,eject_at_token_exp:true,is_owner:false,user_id:isT?teacherId:principal,user_name:isT?"Teacher":"Student "+seat.num,enable_screenshare:false,start_audio_off:true,start_video_off:true}});
+  const r=await api("meeting-tokens","POST",{properties:{room_name:callName(row.id),exp,eject_at_token_exp:true,is_owner:false,user_id:isT?teacherId:principal,user_name:isT?"Teacher":"Student "+seat.num,enable_screenshare:isT,permissions:{canSend:isT?["audio","video","screenVideo"]:["audio","video"],canAdmin:false},start_audio_off:true,start_video_off:true}});
   if(!r.ok)throw fail("Video could not connect.",503);const d=await r.json();if(typeof d.token!=="string")throw fail("Video could not connect.",503);
   return {url,token:d.token,exp};
 }
@@ -96,6 +100,7 @@ Deno.serve(async(req:Request)=>{
   try{
     if(!isId(env("GROUP_PILOT_TEACHER_ID")))throw fail("Groups are not enabled yet.",503);
     const b=await jsonBody(req),db=services(),a=b.action;
+    if((a==="enabled"||a==="create")&&!videoEnabled())throw fail("Group calls are not enabled yet.",503);
     if(a==="enabled"){
       const owner=await teacher(req);
       const {data,error}=await db.from("classroom_group_pilot").select("id").eq("owner_id",owner).eq("ended",false).gt("expires_at",day(Date.now())).maybeSingle();
@@ -109,7 +114,7 @@ Deno.serve(async(req:Request)=>{
       const s=initial(b.minutes,now,expires,invites.map(({token,...x})=>x));
       const r=await db.rpc("classroom_group_create",{p_id:id,p_owner:owner,p_exp:day(expires),p_payload:s});
       if(r.error)throw fail("Could not create the classroom.",503);if(r.data!==true)throw fail("Finish your other group lesson before opening a new one.",409);
-      return reply({id,invites:invites.map(x=>({num:x.num,token:x.token})),state:{...view({id,ended:false,payload:s},"teacher",now),videoEnabled:videoEnabled()}});
+      return reply({id,invites:invites.map(x=>({num:x.num,token:x.token})),state:groupView({id,ended:false,payload:s},"teacher",now)});
     }
     if(!isId(b.id))throw fail("Invalid classroom link.",400);
     if(!["sync","end","start-video","video-token","leave"].includes(a))throw fail("Invalid classroom action.",400);
@@ -134,7 +139,7 @@ Deno.serve(async(req:Request)=>{
         if(isT)s.teacherSeen=now;else seat.seen=now;
         append(s,b.events??[],principal,b.epoch,now);
       }
-      const response={...view(row,principal,now),videoEnabled:isT&&videoEnabled()};
+      const response=groupView(row,principal,now);
       if(a==="end")row.payload={expires:s.expires}; // immediately clear temporary board and invite data
       if(await save(db,row)){
         if(a==="end"&&s.video&&env("DAILY_API_KEY")){try{await api("rooms/"+callName(row.id),"DELETE");}catch{/* fixed provider expiry still closes the call */}}

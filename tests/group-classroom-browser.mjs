@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 
 const repo=resolve(new URL('..',import.meta.url).pathname), rows=new Map(), ledger=new Map(), rooms=new Map();
 const teacher='034991c1-51ed-4b40-880b-b63291091fb3';
-let teacherDelay=0, reported=0, providerFail=false, providerWrongCap=false, providerCalls=0;
+let teacherDelay=0, reported=0, providerFail=false, providerWrongCap=false, providerP2P=false, providerCalls=0;
 const env={GROUP_PILOT_TEACHER_ID:teacher, SUPABASE_SERVICE_ROLE_KEY:'fixture-svc', SUPABASE_URL:'https://offline.invalid',SUPABASE_ANON_KEY:'fixture', GROUP_PILOT_DAILY_ENABLED:'true', DAILY_API_KEY:'fixture-daily'};
 let handle;
 globalThis.Deno={env:{get:k=>env[k]},serve:fn=>{handle=fn}};
@@ -38,7 +38,7 @@ globalThis.fetch=async(url,opt)=>{
   providerCalls++;
   if(u.pathname==='/v1/rooms'){
     const d=JSON.parse(opt.body);if(rooms.has(d.name))return new Response(null,{status:400});
-    const c={...d.properties};if(providerWrongCap)c.max_participants=200;
+    const c={...d.properties};if(providerWrongCap)c.max_participants=200;if(providerP2P)c.enable_adaptive_simulcast=false;
     const room={name:d.name,privacy:d.privacy,config:c,url:'https://fixture.daily.co/'+d.name};rooms.set(d.name,room);return Response.json(room);
   }
   if(u.pathname==='/v1/meeting-tokens')return Response.json({token:JSON.stringify(JSON.parse(opt.body).properties)});
@@ -67,6 +67,38 @@ async function ctx(type,viewport){
     let broadcasts=[];
     window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:isTeacher?{access_token:'teacher-fixture'}:null}})},functions:{invoke:async()=>({data:{}})},channel:()=>{const ch={on(){return ch},subscribe(fn){fn('SUBSCRIBED');return ch},track(){return ch},send(x){broadcasts.push(x);return ch},presenceState(){return {}},untrack(){},unsubscribe(){}};return ch}})};
     window.fixtureBroadcasts=broadcasts;
+    const makeVideo=(screen=false)=>{
+      const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=560;
+      const x=canvas.getContext('2d');x.fillStyle=screen?'#eef1ff':'#38235a';x.fillRect(0,0,1000,560);
+      if(screen){x.fillStyle='#242348';x.font='bold 60px serif';x.fillText('Test PDF',64,126);x.font='30px sans-serif';x.fillText('Central ideas and summary',64,201);}
+      const stream=canvas.captureStream(3);stream.getVideoTracks()[0].requestFrame();return stream;
+    };
+    Object.defineProperty(navigator.mediaDevices,'getDisplayMedia',{configurable:true,value:async()=>{
+      if(window.fixtureCancelShare)throw new DOMException('Canceled','NotAllowedError');
+      if(window.fixtureDeferShare)await new Promise(r=>{window.fixtureFinishPicker=r;});
+      const stream=makeVideo(true);window.fixtureLastCapture=stream.getVideoTracks()[0];return stream;
+    }});
+    window.DailyIframe={createCallObject:()=>{
+      const handlers=new Map();let mic=false,camera=false;
+      const participants={};const emit=(kind,event={})=>handlers.get(kind)?.forEach(cb=>cb(event));
+      const attach=(p,kind,media)=>{if(p.tracks[kind])p.tracks[kind].persistentTrack.stop();if(media)p.tracks[kind]={state:'playable',persistentTrack:media};else delete p.tracks[kind];emit(media?'track-started':'track-stopped');};
+      const c={on(k,cb){handlers.set(k,[...(handlers.get(k)||[]),cb]);return c;},
+        async join(d){const t=JSON.parse(d.token);participants.local={local:true,user_id:t.user_id,tracks:{}};window.fixtureToken=t;},participants:()=>participants,
+        localAudio:()=>mic,localVideo:()=>camera,async setLocalAudio(v){mic=v;emit('participant-updated');},
+        async setLocalVideo(v){camera=v;attach(participants.local,'video',v?makeVideo().getVideoTracks()[0]:null);},
+        startScreenShare({mediaStream}){window.fixtureSharedTrack=mediaStream.getVideoTracks()[0];emit('local-screen-share-started');},
+        stopScreenShare(){window.fixtureSharedTrack=null;emit('local-screen-share-stopped');},
+        destroy(){for(const p of Object.values(participants))for(const t of Object.values(p.tracks))t.persistentTrack.stop();emit('left-meeting');return Promise.resolve();}
+      };
+      window.fixtureEmit=emit;window.fixtureRemote=(uid,kind,on)=>{
+        const user=participants[uid]??(participants[uid]={user_id:uid,local:false,tracks:{}});
+        let track=null;
+        if(on&&kind==='audio'){const ac=new AudioContext();track=ac.createMediaStreamDestination().stream.getAudioTracks()[0];}
+        if(on&&kind!=='audio')track=makeVideo(kind==='screenVideo').getVideoTracks()[0];
+        attach(user,kind,track);
+      };
+      return c;
+    }};
   },type==='teacher');
   await c.route('https://crtxvqamgksiigfpmxvg.supabase.co/functions/v1/group-classroom',async route=>{
     const r=route.request(),action=r.method()==='POST'?JSON.parse(r.postData()).action:'';
@@ -92,6 +124,10 @@ try{
  assert.equal(await rtc.page.locator('body').evaluate(e=>e.classList.contains('as-student')),true);
  assert.equal(await rtc.page.locator('.group-panel').count(),0);
  console.log('1:1 teacher and student entry paths still use their legacy UI/channel');
+ delete env.GROUP_PILOT_DAILY_ENABLED;
+ assert.equal((await endpoint({action:'enabled'},'teacher-fixture')).status,503);
+ assert.equal((await endpoint({action:'create',count:3,minutes:50},'teacher-fixture')).status,503);
+ env.GROUP_PILOT_DAILY_ENABLED='true';
  const teach=await ctx('teacher',{width:1440,height:900});const p=teach.page;
  await p.goto(origin+'/classroom/index.html');await p.getByRole('button',{name:'Start group lesson',exact:true}).click();
  await p.getByRole('button',{name:'Create private room'}).click();
@@ -130,10 +166,20 @@ try{
  reported=0;providerFail=true;assert.equal((await endpoint(b,'teacher-fixture')).status,503);assert.equal(providerCalls,0);providerFail=false;
  env.DAILY_ALLOW_PAID='true';assert.equal((await endpoint(b,'teacher-fixture')).status,503);assert.equal(providerCalls,0);delete env.DAILY_ALLOW_PAID;
  providerWrongCap=true;assert.equal((await endpoint(b,'teacher-fixture')).status,503);assert.equal((await endpoint({id,...account,action:'video-token'})).status,409);
- rooms.clear();providerWrongCap=false;assert.equal((await endpoint(b,'teacher-fixture')).status,200);
+ rooms.clear();providerWrongCap=false;providerP2P=true;
+ assert.equal((await endpoint(b,'teacher-fixture')).status,503);
+ rooms.clear();providerP2P=false;
+ await p.getByRole('button',{name:'Start group call',exact:true}).click();
+ await p.getByText('Call connected.',{exact:true}).waitFor();
  assert.equal([...ledger.values()][0].reserved_pm,200);
  const t=await endpoint({id,...account,action:'video-token'});assert.equal(t.status,200);const token=JSON.parse(t.d.token);
  assert.equal(token.eject_at_token_exp,true);assert.equal(token.is_owner,false);assert.equal(token.enable_screenshare,false);assert.equal(token.start_audio_off,true);
+ assert.deepEqual(token.permissions,{canSend:['audio','video'],canAdmin:false});
+ const t2=await endpoint({id,mode:'teacher',action:'video-token'},'teacher-fixture');assert.equal(t2.status,200);const hostToken=JSON.parse(t2.d.token);
+ assert.equal(hostToken.enable_screenshare,true);assert.equal(hostToken.is_owner,false);assert.equal(hostToken.exp,token.exp);
+ assert.deepEqual(hostToken.permissions,{canSend:['audio','video','screenVideo'],canAdmin:false});
+ const hostMediaId=hostToken.user_id;
+ assert.equal((await endpoint({id,mode:'teacher',action:'video-token'},'fixture')).status,403);
  assert.equal((await endpoint({id,invite:'a'.repeat(64),device:'b'.repeat(64),action:'video-token'})).status,403);
  console.log('Edge fail-closed: budget refusal, meter failure, paid override, wrong provider cap, per-seat video issuance');
  await p.getByRole('button',{name:'Open EST lesson'}).click();await s1.page.getByRole('heading',{name:'Central ideas and summary'}).waitFor();
@@ -159,9 +205,67 @@ try{
  await p.getByRole('button',{name:/^C\. The combination/}).click();await s1.page.getByText('Correct',{exact:true}).waitFor();
  await p.locator('.group-course-content').evaluate(e=>e.scrollTop=(e.scrollHeight-e.clientHeight)*.6);
  await s2.page.waitForFunction(()=>{const e=document.querySelector('.group-course-content');return e.scrollTop/(e.scrollHeight-e.clientHeight)>.45;});
+ for(const student of [s1,s2,s3]){
+   await student.page.getByRole('button',{name:'Join call',exact:true}).click();
+   await student.page.getByText('Call connected.',{exact:true}).waitFor();
+   assert.equal(await student.page.getByRole('button',{name:'Share screen',exact:true}).count(),0);
+ }
+ for(const page of [p,s1.page,s2.page,s3.page]){
+   await page.getByRole('button',{name:'Unmute',exact:true}).click();await page.getByRole('button',{name:'Mute',exact:true}).waitFor();
+   await page.getByRole('button',{name:'Camera on',exact:true}).click();await page.getByRole('button',{name:'Camera off',exact:true}).waitFor();
+   await page.locator('.group-preview video').first().waitFor();
+ }
+ await s1.page.evaluate(uid=>window.fixtureRemote(uid,'screenVideo',true),token.user_id);
+ assert.equal(await s1.page.locator('.group-screen').isVisible(),false);
+ await s1.page.evaluate(uid=>window.fixtureRemote(uid,'screenVideo',false),token.user_id);
+ await p.evaluate(()=>{window.fixtureCancelShare=true;});
+ await p.getByRole('button',{name:'Share screen',exact:true}).click();await p.getByText('Screen sharing canceled.',{exact:true}).waitFor();
+ await p.evaluate(()=>{window.fixtureCancelShare=false;window.fixtureDeferShare=true;});
+ await p.getByRole('button',{name:'Share screen',exact:true}).click();
+ await p.waitForFunction(()=>typeof window.fixtureFinishPicker==='function');
+ await p.evaluate(()=>{
+   window.fixtureEmit('network-connection',{type:'sfu',event:'interrupted'});
+   window.fixtureEmit('network-connection',{type:'sfu',event:'connected'});
+   window.fixtureDeferShare=false;window.fixtureFinishPicker();
+ });
+ await p.waitForFunction(()=>window.fixtureLastCapture?.readyState==='ended');
+ assert.equal(await p.locator('.group-screen').isVisible(),false);
+ await p.getByRole('button',{name:'Share screen',exact:true}).click();await p.locator('.group-screen').waitFor();
+ await p.locator('.group-screen video').evaluate(el=>el.play());
+ await p.screenshot({path:shots+'/group-share-teacher.png'});
+ for(const [name,page] of [['phone',s1.page],['landscape',s2.page],['desktop',s3.page]]){
+   await page.evaluate(uid=>{window.fixtureRemote(uid,'screenVideo',true);window.fixtureRemote(uid,'video',true);},hostMediaId);
+   await page.locator('.group-screen').waitFor();
+   await page.locator('.group-screen video').evaluate(el=>el.play());
+   await page.getByText('Teacher is sharing their screen',{exact:true}).waitFor();
+   assert.equal(await page.locator('#fsBtn').isVisible(),true);
+   await page.screenshot({path:shots+`/group-share-student-${name}.png`});
+ }
+ await s1.page.evaluate(uid=>window.fixtureRemote(uid,'audio',true),hostMediaId);
+ await s1.page.waitForFunction(()=>document.querySelector('.group-panel audio')?.srcObject?.getAudioTracks().length===1);
+ assert.equal(await p.locator('.group-panel audio').count(),0);
+ const rejoiningId=await s3.page.evaluate(()=>window.fixtureToken.user_id);
+ await s3.page.getByRole('button',{name:'Leave call',exact:true}).click();
+ await s3.page.locator('.group-screen').waitFor({state:'hidden'});
+ await s3.page.getByRole('button',{name:'Join call',exact:true}).click();
+ await s3.page.getByText('Call connected.',{exact:true}).waitFor();
+ assert.equal(await s3.page.evaluate(()=>window.fixtureToken.user_id),rejoiningId);
+ await p.locator('.group-screen').getByRole('button',{name:'Stop sharing',exact:true}).click();
+ await p.locator('.group-screen').waitFor({state:'hidden'});
+ await p.getByRole('button',{name:'Share screen',exact:true}).click();await p.locator('.group-screen').waitFor();
+ await p.evaluate(()=>window.fixtureEmit('network-connection',{type:'sfu',event:'interrupted'}));
+ await p.locator('.group-screen').waitFor({state:'hidden'});
+ assert.equal(await p.evaluate(()=>window.fixtureSharedTrack),null);
+ await p.evaluate(()=>window.fixtureEmit('network-connection',{type:'sfu',event:'connected'}));
+ await p.getByText(/Call reconnected/).waitFor();assert.equal(await p.locator('.group-screen').isVisible(),false);
+ await s2.page.evaluate(()=>window.fixtureEmit('network-connection',{type:'sfu',event:'interrupted'}));
+ await s2.page.locator('.group-screen').waitFor({state:'hidden'});
+ await s2.page.evaluate(uid=>{window.fixtureRemote(uid,'screenVideo',false);window.fixtureEmit('network-connection',{type:'sfu',event:'connected'});},hostMediaId);
+ assert.equal(await s2.page.locator('.group-screen').isVisible(),false);
+ console.log('Group media UI: four joins, device controls, teacher-only sharing, rejected picker, explicit stop and no screen auto-restart after loss');
  const before=await s1.page.locator('.group-course-content').textContent();
  teacherDelay=1;rows.get(id).payload.teacherSeen=Date.now()-10000;
- await s1.page.getByText('Teacher reconnecting…',{exact:true}).waitFor();assert.equal(await s1.page.locator('.group-course-content').textContent(),before);
+ await s1.page.getByText('Teacher reconnecting…',{exact:true}).waitFor();await s1.page.locator('.group-screen').waitFor({state:'hidden'});assert.equal(await s1.page.locator('.group-course-content').textContent(),before);
  await s1.page.reload();await s1.page.getByText('Teacher reconnecting…',{exact:true}).waitFor();assert.equal(await s1.page.locator('.group-course-content').textContent(),before);
  assert.equal(await s1.page.locator('.group-course-content button').count(),0);
  await s1.page.waitForFunction(()=>{const e=document.querySelector('.group-course-content');return e.scrollTop/(e.scrollHeight-e.clientHeight)>.45;});
