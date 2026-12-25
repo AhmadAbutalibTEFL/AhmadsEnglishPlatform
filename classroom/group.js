@@ -35,6 +35,7 @@
       $('#shareBtn').hidden=true;$('#bgBtn').hidden=true;$('#fsHint').hidden=true;
       $('#penBtn').hidden=!teacher;$('#cam').hidden=true;$('#mic').hidden=true;
       groupPanel=mk('section','','group-panel');groupPanel.setAttribute('aria-label','Group classroom');
+      const panelTitle=mk('div','GROUP CLASSROOM','group-panel-title');groupPanel.append(panelTitle);
       const line=mk('div','','group-heading');status=mk('span','Connecting…','group-status');status.setAttribute('role','status');clock=mk('span','','group-clock');
       line.append(status,clock);groupPanel.append(line);
       const controls=mk('div','','group-controls');
