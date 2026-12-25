@@ -44,6 +44,7 @@ function safeEvent(m) {
   if(t==='ann') return typeof m.key==='string'&&/^[a-zA-Z0-9:_-]{1,60}$/.test(m.key)&&Array.isArray(m.items)&&m.items.length<=90&&JSON.stringify(m.items).length<=16000?{t,key:m.key,items:m.items.map(annotation).filter(Boolean)}:null;
   if(t==='theme') return {t,l:!!m.l};
   if(t==='star') return {t};
+  if(t==='misc') return {t,sd:!!m.sd};
   if(t==='tool'&&['wheel','timer','dice','score','light','zoom','slides','laser','spot','curtain'].includes(m.w)) return {t,w:m.w};
   if(t==='board'&&['slides','est'].includes(m.board)) return {t,board:m.board};
   if(t==='est-scroll'&&bounded(m.scroll,0,1)) return {t,scroll:m.scroll};
@@ -63,7 +64,8 @@ export function append(s, messages, principal, epoch, now) {
     const m=safeEvent(incoming);
     if(!m) continue;
     if(!isTeacher&&m.t==='hand') {const seat=s.invites.find(x=>x.id===principal); if(seat) seat.hand=m.on; continue;}
-    if(!isTeacher) continue;
+    if(!isTeacher&&!(m.t==='ann'&&s.booking&&s.invites.length===1&&s.studentDraw))continue;
+    if(m.t==='misc'){if(isTeacher&&s.booking&&s.invites.length<=1)s.studentDraw=m.sd;continue;}
     if(m.t==='lower-hand'){const seat=s.invites.find(x=>x.id===m.seat);if(seat)seat.hand=false;continue;}
     if(m.t==='board') {s.board=m.board;s.epoch++;continue;}
     if(m.t==='est-scroll') {if(s.board==='est') s.est.scroll=m.scroll;continue;}
@@ -74,7 +76,7 @@ export function append(s, messages, principal, epoch, now) {
     if(m.t==='go'||m.t==='lesson') {s.epoch++;s.nav=m;s.events=[];continue;}
     if(m.t==='theme') {s.theme=m.l;continue;}
     if(m.t==='star') {s.stars=Math.min(10,s.stars+1);continue;}
-    if(m.t==='ann') {if(Object.keys(s.ink).length<24||Object.hasOwn(s.ink,m.key))s.ink[m.key]=m.items;continue;}
+    if(m.t==='ann') {if(Object.keys(s.ink).length<24||Object.hasOwn(s.ink,m.key)){s.ink[m.key]=m.items;if(!isTeacher)s.studentInkVersion=(s.studentInkVersion||0)+1;}continue;}
     if(s.events.length>=MAX_EVENTS) continue;
     s.events.push({...m, n:++s.seq, who:principal});
   }
@@ -84,7 +86,8 @@ export function view(row, principal, now) {
   const t=principal==='teacher';
   return {id:row.id,you:principal,now,ended:row.ended,start:s.start,expires:s.expires,minutes:s.minutes,
     teacherOnline:isOnline(s.teacherSeen,now), epoch:s.epoch, nav:s.nav, events:s.events, theme:s.theme, board:s.board, ink:s.ink, est:s.est, stars:s.stars,
+    studentInkVersion:s.studentInkVersion||0,oneToOneDrawing:!!s.booking&&s.invites.length<=1,studentDraw:!!s.booking&&s.invites.length===1&&!!s.studentDraw,
     video:!!s.video && !row.ended, videoTeacherId:s.video?.teacherId??null,
-    seats:s.invites.map(x=>({id:x.id,num:x.num,online:isOnline(x.seen,now),hand:!!x.hand,...(t?{used:!!x.device}:{})}))};
+    seats:s.invites.map(x=>({id:x.id,num:x.num,...(s.door?{name:x.name}:{}),online:isOnline(x.seen,now),hand:!!x.hand,...(t?{used:!!x.device}:{})}))};
 }
 export const isId = v => typeof v==='string' && uuid.test(v);

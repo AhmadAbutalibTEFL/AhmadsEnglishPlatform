@@ -18,7 +18,7 @@ var newSeed=function(){return Math.floor(origRandom()*4294967295)};
 ["setPointerCapture","releasePointerCapture"].forEach(function(n){var o=Element.prototype[n];Element.prototype[n]=function(){try{return o.apply(this,arguments)}catch(e){}}});
 
 var CR=null,ch=null,room=null,role=null,live=false,replaying=false,peerOnline=false,myId=Math.random().toString(36).slice(2,8);
-var group=null,groupSeen=0,groupNav="";
+var group=null,groupSeen=0,groupNav="",groupInkSeen=0;
 var log=[],lastSeed=null,lastAnn="",lastMisc="";
 var ROOTS={stage:"#stage",overlays:"#overlays",widgets:"#widgets"};
 function frameRect(){return $("#frame").getBoundingClientRect()}
@@ -237,6 +237,11 @@ function init(){
   document.addEventListener("click",onClick,true);document.addEventListener("input",onInput,true);document.addEventListener("scroll",onScroll,true);
   var q=new URLSearchParams(location.search),r=q.get("room"),ro=q.get("role");
   var btn=$("#liveBtn");
+  function legacy(){
+    if(!window.supabase){if(btn)btn.hidden=true;return}
+    if(r&&/^[a-z0-9]{6,32}$/.test(r)){start(r,ro==="teacher"?"teacher":"student");if(role==="teacher")btn.onclick=inviteSheet;else btn.hidden=true}
+    else btn.onclick=function(){room=newRoom();start(room,"teacher");btn.onclick=inviteSheet;inviteSheet()};
+  }
   var pilot=window.CR_GROUP&&CR_GROUP.init(q,{
     activate:function(bridge,teacher){
       group=bridge;role=teacher?"teacher":"student";live=true;
@@ -247,12 +252,13 @@ function init(){
       setInterval(watch,250);
     },
     receive:function(s,force){
-      if(!group||!live||(role==="teacher"&&!force))return;
+      if(!group||!live)return;
+      if(role==="teacher"&&!force){if(s.studentInkVersion>groupInkSeen){groupInkSeen=s.studentInkVersion;CR.ann.items=s.ink||{};CR.redraw();lastAnn=snapAnn();}return;}
       var key=s.nav&&[s.nav.L,s.nav.i,s.nav.seed].join(":");
       if(key&&groupNav!==key){groupNav=key;groupSeen=0;CR._remoteNav({t:"lesson",L:s.nav.L,i:s.nav.i,seed:s.nav.seed})}
       if(s.theme!==null&&!!CR.light!==!!s.theme)CR.setTheme(s.theme,true);
       if(CR.S.stars!==s.stars){CR.S.stars=s.stars;CR.renderStars()}
-      CR.ann.items=s.ink||{};CR.redraw();lastAnn=snapAnn();
+      groupInkSeen=s.studentInkVersion||0;CR.ann.items=s.ink||{};CR.redraw();lastAnn=snapAnn();
       var replayingSaved=replaying;replaying=true;CR.fast=true;
       try{s.events.forEach(function(m){if(m.n<=groupSeen)return;groupSeen=m.n;
         if(m.t==="s"){var box=$("#stage");box.scrollTop=m.top*box.scrollHeight}
@@ -260,11 +266,9 @@ function init(){
       })}finally{CR.fast=false;replaying=replayingSaved}
     },
     initial:function(){CR.go(CR.S.i)},stop:function(){live=false}
-  },!!r);
+  },r?{code:r,role:ro,fallback:()=>{btn.hidden=false;legacy()}}:null);
   if(pilot){btn.hidden=true;return}
-  if(!window.supabase){if(btn)btn.hidden=true;return}
-  if(r&&/^[a-z0-9]{6,32}$/.test(r)){start(r,ro==="teacher"?"teacher":"student");if(role==="teacher")btn.onclick=inviteSheet;else btn.hidden=true}
-  else btn.onclick=function(){room=newRoom();start(room,"teacher");btn.onclick=inviteSheet;inviteSheet()};
+  legacy();
 }
 window.CR_SYNC={useSeed:useSeed};
 Object.defineProperty(window,"CR_SYNC_READY",{value:true});

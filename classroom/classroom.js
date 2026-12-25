@@ -611,7 +611,7 @@ function pipBuildUi(d,w){
   };
   const annBtn=mk(ISVG('pen')+'<span>Annotate</span>','Annotation tools',()=>{pa.hidden=!pa.hidden;annBtn.classList.toggle('on',!pa.hidden);if(!pa.hidden){if(ann.tool==='hand')setTool('pen');fill()}else setTool('hand',true)},'pwide');
   const sd=mk(ISVG('child'),'Let the student draw',()=>{setStudentDraw(!S.studentDraw);toast(S.studentDraw?'The student can draw now':'Student drawing is off');sd.classList.toggle('on',S.studentDraw);sd.title=S.studentDraw?'Student can draw (tap to stop)':'Let the student draw'});
-  sd.classList.toggle('on',S.studentDraw);
+  sd.dataset.ann='Student drawing';sd.classList.toggle('on',S.studentDraw);
   const star=mk(ISVG('star'),'Give star',()=>$('#give').click());
   const tim=mk(ISVG('timer'),'Timer',()=>openWidget('timer','Timer',timerWidget));
   const menu=d.createElement('div');menu.className='pipmenu';menu.hidden=true;

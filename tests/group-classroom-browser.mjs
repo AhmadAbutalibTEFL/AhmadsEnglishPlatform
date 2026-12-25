@@ -6,7 +6,7 @@ import { resolve, extname } from 'node:path';
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
 
-const repo=resolve(new URL('..',import.meta.url).pathname), rows=new Map(), ledger=new Map(), rooms=new Map();
+const repo=resolve(new URL('..',import.meta.url).pathname), rows=new Map(), ledger=new Map(), rooms=new Map(), bookings=new Map();
 const teacher='034991c1-51ed-4b40-880b-b63291091fb3';
 let teacherDelay=0, reported=0, providerFail=false, providerWrongCap=false, providerP2P=false, providerCalls=0;
 const env={GROUP_PILOT_TEACHER_ID:teacher, SUPABASE_SERVICE_ROLE_KEY:'fixture-svc', SUPABASE_URL:'https://offline.invalid',SUPABASE_ANON_KEY:'fixture', GROUP_PILOT_DAILY_ENABLED:'true', DAILY_API_KEY:'fixture-daily'};
@@ -26,7 +26,7 @@ globalThis.fixtureFactory=(url,key,opt)=>{
     }
     throw Error(action);
   },from(table){let filters={},write,minExpiry;const api={select(){return api},eq(k,v){filters[k]=v;return api;},gt(k,v){if(k==='expires_at')minExpiry=v;return api;},update(v){write=v;return api;},async maybeSingle(){
-    const item=table==='classroom_sessions'?ledger.get(filters.room):filters.owner_id?[...rows.values()].find(r=>r.owner_id===filters.owner_id&&r.ended===filters.ended&&r.expires_at>minExpiry):rows.get(filters.id);
+    const item=table==='bookings'?bookings.get(filters.id):table==='classroom_sessions'?ledger.get(filters.room):filters.owner_id?[...rows.values()].find(r=>r.owner_id===filters.owner_id&&r.ended===filters.ended&&r.expires_at>minExpiry):rows.get(filters.id);
     if(!item||('version'in filters&&item.version!==filters.version))return {data:null};
     if(write)Object.assign(item,structuredClone(write));return {data:structuredClone(item)};
   }};return api;}};
@@ -63,13 +63,14 @@ const pages=[];
 async function ctx(type,viewport){
   const c=await browser.newContext({viewport});const page=await c.newPage();page.setDefaultTimeout(9000);pages.push(page);
   page.on('pageerror',e=>errors.push(type+': '+e.message));
-  await c.addInitScript(isTeacher=>{
+  await c.addInitScript(({isTeacher,signedGuest})=>{
     let broadcasts=[];
-    window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:isTeacher?{access_token:'teacher-fixture'}:null}})},functions:{invoke:async()=>({data:{}})},channel:()=>{const ch={on(){return ch},subscribe(fn){fn('SUBSCRIBED');return ch},track(){return ch},send(x){broadcasts.push(x);return ch},presenceState(){return {}},untrack(){},unsubscribe(){}};return ch}})};
+    window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:isTeacher?{access_token:'teacher-fixture'}:signedGuest?{access_token:'guest-fixture',user:{user_metadata:{full_name:'Guest on parent account'}}}:null}})},functions:{invoke:async()=>({data:{}})},channel:()=>{const ch={on(){return ch},subscribe(fn){fn('SUBSCRIBED');return ch},track(){return ch},send(x){broadcasts.push(x);return ch},presenceState(){return {}},untrack(){},unsubscribe(){}};return ch}})};
     window.fixtureBroadcasts=broadcasts;
     const makeVideo=(screen=false)=>{
       const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=560;
       const x=canvas.getContext('2d');x.fillStyle=screen?'#eef1ff':'#38235a';x.fillRect(0,0,1000,560);
+      if(!screen){x.fillStyle='#bba9f6';x.beginPath();x.arc(500,208,64,0,Math.PI*2);x.fill();x.beginPath();x.ellipse(500,411,134,94,0,0,Math.PI*2);x.fill();x.font='22px sans-serif';x.fillText('SIMULATED CAMERA',38,526);}
       if(screen){x.fillStyle='#242348';x.font='bold 60px serif';x.fillText('Test PDF',64,126);x.font='30px sans-serif';x.fillText('Central ideas and summary',64,201);}
       const stream=canvas.captureStream(3);stream.getVideoTracks()[0].requestFrame();return stream;
     };
@@ -86,7 +87,7 @@ async function ctx(type,viewport){
       const participants={};const emit=(kind,event={})=>handlers.get(kind)?.forEach(cb=>cb(event));
       const attach=(p,kind,media)=>{if(p.tracks[kind])p.tracks[kind].persistentTrack.stop();if(media)p.tracks[kind]={state:'playable',persistentTrack:media};else delete p.tracks[kind];emit(media?'track-started':'track-stopped');};
       const c={on(k,cb){handlers.set(k,[...(handlers.get(k)||[]),cb]);return c;},
-        async join(d){const t=JSON.parse(d.token);participants.local={local:true,user_id:t.user_id,tracks:{}};window.fixtureToken=t;},participants:()=>participants,
+        async join(d){const t=JSON.parse(d.token);participants.local={local:true,user_id:t.user_id,session_id:'local',tracks:{}};window.fixtureToken=t;},participants:()=>participants,
         localAudio:()=>mic,localVideo:()=>camera,async setLocalAudio(v){mic=v;emit('participant-updated');},
         async setLocalVideo(v){camera=v;attach(participants.local,'video',v?makeVideo().getVideoTracks()[0]:null);},
         updateInputSettings(opts){window.fixtureBackground=opts;return Promise.resolve();},
@@ -96,7 +97,7 @@ async function ctx(type,viewport){
         destroy(){for(const p of Object.values(participants))for(const t of Object.values(p.tracks))t.persistentTrack.stop();emit('left-meeting');return Promise.resolve();}
       };
       window.fixtureEmit=emit;window.fixtureRemote=(uid,kind,on)=>{
-        const user=participants[uid]??(participants[uid]={user_id:uid,local:false,tracks:{}});
+        const user=participants[uid]??(participants[uid]={user_id:uid,session_id:uid,local:false,tracks:{}});
         let track=null;
         if(on&&(kind==='audio'||kind==='screenAudio')){const ac=new AudioContext();track=ac.createMediaStreamDestination().stream.getAudioTracks()[0];}
         if(on&&kind!=='audio'&&kind!=='screenAudio')track=makeVideo(kind==='screenVideo').getVideoTracks()[0];
@@ -104,7 +105,7 @@ async function ctx(type,viewport){
       };
       return c;
     }};
-  },type==='teacher');
+  },{isTeacher:type==='teacher',signedGuest:type==='signed-guest'});
   await c.route('https://crtxvqamgksiigfpmxvg.supabase.co/functions/v1/group-classroom',async route=>{
     const r=route.request(),action=r.method()==='POST'?JSON.parse(r.postData()).action:'';
     if(type==='teacher'&&teacherDelay&&action==='sync'){await route.abort();return;}
@@ -119,6 +120,7 @@ async function endpoint(payload,token='fixture'){
   return {status:rr.status,d:await rr.json()};
 }
 try{
+ if(!process.env.MEET_ONLY){
  const regular=await ctx('regular',{width:1280,height:800});
  await regular.page.goto(origin+'/classroom/index.html');
  await regular.page.getByRole('button',{name:'Go live',exact:true}).click();
@@ -328,4 +330,103 @@ try{
  const exp=await endpoint({action:'create',count:1,minutes:30},'teacher-fixture');rows.get(exp.d.id).expires_at=new Date(Date.now()-50).toISOString();
  assert.equal((await endpoint({id:exp.d.id,invite:exp.d.invites[0].token,device:'b'.repeat(64),action:'sync'})).status,410);
  assert.deepEqual(errors,[]);console.log('EST lesson and checkpoint across teacher loss, student refresh, teacher rejoin, group leave/rejoin and end');
+ }
+
+ {
+ env.CLASSROOM_MEET_V2='true';
+ const host=await ctx('teacher',{width:1440,height:900}), t=host.page;
+ await t.goto(origin+'/classroom/index.html');await t.getByRole('button',{name:'Start meeting',exact:true}).click();
+ await t.getByRole('button',{name:'Create private room'}).click();
+ await t.getByRole('heading',{name:/Share meeting link/}).waitFor();
+ const shared=await t.getByRole('textbox',{name:'Meeting link'}).inputValue(), mid=new URL(shared).searchParams.get('group');
+ assert.equal(await t.locator('#groupLinks input').count(),1);
+ await t.locator('#modal h2 button').click();
+ const ga=await ctx('signed-guest',{width:390,height:844}), gb=await ctx('guest-two',{width:844,height:390}), gc=await ctx('guest-three',{width:1024,height:768});
+ await ga.page.goto(shared);await ga.page.getByRole('button',{name:'Ask to join'}).waitFor();
+ assert.equal(await ga.page.getByRole('textbox',{name:'Your name'}).inputValue(),'Guest on parent account');
+ await ga.page.getByRole('textbox',{name:'Your name'}).fill('Aisha');await ga.page.getByRole('button',{name:'Ask to join'}).click();
+ await ga.page.getByText(/Waiting for your teacher/).waitFor();
+ const dev=await ga.page.evaluate(()=>localStorage.getItem('cr.group.device.'+new URL(location.href).searchParams.get('group')));
+ assert.equal(await ga.page.locator('#frame').isVisible(),false);
+ assert.equal((await endpoint({id:mid,action:'sync',device:dev,events:[]})).status,403);
+ assert.equal((await endpoint({id:mid,action:'video-token',device:dev})).status,403);
+ const declineDevice='9'.repeat(64), linkSecret=new URL(shared).hash.slice(1);
+ assert.equal((await endpoint({id:mid,action:'enter',invite:linkSecret,device:declineDevice,name:'Declined guest'})).d.join,'waiting');
+ assert.equal((await endpoint({id:mid,action:'enter',invite:linkSecret,device:declineDevice,name:'Repeat name'})).d.join,'waiting');
+ assert.equal(rows.get(mid).payload.door.pending.filter(x=>x.name==='Declined guest').length,1);
+ const declined=rows.get(mid).payload.door.pending.find(x=>x.name==='Declined guest');
+ assert.equal((await endpoint({id:mid,mode:'teacher',action:'decide',requestId:declined.id,admit:false},'teacher-fixture')).status,200);
+ assert.equal((await endpoint({id:mid,action:'enter',invite:linkSecret,device:declineDevice,name:'Declined guest'})).d.join,'declined');
+ await ga.page.screenshot({path:shots+'/meet-waiting-portrait.png'});
+ await t.getByRole('button',{name:'Admit Aisha'}).waitFor();await t.screenshot({path:shots+'/meet-door-desktop.png'});
+ await t.getByRole('button',{name:'Admit Aisha'}).click();await ga.page.getByText('Teacher connected',{exact:true}).waitFor();
+ await t.getByRole('button',{name:'Start call',exact:true}).click();await t.getByText('Call connected.',{exact:true}).waitFor();
+ await ga.page.getByText('Call connected.',{exact:true}).waitFor();
+ assert.equal(rooms.get('group-'+mid.replaceAll('-','')).config.max_participants,4);
+ assert.equal(ledger.get('group-'+mid.replaceAll('-','')).reserved_pm,200);
+ const aToken=await ga.page.evaluate(()=>window.fixtureToken);const aId=aToken.user_id;
+ assert.equal(aToken.eject_at_token_exp,false);assert.ok(aToken.exp-Math.floor(Date.now()/1000)<=21);
+ await t.evaluate(uid=>{window.fixtureRemote(uid,'video',true);},aId);
+ assert.equal(await t.locator('.group-promoted').count(),0);
+ await gb.page.goto(shared);await gb.page.getByRole('textbox',{name:'Your name'}).fill('Omar');await gb.page.getByRole('button',{name:'Ask to join'}).click();
+ await t.getByRole('button',{name:'Admit Omar'}).waitFor();assert.equal(await t.locator('.group-promoted').count(),0);
+ await t.getByRole('button',{name:'Admit Omar'}).click();await gb.page.getByText('Call connected.',{exact:true}).waitFor();
+ assert.equal(await t.locator('.group-promoted').count(),0);
+ const bId=await gb.page.evaluate(()=>window.fixtureToken.user_id), hostId=await t.evaluate(()=>window.fixtureToken.user_id);
+ await t.evaluate(uid=>{window.fixtureRemote(uid,'video',true);},bId);
+ await t.locator('.group-promoted').waitFor();
+ assert.equal(await ga.page.evaluate(()=>window.fixtureToken.user_id),aId);
+ await t.getByRole('button',{name:'Speaker',exact:true}).click();
+ await t.evaluate(uid=>window.fixtureEmit('active-speaker-change',{activeSpeaker:{peerId:uid}}),bId);
+ await t.locator('.group-focused').getByText('Omar',{exact:true}).waitFor();
+ await t.screenshot({path:shots+'/meet-speaker-desktop.png'});
+ await t.getByRole('button',{name:'Pin Aisha',exact:true}).click();await t.locator('.group-focused').getByText('Aisha',{exact:true}).waitFor();
+ await t.getByRole('button',{name:'Gallery',exact:true}).click();await t.locator('.group-roster[data-layout="gallery"]').waitFor();
+ await gb.page.evaluate(([one,two])=>{window.fixtureRemote(one,'video',true);window.fixtureRemote(two,'video',true);},[hostId,aId]);
+ await gb.page.getByRole('button',{name:'Gallery',exact:true}).click();await gb.page.locator('.group-roster[data-layout="gallery"]').waitFor();
+ await gb.page.screenshot({path:shots+'/meet-gallery-landscape.png'});
+ await ga.page.evaluate(uid=>window.fixtureRemote(uid,'video',true),hostId);
+ await ga.page.screenshot({path:shots+'/meet-sidebar-portrait.png'});
+ await t.getByRole('button',{name:'Share screen',exact:true}).click();await t.locator('.group-screen').waitFor();assert.equal(await t.locator('.group-layout-stage').isVisible(),false);
+ await t.getByRole('combobox',{name:'Meeting door'}).selectOption('closed');
+ await t.getByText(/Closing · blocking new joins/).waitFor();
+ rows.get(mid).payload.door.issuedUntil=Math.floor(Date.now()/1000)-1;
+ await t.getByText('New joins are blocked',{exact:true}).waitFor();
+ await gc.page.goto(shared);await gc.page.getByText(/teacher has closed the meeting/).waitFor();
+ assert.equal((await endpoint({id:mid,action:'video-token',device:dev})).status,403);
+ await t.getByRole('combobox',{name:'Meeting door'}).selectOption('open');
+ await gc.page.getByRole('textbox',{name:'Your name'}).fill('Layla');await gc.page.getByRole('button',{name:'Join',exact:true}).click();await gc.page.getByText('Call connected.',{exact:true}).waitFor();
+ assert.equal((await endpoint({id:mid,action:'enter',invite:new URL(shared).hash.slice(1),device:'c'.repeat(64),name:'Fifth person'})).status,409);
+ await t.getByRole('button',{name:'End meeting'}).click();await ga.page.getByText('This group lesson has ended.').waitFor();
+ assert.equal((await endpoint({id:mid,action:'enter',invite:new URL(shared).hash.slice(1),device:dev,name:'Aisha'})).status,410);
+ console.log('Meet classroom: one link, signed-in and guest waiting, deny before entry, same-call group promotion, local layouts, closed, open, fourth-seat cap, end');
+ const bid='acd1bb83-aba6-4bc0-9329-2609af4a0a36';bookings.set(bid,{id:bid,teacher_id:teacher,status:'confirmed',starts_at:new Date(Date.now()-60000).toISOString(),ends_at:new Date(Date.now()+44*60000).toISOString()});
+ const bookingUrl=origin+'/classroom/index.html?room='+bid.replaceAll('-','');
+ const bh=await ctx('teacher',{width:1440,height:900}), bs=await ctx('booked-student',{width:390,height:844});
+ await bh.page.goto(bookingUrl+'&role=teacher');await bh.page.getByRole('combobox',{name:'Meeting door'}).waitFor();
+ assert.equal(rows.get(bid).payload.door.capacity,1);assert.equal(await bh.page.evaluate(()=>window.fixtureBroadcasts.length),0);
+ await bs.page.goto(bookingUrl+'&role=student');await bs.page.getByRole('textbox',{name:'Your name'}).fill('Booked guest');await bs.page.getByRole('button',{name:'Ask to join'}).click();
+ await bh.page.getByRole('button',{name:'Admit Booked guest'}).waitFor();assert.equal(await bs.page.locator('#frame').isVisible(),false);
+ await bh.page.getByRole('button',{name:'Admit Booked guest'}).click();await bs.page.getByText('Teacher connected',{exact:true}).waitFor();
+ await bh.page.getByRole('button',{name:'Start call',exact:true}).click();await bs.page.getByText('Call connected.',{exact:true}).waitFor();
+ assert.equal(rooms.get('group-'+bid.replaceAll('-','')).config.max_participants,2);assert.equal(await bh.page.getByRole('checkbox',{name:'Allow more students'}).isDisabled(),true);
+ assert.equal(await bs.page.evaluate(()=>window.fixtureBroadcasts.length),0);
+ await bh.page.getByRole('button',{name:'End meeting'}).click();await bs.page.getByText('This group lesson has ended.').waitFor();
+ const expandId='452ad25a-2136-4eea-91de-b6dd07ad0cce';bookings.set(expandId,{...bookings.get(bid),id:expandId});
+ const expanded=await endpoint({id:expandId,action:'booking-open'},'teacher-fixture');assert.equal(expanded.status,200);
+ assert.equal((await endpoint({id:expandId,mode:'teacher',action:'seats',expand:true},'teacher-fixture')).status,200);
+ assert.equal((await endpoint({id:expandId,mode:'teacher',action:'door',door:'open'},'teacher-fixture')).status,200);
+ assert.equal((await endpoint({id:expandId,action:'enter',booking:true,device:'e'.repeat(64),name:'First student'})).d.join,'admitted');
+ assert.equal((await endpoint({id:expandId,mode:'teacher',action:'start-video'},'teacher-fixture')).status,200);
+ const stroke={t:'ann',key:'fixture',items:[{k:'pen',p:[[0,0],[1,1]]}]};
+ let epoch=rows.get(expandId).payload.epoch;
+ assert.equal((await endpoint({id:expandId,mode:'teacher',action:'sync',epoch,events:[{t:'misc',sd:true}]},'teacher-fixture')).d.state.studentDraw,true);
+ assert.equal((await endpoint({id:expandId,action:'sync',device:'e'.repeat(64),epoch,events:[stroke]})).d.state.ink.fixture.length,1);
+ assert.equal(rooms.get('group-'+expandId.replaceAll('-','')).config.max_participants,4);
+ assert.equal((await endpoint({id:expandId,action:'enter',booking:true,device:'f'.repeat(64),name:'Second student'})).d.join,'admitted');
+ assert.equal((await endpoint({id:expandId,action:'sync',device:'e'.repeat(64),epoch,events:[{...stroke,items:[]}]})).d.state.ink.fixture.length,1);
+ assert.equal((await endpoint({id:expandId,mode:'teacher',action:'seats',expand:false},'teacher-fixture')).status,409);
+ assert.equal((await endpoint({id:expandId,mode:'teacher',action:'end'},'teacher-fixture')).status,200);
+ assert.deepEqual(errors,[]);console.log('Booked 1:1: old links routed through the common door, one student by default, no legacy broadcasts');
+ }
 }finally{await browser.close();await new Promise(r=>server.close(r));globalThis.fetch=fetch0;}

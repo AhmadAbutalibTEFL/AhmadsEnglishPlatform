@@ -14,11 +14,12 @@ const json = (b: unknown, s = 200) =>
 // ---- free-minutes brake (plain JS, tested separately) ----
 // Hard stop before Daily's free 10,000 participant-minutes/month run out. Daily has no spending cap.
 const LIMIT_MINUTES = 9000;
-function monthStartUnix(now) {
+type MeterSession = { ongoing?: boolean; participants?: { duration?: number; join_time?: number }[]; id?: string };
+function monthStartUnix(now: number) {
   const d = new Date(now);
   return Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000);
 }
-function sumMinutes(meetings, nowSec) {
+function sumMinutes(meetings: MeterSession[], nowSec: number) {
   let secs = 0;
   for (const m of meetings) for (const p of (m.participants || [])) {
     let d = Number(p.duration) || 0;
@@ -28,9 +29,9 @@ function sumMinutes(meetings, nowSec) {
   return secs / 60;
 }
 // Returns {minutes, ok}. ok=false means usage could not be read (we then refuse, to be safe).
-async function monthlyMinutes(fetchFn, headers, now) {
+async function monthlyMinutes(fetchFn: typeof fetch, headers: HeadersInit, now: number) {
   const start = monthStartUnix(now), nowSec = Math.floor(now / 1000);
-  let all = [], after = "";
+  let all: MeterSession[] = [], after = "";
   for (let i = 0; i < 20; i++) {
     const u = "https://api.daily.co/v1/meetings?limit=100&timeframe_start=" + start + (after ? "&starting_after=" + after : "");
     const r = await fetchFn(u, { headers });
@@ -44,7 +45,7 @@ async function monthlyMinutes(fetchFn, headers, now) {
   return { minutes: sumMinutes(all, nowSec), ok: false };
 }
 // Returns null to allow, or the response body to show when video must stop.
-async function brake(fetchFn, headers, now, allowPaid) {
+async function brake(fetchFn: typeof fetch, headers: HeadersInit, now: number, allowPaid: boolean) {
   if (allowPaid) return null;
   const u = await monthlyMinutes(fetchFn, headers, now);
   if (!u.ok || u.minutes >= LIMIT_MINUTES) {
@@ -141,6 +142,11 @@ Deno.serve(async (req) => {
   const code = String(bid ? bid.replace(/-/g, "") : body.room || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 32);
   if (code.length < 6) return json({ error: "Bad room code" }, 400);
   const name = "class-" + code;
+  // When the named teacher is cut over, legacy clients must not get a parallel pair of
+  // Daily tokens through this endpoint. Other teachers and read-only dashboard paths stay as-is.
+  if (body.end !== true && Deno.env.get("CLASSROOM_MEET_V2") === "true" && uid && uid === Deno.env.get("GROUP_PILOT_TEACHER_ID")) {
+    return json({ error: "Open your current BookMyClass meeting link in a refreshed classroom tab." }, 409);
+  }
   const H = { Authorization: "Bearer " + key, "Content-Type": "application/json" };
   // Teacher ends the video for everyone: deleting the room ejects both people at once.
   if (body.end === true) {
