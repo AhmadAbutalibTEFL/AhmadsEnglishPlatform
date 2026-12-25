@@ -32,6 +32,7 @@ globalThis.fixtureFactory=(url,key,opt)=>{
   }};return api;}};
 };
 const fetch0=globalThis.fetch;
+const providerTokenRequests=[];
 globalThis.fetch=async(url,opt)=>{
   if(typeof url!=='string'||!url.startsWith('https://api.daily.co/v1/'))return fetch0(url,opt);
   const u=new URL(url); if(u.pathname==='/v1/meetings')return providerFail?new Response(null,{status:502}):Response.json({data:reported?[{participants:[{duration:reported*60}]}]:[]});
@@ -41,7 +42,11 @@ globalThis.fetch=async(url,opt)=>{
     const c={...d.properties};if(providerWrongCap)c.max_participants=200;if(providerP2P)c.enable_adaptive_simulcast=false;
     const room={name:d.name,privacy:d.privacy,config:c,url:'https://fixture.daily.co/'+d.name};rooms.set(d.name,room);return Response.json(room);
   }
-  if(u.pathname==='/v1/meeting-tokens')return Response.json({token:JSON.stringify(JSON.parse(opt.body).properties)});
+  if(u.pathname==='/v1/meeting-tokens'){
+    assert.equal(opt.method,'POST');
+    const request=JSON.parse(opt.body);providerTokenRequests.push(request);
+    return Response.json({token:JSON.stringify(request.properties)});
+  }
   const room=rooms.get(u.pathname.split('/').at(-1));if(opt.method==='DELETE'){rooms.delete(room.name);return Response.json({deleted:true});}
   return Response.json(room||{},{status:room?200:404});
 };
@@ -50,17 +55,28 @@ await import('data:text/javascript;base64,'+Buffer.from(output.outputFiles[0].te
 const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
 const server=createServer(async(req,res)=>{try{
   let p=resolve(repo,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(repo+'/'))throw Error('path');if(p.endsWith('/classroom'))p+='/index.html';
-  res.setHeader('Content-Type',mime[extname(p)]||'application/octet-stream');res.end(await readFile(p));
+  res.setHeader('Content-Type',mime[extname(p)]||'application/octet-stream');const data=await readFile(p);
+  res.end(p.endsWith('/classroom/index.html')&&new URL(req.url,'http://localhost').searchParams.has('missingGateway')?data.toString().replace(/<script src="https:\/\/cdn\.jsdelivr\.net[^>]+><\/script>/g,''):data);
 }catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
+// Use a real cross-origin response here: intercepted fetch mocks do not exercise browser preflight.
+const gatewayRequests=[];
+const missingGateway=createServer((req,res)=>{
+  gatewayRequests.push({method:req.method,headers:req.headers});
+  res.writeHead(404,{'Access-Control-Allow-Origin':'*','Content-Type':'application/json'});
+  res.end(JSON.stringify({code:'NOT_FOUND',message:'Requested function was not found'}));
+});
+await new Promise(r=>missingGateway.listen(0,'127.0.0.1',r));
+const gateway='http://127.0.0.1:'+missingGateway.address().port;
+
 const shots=process.env.GROUP_SHOTS||'/tmp/group-classroom-shots';await mkdir(shots,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage']});
 const errors=[];
 // Treat a missing control as a regression quickly.
 browser.on('disconnected',()=>{});
 const pages=[];
-async function ctx(type,viewport){
+async function ctx(type,viewport,{missing=false,failManagedOpen=false}={}){
   const c=await browser.newContext({viewport});const page=await c.newPage();page.setDefaultTimeout(9000);pages.push(page);
   page.on('pageerror',e=>errors.push(type+': '+e.message));
   await c.addInitScript(({isTeacher,signedGuest})=>{
@@ -106,13 +122,18 @@ async function ctx(type,viewport){
       return c;
     }};
   },{isTeacher:type==='teacher',signedGuest:type==='signed-guest'});
-  await c.route('https://crtxvqamgksiigfpmxvg.supabase.co/functions/v1/group-classroom',async route=>{
+  if(missing)await c.addInitScript(gateway=>{
+    const send=window.fetch.bind(window);
+    window.fetch=(url,options)=>send(url==='https://crtxvqamgksiigfpmxvg.supabase.co/functions/v1/group-classroom'?gateway+'/functions/v1/group-classroom':url,options);
+  },gateway);
+  if(!missing)await c.route('https://crtxvqamgksiigfpmxvg.supabase.co/functions/v1/group-classroom',async route=>{
     const r=route.request(),action=r.method()==='POST'?JSON.parse(r.postData()).action:'';
     if(type==='teacher'&&teacherDelay&&action==='sync'){await route.abort();return;}
+    if(failManagedOpen&&action==='booking-open'){await route.fulfill({status:404,json:{code:'NOT_FOUND',error:'Meeting service unavailable'}});return;}
     const rr=await handle(new Request(r.url(),{method:r.method(),headers:r.headers(),...(r.postData()?{body:r.postData()}: {})}));
     await route.fulfill({status:rr.status,headers:Object.fromEntries(rr.headers),body:await rr.text()});
   });
-  await c.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+  if(!missing)await c.route('https://cdn.jsdelivr.net/**',route=>route.abort());
   page.on('dialog',d=>d.accept());return {c,page};
 }
 async function endpoint(payload,token='fixture'){
@@ -120,6 +141,20 @@ async function endpoint(payload,token='fixture'){
   return {status:rr.status,d:await rr.json()};
 }
 try{
+ {
+ const legacyUrl=origin+'/classroom/index.html?room=22eaab4e1a394c2c9e0cb03ed03b7310';
+   for(const [role,type] of [['teacher','teacher'],['student','booked-student']]){
+     const user=await ctx(type,{width:1280,height:800},{missing:true});
+     await user.page.goto(legacyUrl+'&role='+role+'&missingGateway');await user.page.locator('body.inroom.as-'+role).waitFor();
+     assert.equal(await user.page.locator('.group-entry,.group-managed').count(),0);await user.c.close();
+   }
+   assert.deepEqual(gatewayRequests.map(r=>r.method),['POST','POST']);
+   for(const {headers} of gatewayRequests){assert.equal(headers['content-type'],'text/plain');assert.equal(headers.authorization,undefined);assert.equal(headers.apikey,undefined);}
+   const off=await ctx('teacher',{width:1280,height:800});
+   await off.page.goto(legacyUrl+'&role=teacher');await off.page.locator('body.inroom.as-teacher').waitFor();
+   assert.equal(await off.page.locator('.group-entry,.group-managed').count(),0);await off.c.close();
+   console.log('Legacy booked links work for both roles with an undeployed route; explicitly disabled route also uses 1:1.');
+ }
  if(!process.env.MEET_ONLY){
  const regular=await ctx('regular',{width:1280,height:800});
  await regular.page.goto(origin+'/classroom/index.html');
@@ -365,7 +400,15 @@ try{
  assert.equal(rooms.get('group-'+mid.replaceAll('-','')).config.max_participants,4);
  assert.equal(ledger.get('group-'+mid.replaceAll('-','')).reserved_pm,200);
  const aToken=await ga.page.evaluate(()=>window.fixtureToken);const aId=aToken.user_id;
- assert.equal(aToken.eject_at_token_exp,false);assert.ok(aToken.exp-Math.floor(Date.now()/1000)<=21);
+ const roomName='group-'+mid.replaceAll('-','');
+ const hostToken=await t.evaluate(()=>window.fixtureToken);
+ const guestPayload=providerTokenRequests.find(({properties:p})=>p.room_name===roomName&&p.user_id===aId)?.properties;
+ const hostPayload=providerTokenRequests.find(({properties:p})=>p.room_name===roomName&&p.user_id===hostToken.user_id)?.properties;
+ assert.ok(guestPayload);assert.equal(Object.hasOwn(guestPayload,'eject_at_token_exp'),false);
+ assert.equal(Object.hasOwn(guestPayload,'eject_after_elapsed'),false);
+ assert.ok(guestPayload.exp-Math.floor(Date.now()/1000)<=21);
+ assert.equal(rooms.get(roomName).config.eject_at_room_exp,true);
+ assert.equal(hostPayload?.eject_at_token_exp,true);assert.equal(hostPayload?.exp,rooms.get(roomName).config.exp);
  await t.evaluate(uid=>{window.fixtureRemote(uid,'video',true);},aId);
  assert.equal(await t.locator('.group-promoted').count(),0);
  await gb.page.goto(shared);await gb.page.getByRole('textbox',{name:'Your name'}).fill('Omar');await gb.page.getByRole('button',{name:'Ask to join'}).click();
@@ -402,6 +445,10 @@ try{
  console.log('Meet classroom: one link, signed-in and guest waiting, deny before entry, same-call group promotion, local layouts, closed, open, fourth-seat cap, end');
  const bid='acd1bb83-aba6-4bc0-9329-2609af4a0a36';bookings.set(bid,{id:bid,teacher_id:teacher,status:'confirmed',starts_at:new Date(Date.now()-60000).toISOString(),ends_at:new Date(Date.now()+44*60000).toISOString()});
  const bookingUrl=origin+'/classroom/index.html?room='+bid.replaceAll('-','');
+ const blocked=await ctx('teacher',{width:1280,height:800},{failManagedOpen:true});
+ await blocked.page.goto(bookingUrl+'&role=teacher');await blocked.page.getByText('Meeting service unavailable',{exact:true}).waitFor();
+ assert.equal(await blocked.page.locator('body.inroom').count(),0);
+ assert.equal(await blocked.page.evaluate(()=>window.fixtureBroadcasts.length),0);await blocked.c.close();
  const bh=await ctx('teacher',{width:1440,height:900}), bs=await ctx('booked-student',{width:390,height:844});
  await bh.page.goto(bookingUrl+'&role=teacher');await bh.page.getByRole('combobox',{name:'Meeting door'}).waitFor();
  assert.equal(rows.get(bid).payload.door.capacity,1);assert.equal(await bh.page.evaluate(()=>window.fixtureBroadcasts.length),0);
@@ -429,4 +476,4 @@ try{
  assert.equal((await endpoint({id:expandId,mode:'teacher',action:'end'},'teacher-fixture')).status,200);
  assert.deepEqual(errors,[]);console.log('Booked 1:1: old links routed through the common door, one student by default, no legacy broadcasts');
  }
-}finally{await browser.close();await new Promise(r=>server.close(r));globalThis.fetch=fetch0;}
+}finally{await browser.close();await Promise.all([new Promise(r=>server.close(r)),new Promise(r=>missingGateway.close(r))]);globalThis.fetch=fetch0;}

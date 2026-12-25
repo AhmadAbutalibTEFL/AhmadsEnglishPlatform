@@ -34,13 +34,22 @@
     const hostKey=()=>`cr.group.host.${id}`;
     async function request(action,extra={}){
       let token=key;
-      if(action!=='booking-route'&&(teacher||action==='create'||action==='enabled')){
+      if(teacher||action==='create'||action==='enabled'){
         const {data}=await ss.auth.getSession();token=data?.session?.access_token;
         if(!token)throw Object.assign(new Error('Sign in on PassMyEnglish first.'),{status:401});
       }
       const r=await fetch(db+'/functions/v1/group-classroom',{method:'POST',headers:{Authorization:'Bearer '+token,apikey:key,'Content-Type':'application/json'},body:JSON.stringify({action,id,mode:teacher?'teacher':'student',...(!teacher&&{invite,device,booking:isBooking}),...extra}),signal:AbortSignal.timeout(12000)});
       const text=await r.text();let d;try{d=JSON.parse(text);}catch{d={error:'Group classrooms are not available yet.'};}
-      if(!r.ok)throw Object.assign(new Error(d.error||'The classroom cannot connect.'),{status:r.status,notDeployed:r.status===404&&d.code==='NOT_FOUND'});return d;
+      if(!r.ok)throw Object.assign(new Error(d.error||'The classroom cannot connect.'),{status:r.status});return d;
+    }
+    async function bookingRoute(){
+      // The public routing probe must not trigger CORS preflight. Supabase's gateway
+      // replies 404 to OPTIONS for an undeployed function, masking its NOT_FOUND body.
+      const r=await fetch(db+'/functions/v1/group-classroom',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'booking-route',id}),signal:AbortSignal.timeout(12000),credentials:'omit'});
+      const d=await r.json();
+      if(r.status===404&&d.code==='NOT_FOUND')return false;
+      if(r.ok&&typeof d.managed==='boolean')return d.managed;
+      throw new Error('Could not verify the meeting. Reload to try again.');
     }
     function msg(s){if(status)status.textContent=s;}
     function activate(){
@@ -535,12 +544,11 @@
     }
     if(booked){
       showEntry();
-      request('booking-route').then(async d=>{
-        if(d.managed===false){hideEntry();oneToOne.fallback();return;}
-        if(d.managed!==true)throw new Error('Could not verify the meeting. Reload to try again.');
+      bookingRoute().then(async isManaged=>{
+        if(!isManaged){hideEntry();oneToOne.fallback();return;}
         if(teacher){const res=await request('booking-open');hideEntry();activate();render(res.state,true);if(!res.state.nav)bridge.initial();poll();}
         else{bindBrowser();admit();}
-      }).catch(e=>{if(e.notDeployed){hideEntry();oneToOne.fallback();}else entryMsg.textContent=e.message;});
+      }).catch(e=>{entryMsg.textContent=e instanceof TypeError||e.name==='TimeoutError'?'Could not verify the meeting. Reload to try again.':e.message;});
       return true;
     }
     if(!isGroup){
