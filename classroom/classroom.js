@@ -694,7 +694,7 @@ function setupFloatCams(){
 }
 
 /* roles + controls */
-function setRole(t){S.teacher=t;const b=document.body;b.classList.toggle('teacher',t);b.classList.toggle('student',!t);b.classList.toggle('sdraw',S.studentDraw);$('#rT').setAttribute('aria-pressed',t);$('#rS').setAttribute('aria-pressed',!t);$('#note').hidden=!t;
+function setRole(t){S.teacher=t;const b=document.body;b.classList.toggle('teacher',t);b.classList.toggle('student',!t);b.classList.toggle('sdraw',S.studentDraw);$('#note').hidden=!t;
   if(!t){if(!canAnnotate())revokeLocalPen();closeAllWidgets();if(spotEl)toggleSpot();if(curtain)toggleCurtain();if(laserOn)toggleLaser();if(shareLocal)stopShare()}
   closeAnnMenu();
   const u=new URL(location.href);t?u.searchParams.delete('view'):u.searchParams.set('view','student');history.replaceState(null,'',u)}
@@ -721,7 +721,6 @@ CR.boot=function(){
   const fsH=$('#fsHint');if(fsH)fsH.onclick=hideFsHint;
   buildFloatBar();setupFloatCams();
   maybeFsHint();
-  $('#rT').onclick=()=>setRole(true);$('#rS').onclick=()=>setRole(false);
   /* Expire on both screens, even if no further annotation messages arrive. */
   setInterval(()=>{let dirty=false;const now=Date.now();
     for(const key in ann.items){const L=ann.items[key];if(!L.some(it=>it.fx&&it.fx<=now))continue;ann.items[key]=L.filter(it=>!it.fx||it.fx>now);if(key===sk())dirty=true}
@@ -736,7 +735,6 @@ CR.boot=function(){
   addEventListener('resize',()=>{fitFrame();sizeAnn();redraw();(CR.onResize||[]).forEach(f=>f())});
   new ResizeObserver(()=>{sizeAnn();redraw()}).observe($('#slidebody'));
   const q=new URLSearchParams(location.search);
-  if(q.get('view')==='student')setRole(false);
   renderStars();
   const l=parseInt(q.get('lesson')||'1',10)-1,s=parseInt(q.get('slide')||'1',10)-1;
   S.L=CR.lessons[l]?l:0;CR.go(isNaN(s)?0:s);

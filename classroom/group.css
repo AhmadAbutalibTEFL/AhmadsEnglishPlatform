@@ -4,7 +4,7 @@
 .group-button:disabled { opacity:.66; cursor:not-allowed; }
 .group-button:focus-visible { outline:2px solid #b3aaff; outline-offset:2px; }
 .group-pilot .only-t[hidden],.group-pilot [hidden],.inroom .group-launch { display:none!important; }
-.group-pilot #camT,.group-pilot #camS,.group-pilot #handBtn,.group-pilot #reactBtn,.group-pilot #chatBtn,.group-pilot #bgBtn { display:none!important; }
+.group-pilot #camT,.group-pilot #camS,.group-pilot:not(.group-managed) #handBtn,.group-pilot:not(.group-managed) #reactBtn,.group-pilot:not(.group-managed) #chatBtn,.group-pilot:not(.group-managed) #bgBtn { display:none!important; }
 .group-panel { min-width:0; min-height:0; width:100%; height:100%; padding:8px; border-radius:12px; display:flex; flex-direction:column; gap:8px; background:#141b32; color:#f8fafc; overflow:auto; }
 .group-heading,.group-controls { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
 .group-heading { justify-content:space-between; font-size:13px; }
@@ -43,7 +43,6 @@
   .group-pilot #rotHint { display:none!important; }
 }
 .group-pilot .side { grid-template-rows:minmax(0,1fr); }
-.group-pilot .role { display:none; }
 .group-pilot.group-reconnecting #stage,.group-pilot.group-reconnecting #ann,.group-pilot.group-reconnecting .nav,.group-pilot.group-reconnecting .group-course-content { pointer-events:none; }
 @media(max-width:570px) and (orientation:portrait) {
  .group-pilot, .group-pilot #frame { overflow:visible; }
@@ -57,9 +56,9 @@
  .group-pilot .prompt { font-size:17px; }
  .group-pilot .group-button { min-height:34px; }
 }
-.group-pilot #endBtn,.group-pilot #fsHint { display:none!important; }
+.group-pilot:not(.group-managed) #endBtn,.group-pilot #fsHint { display:none!important; }
 .group-pilot.as-student .nav,.group-est-open #note,.group-est-open .nav,.group-est-open #penBtn,.group-est-open #toolsBtn,.group-est-open #give { display:none!important; }
-.group-est-open.as-student .bar { display:none; }
+.group-est-open.as-student:not(.group-managed) .bar { display:none; }
 .group-est-open .brand:after { content:'Shared EST lesson'; color:var(--ink); font-weight:700; }
 .group-est-open .brand #lessonBtn { display:none; }
 @media(max-width:570px) and (orientation:portrait) { .group-est-open .slidebody { aspect-ratio:auto; min-height:min(51dvh,420px); } }
@@ -280,3 +279,24 @@ html.light .group-est-open {
 .group-pilot.group-call-connected .group-layout-stage .group-preview { height:100%; aspect-ratio:auto; }
 .group-layout-stage .group-person-label { background:#232b4b; color:#f8fafc; }
 .group-layout-stage .group-pin { left:5px; right:auto; }
+
+/* Managed lessons use the same media toolbar as regular 1:1. */
+.group-managed .bar .cbtn:disabled { opacity:.6; cursor:not-allowed; }
+.group-managed #endBtn:disabled { opacity:.6; }
+@media(max-width:570px) and (orientation:portrait) {
+ .group-managed .bar { flex-wrap:wrap; gap:6px; padding-inline:8px; }
+ .group-managed:not(.group-screen-live) .slidebody:has(.stage.introslide) { min-height:clamp(252px,70vw,320px); }
+ .group-managed .stage.introslide { padding:9px; gap:6px; justify-content:safe center; }
+ .group-managed .stage.introslide .hero { margin-top:12px; }
+ .group-managed .stage.introslide .hero h1 { font-size:clamp(19px,6vw,31px); }
+ .group-managed .stage.introslide .hero p { font-size:clamp(13px,4vw,19px); margin-top:4px; }
+ .group-managed .stage.introslide .vcard { padding:5px; }
+ .group-managed .stage.introslide .vcard span { font-size:12px; }
+}
+.group-managed #handBtn[aria-pressed="true"],.group-managed #shareBtn[aria-pressed="true"] { background:var(--accent); color:#fff; }
+@media(max-width:570px) and (orientation:portrait) {
+ .group-managed .stage.introslide .vocab { width:100%; min-width:0; gap:5px; }
+ .group-managed .stage.introslide .vcard { min-width:0; }
+ .group-managed .stage.introslide .vocab .pic.photo { width:min(84px,80%); min-height:0; height:auto; aspect-ratio:1; outline-width:3px; }
+ .group-managed .stage.introslide .vcard span { max-width:100%; overflow-wrap:anywhere; }
+}

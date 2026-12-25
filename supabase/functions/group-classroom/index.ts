@@ -12,6 +12,13 @@ const hex = async (secret:string) => Array.from(new Uint8Array(await crypto.subt
 const callName = (id:string) => "group-"+id.replaceAll("-", "");
 const meetMode = () => env("CLASSROOM_MEET_V2") === "true";
 const bookedMeet = () => meetMode() && env("CLASSROOM_MEET_BOOKINGS") === "true";
+function adHocLengths(){
+  const setting=env("CLASSROOM_AD_HOC_MAX_MINUTES");
+  if(!setting)return Array.from(PLAN);
+  const max=Number(setting);
+  if(!PLAN.has(max))throw fail("The room length limit is not available.",503);
+  return Array.from(PLAN).filter(n=>n<=max);
+}
 const day = (n:number) => new Date(n).toISOString();
 function videoEnabled(){const paid=env("DAILY_ALLOW_PAID");return env("GROUP_PILOT_DAILY_ENABLED")==="true" && (paid==="" || paid==="false") && !!env("DAILY_API_KEY");}
 function groupView(row:any,principal:string,now:number){
@@ -62,11 +69,13 @@ async function save(db:any,row:any){const r=await db.from("classroom_group_pilot
 async function flipVideo(db:any,id:string,owner:string,now:number){
   if(!videoEnabled())throw fail("Group video is off for the pilot. You can still share slides.",503);
   let row=await load(db,id);let s=row.payload;
+  const enforceLength=()=>{if(!s.booking&&s.door&&!adHocLengths().includes(s.minutes))throw fail("This room is longer than the allowed limit. End it and choose a shorter room.",409);};
+  enforceLength();
   if(s.door&&!s.door.frozen){
     if(!open(row,now)||!s.invites.some((x:any)=>isOnline(x.seen,now)))throw fail("Wait for a student before starting video.",409);
     s.door.frozen=true;
     if(!await save(db,row))throw fail("Meeting updated. Try Start call again.",409);
-    row=await load(db,id);s=row.payload;
+    row=await load(db,id);s=row.payload;enforceLength();
   }
   const exp=Math.floor(s.expires/1000);
   if(!open(row,now)||!s.invites.some((x:any)=>isOnline(x.seen,now)))throw fail("Wait for a student before starting video.",409);
@@ -148,13 +157,14 @@ Deno.serve(async(req:Request)=>{
     if(a==="enabled"){
       const owner=await teacher(req);
       const {data,error}=await db.from("classroom_group_pilot").select("id").eq("owner_id",owner).eq("ended",false).gt("expires_at",day(Date.now())).maybeSingle();
-      if(error)throw fail("Groups are not enabled yet.",503);return reply({enabled:true,active:data?.id??null,meet:meetMode()});
+      if(error)throw fail("Groups are not enabled yet.",503);return reply({enabled:true,active:data?.id??null,meet:meetMode(),...(meetMode()?{lengths:adHocLengths()}:{})});
     }
     if(a==="create"){
       const owner=await teacher(req),now=Math.floor(Date.now()/1000)*1000;
       if(!PLAN.has(b.minutes)||!Number.isInteger(b.count)||b.count<1||b.count>=CAP)throw fail("Choose 1 to 3 students and a listed length.",400);
       const id=crypto.randomUUID(),expires=now+b.minutes*60000;
       if(meetMode()){
+        if(!adHocLengths().includes(b.minutes))throw fail("Choose a room length within the available limit.",409);
         const code=random(),s={...initial(b.minutes,now,expires,[]),door:newDoor(await hex(code),b.count)};
         const r=await db.rpc("classroom_group_create",{p_id:id,p_owner:owner,p_exp:day(expires),p_payload:s});
         if(r.error||r.data!==true)throw fail("Finish your other meeting before opening a new one.",409);

@@ -19,6 +19,7 @@
     let lessonClockStarted=false;
     let managed=booked||q.get('join')==='1', isBooking=booked, doorControl, doorSelect, doorNotice, doorQueue, extraSeats, extraLabel, noticeSeen=new Set();
     let entry,entryMsg,entryForm,entryName,entryButton, entryTimer, entryBusy=false, submitted=false, autoJoin=false;
+    let adHocLengths=[30,45,50,60], roomLength, backgroundBtn, backgroundOpen=false;
     let layoutBar, layoutStage, layout='sidebar', pinned='', speaker='', nextSpeaker='', speakerTimer, promoted=false;
     let busy=false,timer=0,queue=[],hand=false,call=null,connecting=false,offset=0,flaky=false,connected=false;
     let groupPanel,roster,status,clock,joinVideo,startVideo,courseBtn,inviteBtn,micBtn,camBtn,handBtn,finishBtn;
@@ -51,22 +52,40 @@
       if(r.ok&&typeof d.managed==='boolean')return d.managed;
       throw new Error('Could not verify the meeting. Reload to try again.');
     }
+    function labelControl(b,label){
+      if(!managed)b.textContent=label;
+      else{b.title=label;b.setAttribute('aria-label',label);}
+    }
+    function useControl(id,label,click){
+      const b=managed?$('#'+id):button(label,click);
+      if(managed){b.onclick=click;labelControl(b,label);}
+      return b;
+    }
     function msg(s){if(status)status.textContent=s;}
     function activate(){
       bridge.activate({enqueue,finish},teacher);
       $('#shareBtn').hidden=true;$('#bgBtn').hidden=true;$('#fsHint').hidden=true;
-      $('#penBtn').hidden=!teacher;$('#cam').hidden=true;$('#mic').hidden=true;
+      $('#penBtn').hidden=!teacher;$('#cam').hidden=!managed;$('#mic').hidden=!managed;
       if(managed)document.body.classList.add('group-managed');
       groupPanel=mk('section','','group-panel');groupPanel.setAttribute('aria-label','Group classroom');
       const panelTitle=mk('div',managed?'CLASSROOM':'GROUP CLASSROOM','group-panel-title');groupPanel.append(panelTitle);
       const line=mk('div','','group-heading');status=mk('span','Connecting…','group-status');status.setAttribute('role','status');clock=mk('span','','group-clock');
       line.append(status,clock);groupPanel.append(line);
       const controls=mk('div','','group-controls');
-      if(teacher){inviteBtn=button(managed?'Share link':'Invites',()=>inviteDialog());courseBtn=button('Open EST lesson',()=>enqueue({t:'board',board:state?.board==='est'?'slides':'est'}));startVideo=button(managed?'Start call':'Start group call',startCall);controls.append(inviteBtn,courseBtn,startVideo);}
-      else{handBtn=button('Raise hand',()=>{hand=!hand;handBtn.setAttribute('aria-pressed',String(hand));handBtn.textContent=hand?'Lower hand':'Raise hand';enqueue({t:'hand',on:hand})});handBtn.setAttribute('aria-pressed','false');controls.append(handBtn);}
+      if(teacher){
+        inviteBtn=useControl('liveBtn',managed?'Invite student':'Invites',inviteDialog);
+        if(managed){inviteBtn.textContent='Invite student';inviteBtn.hidden=false;}else controls.append(inviteBtn);
+        courseBtn=button('Open EST lesson',()=>enqueue({t:'board',board:state?.board==='est'?'slides':'est'}));
+        startVideo=button(managed?'Start call':'Start group call',startCall);controls.append(courseBtn,startVideo);
+        if(managed){roomLength=mk('span','','group-clock');controls.append(roomLength);}
+      }else{
+        handBtn=useControl('handBtn','Raise hand',()=>{hand=!hand;handBtn.setAttribute('aria-pressed',String(hand));labelControl(handBtn,hand?'Lower hand':'Raise hand');enqueue({t:'hand',on:hand})});
+        handBtn.setAttribute('aria-pressed','false');if(!managed)controls.append(handBtn);
+      }
+      if(teacher&&managed)$('#handBtn').hidden=true;
       joinVideo=button('Join call',joinCall);
-      micBtn=button('Unmute',()=>changeDevice('audio'));
-      camBtn=button('Camera on',()=>changeDevice('video'));
+      micBtn=useControl('mic','Unmute',()=>changeDevice('audio'));
+      camBtn=useControl('cam','Camera on',()=>changeDevice('video'));
       audioButton=button('Enable sound',async()=>{
         blockedAudio=false;
         const results=await Promise.allSettled([...audio.values(),...(screenSound?.srcObject?[screenSound]:[])].map(el=>el.play()));
@@ -75,7 +94,7 @@
       });
       leaveVideo=button('Leave call',()=>dropVideo('You left the call. The lesson stays open.'));
       if(teacher){
-        shareBtn=button('Share screen',beginShare);
+        shareBtn=useControl('shareBtn','Share screen',beginShare);
         shareAudioLabel=mk('label','','group-option');shareAudio=mk('input');shareAudio.type='checkbox';
         shareAudioLabel.append(shareAudio,mk('span','Offer source sound in the picker'));
       }
@@ -83,9 +102,10 @@
       background=mk('select');background.setAttribute('aria-label','Camera background');
       for(const {id,label} of window.CRBG?.CHOICES||[]){const item=mk('option',label);item.value=id;background.append(item);}
       background.value=window.CRBG?.saved()||'off';background.onchange=async()=>{const c=call;if(c&&!(await window.CRBG.apply(c,background.value))&&c===call)mediaMsg('That camera background could not be applied.');};backgroundLabel.append(background);
-      chatToggle=button('Chat',()=>{chatForm.parentNode.hidden=!chatForm.parentNode.hidden;chatToggle.setAttribute('aria-expanded',String(!chatForm.parentNode.hidden));if(!chatForm.parentNode.hidden){chatToggle.textContent='Chat';chatInput.focus();}});
+      if(managed){backgroundBtn=useControl('bgBtn','Background',()=>{backgroundOpen=!backgroundOpen;mediaControls();if(backgroundOpen)background.focus();});backgroundBtn.innerHTML=CR.ISVG('bg');}
+      chatToggle=useControl('chatBtn',managed?'Chat with everyone':'Chat',()=>{chatForm.parentNode.hidden=!chatForm.parentNode.hidden;chatToggle.setAttribute('aria-expanded',String(!chatForm.parentNode.hidden));if(!chatForm.parentNode.hidden){labelControl(chatToggle,managed?'Chat with everyone':'Chat');chatInput.focus();}});
       chatToggle.setAttribute('aria-expanded','false');
-      reactToggle=button('Reactions',()=>{reactionBar.hidden=!reactionBar.hidden;reactToggle.setAttribute('aria-expanded',String(!reactionBar.hidden));});
+      reactToggle=useControl('reactBtn','Reactions',()=>{reactionBar.hidden=!reactionBar.hidden;reactToggle.setAttribute('aria-expanded',String(!reactionBar.hidden));});
       reactToggle.setAttribute('aria-expanded','false');
       reactionBar=mk('div','','group-controls group-reactions');reactionBar.hidden=true;
       for(const [k,[symbol,name]] of Object.entries(reactions)){const b=button(symbol,()=>{sendSocial('react',k);reactionBar.hidden=true;reactToggle.setAttribute('aria-expanded','false');});b.setAttribute('aria-label',name);reactionBar.append(b);}
@@ -94,10 +114,11 @@
       chatForm=mk('form','','group-controls');chatInput=mk('input');chatInput.maxLength=300;chatInput.placeholder='Message everyone';chatInput.setAttribute('aria-label','Message everyone');
       const send=mk('button','Send','group-button');send.type='submit';chatForm.append(chatInput,send);chat.append(chatList,chatForm);
       chatForm.onsubmit=e=>{e.preventDefault();const text=chatInput.value.trim();if(text&&sendSocial('chat',text))chatInput.value='';};
-      controls.append(chatToggle,reactToggle);
-      finishBtn=button(managed?(teacher?'End meeting':'Leave meeting'):(teacher?'End group lesson':'Leave group lesson'),finish);
-      [joinVideo,micBtn,camBtn,shareBtn,audioButton,leaveVideo].filter(Boolean).forEach(b=>{b.hidden=true;controls.append(b)});
-      controls.append(finishBtn);groupPanel.append(controls);
+      finishBtn=useControl('endBtn',managed?(teacher?'End lesson':'Leave lesson'):(teacher?'End group lesson':'Leave group lesson'),finish);
+      if(!managed)controls.append(chatToggle,reactToggle,finishBtn);
+      (managed?[joinVideo,audioButton]:[joinVideo,micBtn,camBtn,shareBtn,audioButton,leaveVideo]).filter(Boolean).forEach(b=>{b.hidden=true;controls.append(b)});
+      if(managed)leaveVideo.hidden=true;
+      groupPanel.append(controls);
       groupPanel.append(...[shareAudioLabel,backgroundLabel].filter(Boolean),reactionBar,chat);
       if(managed&&teacher)mountDoor();
       mediaStatus=mk('p','','group-media-status');mediaStatus.setAttribute('role','status');mediaStatus.hidden=true;groupPanel.append(mediaStatus);
@@ -142,7 +163,7 @@
       window.CR_GROUP_COURSE?.render(s,flaky);
       const peers=s.seats.filter(p=>p.online).length;
       msg(teacher ? (peers?`${peers} of ${s.door?.capacity??s.seats.length} students connected`:'Waiting for students') : s.teacherOnline?'Teacher connected':'Teacher reconnecting…');
-      if(teacher){courseBtn.textContent=s.board==='est'?'Back to slides':'Open EST lesson';startVideo.hidden=s.video||!s.videoEnabled;startVideo.disabled=!peers||startingMedia;}else{hand=!!s.seats.find(x=>x.id===s.you)?.hand;handBtn.setAttribute('aria-pressed',String(hand));handBtn.textContent=hand?'Lower hand':'Raise hand';}
+      if(teacher){courseBtn.textContent=s.board==='est'?'Back to slides':'Open EST lesson';startVideo.hidden=s.video||!s.videoEnabled;startVideo.disabled=!peers||startingMedia;if(roomLength){roomLength.textContent=`${s.minutes}-minute room`;roomLength.hidden=s.video;}}else{hand=!!s.seats.find(x=>x.id===s.you)?.hand;handBtn.setAttribute('aria-pressed',String(hand));labelControl(handBtn,hand?'Lower hand':'Raise hand');}
       updateRoster(s);if(s.door&&teacher)renderDoor(s.door);
       if(!s.mediaEnabled&&(call||connecting))dropVideo('The call is unavailable. The lesson stays open.');
       drawVideo();mediaControls();tickClock();
@@ -178,7 +199,7 @@
     function renderDoor(d){
       if(!doorControl)return;
       if(!doorSelect.disabled)doorSelect.value=d.mode;
-      extraLabel.hidden=!isBooking;extraSeats.checked=d.capacity>1;extraSeats.disabled=!!d.frozen;
+      extraLabel.hidden=false;extraSeats.checked=d.capacity>1;extraSeats.disabled=!!d.frozen;
       const pending=d.pending||[], open=d.mode==='waiting';
       doorNotice.textContent=open?(pending.length?`${pending.length} waiting to join`:'Nobody is waiting'):(d.mode==='closed'?(d.closing?'Closing · blocking new joins while existing join passes expire':'New joins are blocked'):'Anyone with your link can request a seat');
       if(open){
@@ -275,7 +296,7 @@
       if(kind==='react'){CR.toast(name+' '+reactions[value][0]);return;}
       const row=mk('p','','group-chat-item');row.append(mk('b',name+': '),document.createTextNode(value));chatList.append(row);
       while(chatList.children.length>100)chatList.firstChild.remove();chatList.scrollTop=chatList.scrollHeight;
-      if(!mine&&chatForm.parentNode.hidden)chatToggle.textContent='Chat · New';
+      if(!mine&&chatForm.parentNode.hidden)labelControl(chatToggle,managed?'Chat with everyone · New message':'Chat · New');
     }
     function sendSocial(kind,value){
       if(!connected||!call||ended)return false;
@@ -304,32 +325,38 @@
       joinVideo.hidden=ended||!state?.video||connected;
       joinVideo.disabled=connecting;
       joinVideo.textContent=connecting?'Joining…':'Join call';
-      micBtn.hidden=camBtn.hidden=leaveVideo.hidden=!(connected&&!ended);
-      micBtn.textContent=connected&&call?.localAudio()?'Mute':'Unmute';
-      camBtn.textContent=connected&&call?.localVideo()?'Camera off':'Camera on';
+      const mediaReady=connected&&!ended, audioOn=!!(mediaReady&&call?.localAudio()), cameraOn=!!(mediaReady&&call?.localVideo());
+      if(managed){micBtn.classList.toggle('off',!audioOn);camBtn.classList.toggle('off',!cameraOn);if(!mediaReady)micBtn.disabled=camBtn.disabled=true;else if(!changingDevice)micBtn.disabled=camBtn.disabled=false;}
+      else micBtn.hidden=camBtn.hidden=leaveVideo.hidden=!mediaReady;
+      labelControl(micBtn, audioOn?'Mute':'Unmute');
+      labelControl(camBtn, cameraOn?'Camera off':'Camera on');
       micBtn.setAttribute('aria-pressed',String(!!(connected&&call?.localAudio())));
       camBtn.setAttribute('aria-pressed',String(!!(connected&&call?.localVideo())));
       audioButton.hidden=ended||!connected||!blockedAudio;
-      backgroundLabel.hidden=!connected||ended||!window.CRBG?.supported();
+      const backgroundsAvailable=!!(mediaReady&&window.CRBG?.supported());
+      if(backgroundBtn){backgroundBtn.hidden=!backgroundsAvailable;backgroundBtn.setAttribute('aria-expanded',String(backgroundsAvailable&&backgroundOpen));}
+      backgroundLabel.hidden=!backgroundsAvailable||(managed&&!backgroundOpen);
       chatToggle.disabled=!(connected&&!ended);
       reactToggle.disabled=!(connected&&!ended);
       if(shareBtn){
-        shareBtn.hidden=ended||!connected||!canCapture();
-        shareBtn.disabled=picking||mediaInterrupted||flaky;
-        shareAudioLabel.hidden=shareBtn.hidden;shareAudio.disabled=shareBtn.disabled;
-        shareBtn.textContent=localShare?'Stop sharing':picking?'Choose a tab or window…':'Share screen';
+        const canShare=mediaReady&&canCapture();
+        shareBtn.hidden=managed?!canCapture():!canShare;
+        shareBtn.disabled=!canShare||picking||mediaInterrupted||flaky;
+        shareAudioLabel.hidden=!canShare;shareAudio.disabled=shareBtn.disabled;
+        labelControl(shareBtn,localShare?'Stop sharing':picking?'Choose a tab or window…':'Share screen');
         shareBtn.setAttribute('aria-pressed',String(!!localShare));
         shareBtn.onclick=localShare?()=>stopShare('Screen sharing stopped.'):beginShare;
         shareAnother.disabled=shareBtn.disabled;floatButton.hidden=!window.documentPictureInPicture?.requestWindow;
         updateFloatControls();
       }
     }
+    let changingDevice=false;
     async function changeDevice(kind){
-      const c=call,b=kind==='audio'?micBtn:camBtn;if(!connected||!c||b.disabled)return;
-      b.disabled=true;
+      const c=call,b=kind==='audio'?micBtn:camBtn;if(!connected||!c||b.disabled||changingDevice)return;
+      b.disabled=true;changingDevice=true;
       try{if(kind==='audio')await c.setLocalAudio(!c.localAudio());else await c.setLocalVideo(!c.localVideo());}
       catch{if(c===call)mediaMsg(kind==='audio'?'Could not change your microphone. Check browser permissions.':'Could not change your camera. Check browser permissions.');}
-      finally{b.disabled=false;mediaControls();}
+      finally{changingDevice=false;b.disabled=false;mediaControls();}
     }
     async function startCall(){
       if(startVideo.disabled||ended)return;
@@ -487,13 +514,13 @@
       clearTimeout(speakerTimer);speaker=nextSpeaker='';
       const old=call;call=null;connected=false;connecting=false;callGeneration++;mediaInterrupted=false;blockedAudio=false;
       stopShare();for(const uid of audio.keys())clearAudio(uid);
-      if(chatForm){chatForm.parentNode.hidden=true;chatList.replaceChildren();chatInput.value='';chatToggle.setAttribute('aria-expanded','false');chatToggle.textContent='Chat';reactionBar.hidden=true;reactToggle.setAttribute('aria-expanded','false');socialRate.clear();}
+      if(chatForm){chatForm.parentNode.hidden=true;chatList.replaceChildren();chatInput.value='';chatToggle.setAttribute('aria-expanded','false');labelControl(chatToggle,managed?'Chat with everyone':'Chat');reactionBar.hidden=true;reactToggle.setAttribute('aria-expanded','false');socialRate.clear();}
       for(const box of tiles.values()){const v=box.querySelector('video');if(v){v.srcObject=null;v.remove();}}
       if(old)Promise.resolve().then(()=>old.destroy()).catch(()=>{});
       if(message&&!ended)mediaMsg(message);mediaControls();
     }
     function close(reason){if(ended)return;ended=true;clearTimeout(timer);bridge.stop();dropVideo();mediaMsg('');msg(reason);
-      if(groupPanel)groupPanel.querySelectorAll('button').forEach(b=>{b.disabled=true});if(teacher)store('sessionStorage',hostKey(),null);else store('sessionStorage',sessionKey(),null);
+      if(groupPanel)groupPanel.querySelectorAll('button').forEach(b=>{b.disabled=true});if(managed){finishBtn.disabled=true;if(teacher)inviteBtn.disabled=true;else handBtn.disabled=true;}if(teacher)store('sessionStorage',hostKey(),null);else store('sessionStorage',sessionKey(),null);
       const stage=$('#stage');if(stage)stage.inert=true;
     }
     async function finish(){if(ended)return;if(teacher&&!confirm('End this group lesson for everyone?'))return;
@@ -504,6 +531,14 @@
       teacher=true;
       const root=CR.openModal('<h2>Start group lesson <button type="button" aria-label="Close">✕</button></h2><div class="livebox"><p>Invite up to three students to a private call. Only you can share your screen or change the lesson board.</p><label>Students <select id="groupCount"><option>1</option><option>2</option><option selected>3</option></select></label><label>Lesson length <select id="groupDuration"><option>30</option><option>45</option><option selected>50</option><option>60</option></select> minutes</label><button id="groupCreate" type="button" class="cta">Create private room</button><p id="groupCreateMessage" role="status"></p></div>');
       root.querySelector('h2 button').onclick=CR.closeModal2;
+      if(managed){
+        root.querySelector('h2').firstChild.textContent='Start meeting ';
+        const count=root.querySelector('#groupCount');count.value='1';count.closest('label').hidden=true;
+        const duration=root.querySelector('#groupDuration');
+        for(const option of Array.from(duration.options))option.remove();
+        for(const minutes of adHocLengths){const option=mk('option',String(minutes));option.value=String(minutes);duration.append(option);}
+        duration.value=String(adHocLengths[0]);
+      }
       const b=root.querySelector('#groupCreate');b.onclick=async()=>{b.disabled=true;try{
         const d=await request('create',{count:Number(root.querySelector('#groupCount').value),minutes:Number(root.querySelector('#groupDuration').value)});
         id=d.id;managed=!!d.state.door;shared=d.link||'';invites=d.invites||[];store('sessionStorage',hostKey(),JSON.stringify({invites,shared}));
@@ -553,6 +588,7 @@
     }
     if(!isGroup){
       ss.auth.getSession().then(async({data})=>{if(!data?.session)return;try{const d=await request('enabled');const active=validId.test(d.active||'')?d.active:null;
+        if(d.meet){managed=true;if(Array.isArray(d.lengths)&&d.lengths.length)adHocLengths=d.lengths;}
         const show=active?()=>{const u=new URL(location.pathname,location.origin);u.searchParams.set('group',active);u.searchParams.set('host','1');if(d.meet)u.searchParams.set('join','1');location.assign(u);}:showCreate;
         if(d.meet){const live=$('#liveBtn');live.textContent=active?'Resume meeting':'Start meeting';live.onclick=show;}
         else $('.topr').insertBefore(button(active?'Resume group lesson':'Start group lesson',show),$('#liveBtn')).classList.add('group-launch');

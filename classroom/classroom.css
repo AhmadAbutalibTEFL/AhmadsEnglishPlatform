@@ -41,9 +41,6 @@ img{-webkit-user-drag:none}
 .star.on{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 .star.on svg{fill:#ffc93c;stroke:#e8a400;opacity:1}
 @keyframes pop{0%{transform:scale(.3) rotate(-30deg)}60%{transform:scale(1.5) rotate(10deg)}100%{transform:scale(1)}}
-.role{justify-self:end;display:flex;gap:4px;background:var(--soft);padding:3px;border-radius:999px}
-.role button{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mute);min-height:34px}
-.role button[aria-pressed=true]{background:var(--accent);color:#fff}
 
 /* main */
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(200px,1fr);gap:14px;padding:14px 16px}
@@ -408,7 +405,7 @@ body{position:fixed;inset:0}
 .livepill::before{content:"";width:9px;height:9px;border-radius:50%;background:#aaa}
 .livepill.on::before{background:var(--good);box-shadow:0 0 0 4px rgba(31,157,99,.2)}
 .livepill.wait::before{background:#e8a317}
-body.as-student .role,body.inroom.student .livebtn{display:none}
+body.inroom.student .livebtn{display:none}
 body.inroom.student #lessonBtn i{display:none}
 body.inroom.student #lessonBtn{pointer-events:none}
 body.inroom.student #prev,body.inroom.student #next,body.inroom.student .dots button{pointer-events:none}
@@ -474,7 +471,6 @@ html{color-scheme:dark}html.light{color-scheme:light}
 .lessonbtn{text-align:start;border-radius:var(--r1)}
 .lessonbtn b{font-size:var(--fs-ui)}
 .lessonbtn span{font-size:var(--fs-cap)}
-.role button{font-size:var(--fs-sm)}
 .stage{animation:slidein var(--d2) var(--ease) both}
 @keyframes slidein{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 [dir=rtl] .stage{animation-name:slidein-rtl}
