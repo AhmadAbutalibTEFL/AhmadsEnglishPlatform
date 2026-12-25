@@ -138,6 +138,21 @@ try{
  console.log('Edge fail-closed: budget refusal, meter failure, paid override, wrong provider cap, per-seat video issuance');
  await p.getByRole('button',{name:'Open EST lesson'}).click();await s1.page.getByRole('heading',{name:'Central ideas and summary'}).waitFor();
  await s2.page.getByRole('heading',{name:'Central ideas and summary'}).waitFor();
+ await s3.page.getByRole('heading',{name:'Central ideas and summary'}).waitFor();
+ assert.equal(await s1.page.locator('#fsBtn').isVisible(),true);
+ assert.equal(await s1.page.locator('.group-course-rail [aria-current=step]').textContent(), '01Lesson');
+ await p.screenshot({path:shots+'/est-glass-dark-teacher.png',animations:'disabled'});
+ for(const [name,page] of [['phone',s1.page],['landscape',s2.page],['desktop',s3.page]]){
+   assert.equal(await page.evaluate(()=>document.querySelector('.group-course-controls').scrollWidth<=document.querySelector('.group-course-controls').clientWidth),true);
+   await page.screenshot({path:shots+`/est-glass-dark-${name}.png`,animations:'disabled'});
+ }
+ await p.locator('#themeBtn').click();
+ for(const [name,page] of [['phone',s1.page],['landscape',s2.page],['desktop',s3.page]]){
+   await page.waitForFunction(()=>document.documentElement.classList.contains('light'));
+   await page.screenshot({path:shots+`/est-glass-daylight-${name}.png`,animations:'disabled'});
+ }
+ await p.locator('#themeBtn').click();await s1.page.waitForFunction(()=>!document.documentElement.classList.contains('light'));
+
  await p.getByRole('button',{name:'Three wrong-answer types'}).click();await s1.page.getByText('Wrong', {exact:false}).first().waitFor();
  await p.getByRole('button',{name:'Top tips',exact:true}).click();await s1.page.getByText('The answer covers the whole passage, not one sentence.',{exact:true}).waitFor();
  await p.getByRole('button',{name:'Worked example',exact:true}).click();await s1.page.getByRole('heading',{name:'What is the central idea of the passage?'}).waitFor();
