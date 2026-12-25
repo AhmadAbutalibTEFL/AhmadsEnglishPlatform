@@ -99,7 +99,8 @@ async function videoToken(row:any,principal:string,joinUntil?:number){
   const isT=principal==="teacher";
   const seat=row.payload.invites.find((x:any)=>x.id===principal);
   const {exp:roomExpiry,url,teacherId}=row.payload.video;const exp=joinUntil??roomExpiry;
-  const r=await api("meeting-tokens","POST",{properties:{room_name:callName(row.id),exp,eject_at_token_exp:!joinUntil,is_owner:false,user_id:isT?teacherId:principal,user_name:isT?"Teacher":(seat.name||"Student "+seat.num),enable_screenshare:isT,permissions:{canSend:isT?["audio","video","screenVideo","screenAudio"]:["audio","video"],canAdmin:false},start_audio_off:true,start_video_off:true}});
+  // Short admission passes limit entry only. An explicit token ejection setting overrides room ejection.
+  const r=await api("meeting-tokens","POST",{properties:{room_name:callName(row.id),exp,...(joinUntil===undefined?{eject_at_token_exp:true}:{}),is_owner:false,user_id:isT?teacherId:principal,user_name:isT?"Teacher":(seat.name||"Student "+seat.num),enable_screenshare:isT,permissions:{canSend:isT?["audio","video","screenVideo","screenAudio"]:["audio","video"],canAdmin:false},start_audio_off:true,start_video_off:true}});
   if(!r.ok)throw fail("Video could not connect.",503);const d=await r.json();if(typeof d.token!=="string")throw fail("Video could not connect.",503);
   return {url,token:d.token,exp};
 }
