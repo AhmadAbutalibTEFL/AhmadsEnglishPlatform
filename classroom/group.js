@@ -7,6 +7,26 @@
   const $=s=>document.querySelector(s);
   const mk=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
   const button=(title,fn)=>{const b=mk('button',title,'group-button');b.type='button';b.onclick=fn;return b};
+  const describe=(b,label)=>{b.title=label;b.setAttribute('aria-label',label);};
+  const setIcon=(b,icon)=>{if(b.dataset.icon!==icon){b.dataset.icon=icon;b.innerHTML=CR.ISVG(icon);}};
+  let keyTip;
+  const hideTip=()=>{if(keyTip)keyTip.hidden=true;};
+  const iconButton=(icon,label,fn)=>{
+    const b=button('',fn);b.classList.add('group-icon-button');describe(b,label);setIcon(b,icon);
+    b.addEventListener('focus',()=>{
+      if(!b.matches(':focus-visible'))return;
+      if(!keyTip){keyTip=mk('span','','group-key-tip');keyTip.setAttribute('aria-hidden','true');document.body.append(keyTip);}
+      keyTip.textContent=b.title;keyTip.hidden=false;
+      const r=b.getBoundingClientRect(),w=keyTip.offsetWidth;
+      keyTip.style.left=Math.max(6,Math.min(r.left+(r.width-w)/2,innerWidth-w-6))+'px';
+      keyTip.style.top=(r.top>keyTip.offsetHeight+10?r.top-keyTip.offsetHeight-5:r.bottom+5)+'px';
+    });
+    b.addEventListener('blur',hideTip);b.addEventListener('click',hideTip);
+    b.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
+    return b;
+  };
+  window.addEventListener('resize',hideTip);
+  window.addEventListener('scroll',hideTip,true);
   const store=(type,k,v)=>{try{if(v===undefined)return window[type].getItem(k);if(v===null)window[type].removeItem(k);else window[type].setItem(k,v);}catch{}return null};
   const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
   function init(q,bridge,oneToOne){
@@ -17,13 +37,13 @@
     const hash=location.hash.slice(1),isGroup=q.has('group');
     let id=bookedId||q.get('group'),teacher=booked?oneToOne.role==='teacher':q.get('host')==='1',invite='',device='',invites=[],shared='',state=null,ended=false;
     let lessonClockStarted=false;
-    let managed=booked||q.get('join')==='1', isBooking=booked, doorControl, doorSelect, doorNotice, doorQueue, extraSeats, extraLabel, noticeSeen=new Set();
+    let managed=booked||q.get('join')==='1', isBooking=booked, doorControl, doorToggle, doorModes, doorBusy=false, doorNotice, doorQueue, extraSeats, extraLabel, noticeSeen=new Set();
     let entry,entryMsg,entryForm,entryName,entryButton, entryTimer, entryBusy=false, submitted=false, autoJoin=false;
     let adHocLengths=[30,45,50,60], roomLength, backgroundBtn, backgroundOpen=false;
     let layoutBar, layoutStage, layout='sidebar', pinned='', speaker='', nextSpeaker='', speakerTimer, promoted=false;
     let busy=false,timer=0,queue=[],hand=false,call=null,connecting=false,offset=0,flaky=false,connected=false;
     let groupPanel,roster,status,clock,joinVideo,startVideo,courseBtn,inviteBtn,micBtn,camBtn,handBtn,finishBtn;
-    let mediaStatus, leaveVideo, audioButton, screen, screenVideo, screenSound, shareBtn, shareStop, shareAudio, shareAudioLabel, shareLabel;
+    let mediaStatus, leaveVideo, audioButton, screen, screenVideo, screenSound, shareBtn, shareStop, shareAudio, shareAudioLabel, shareAudioToggle, shareLabel;
     let background, backgroundLabel, chatToggle, chatForm, chatInput, chatList, reactionBar, reactToggle;
     let shareAnother, floatButton, floatWin=null, floatBusy=false, screenInk, screenPen, inkClear, inkOn=false, stroke=null;
     const svgNS='http://www.w3.org/2000/svg';
@@ -53,11 +73,10 @@
       throw new Error('Could not verify the meeting. Reload to try again.');
     }
     function labelControl(b,label){
-      if(!managed)b.textContent=label;
-      else{b.title=label;b.setAttribute('aria-label',label);}
+      describe(b,label);
     }
-    function useControl(id,label,click){
-      const b=managed?$('#'+id):button(label,click);
+    function useControl(id,label,click,icon=id){
+      const b=managed?$('#'+id):iconButton(icon,label,click);
       if(managed){b.onclick=click;labelControl(b,label);}
       return b;
     }
@@ -66,62 +85,78 @@
       bridge.activate({enqueue,finish},teacher);
       $('#shareBtn').hidden=true;$('#bgBtn').hidden=true;$('#fsHint').hidden=true;
       $('#penBtn').hidden=!teacher;$('#cam').hidden=!managed;$('#mic').hidden=!managed;
-      if(managed)document.body.classList.add('group-managed');
+      if(managed){document.body.classList.add('group-managed');describe($('#give'),'Give star');}
       groupPanel=mk('section','','group-panel');groupPanel.setAttribute('aria-label','Group classroom');
       const panelTitle=mk('div',managed?'CLASSROOM':'GROUP CLASSROOM','group-panel-title');groupPanel.append(panelTitle);
       const line=mk('div','','group-heading');status=mk('span','Connecting…','group-status');status.setAttribute('role','status');clock=mk('span','','group-clock');
-      line.append(status,clock);groupPanel.append(line);
+      line.append(status,clock);
+      const strip=managed?mk('div','','group-meeting-strip'):groupPanel;
+      if(managed){strip.append(panelTitle);groupPanel.append(strip);}
+      strip.append(line);
       const controls=mk('div','','group-controls');
       if(teacher){
-        inviteBtn=useControl('liveBtn',managed?'Invite student':'Invites',inviteDialog);
+        inviteBtn=useControl('liveBtn',managed?'Invite student':'Invites',inviteDialog,'invite');
         if(managed){inviteBtn.textContent='Invite student';inviteBtn.hidden=false;}else controls.append(inviteBtn);
-        courseBtn=button('Open EST lesson',()=>enqueue({t:'board',board:state?.board==='est'?'slides':'est'}));
-        startVideo=button(managed?'Start call':'Start group call',startCall);controls.append(courseBtn,startVideo);
+        courseBtn=iconButton('lessons','Open EST lesson',()=>enqueue({t:'board',board:state?.board==='est'?'slides':'est'}));
+        startVideo=iconButton('cam',managed?'Start call':'Start group call',startCall);controls.append(courseBtn,startVideo);
         if(managed){roomLength=mk('span','','group-clock');controls.append(roomLength);}
       }else{
-        handBtn=useControl('handBtn','Raise hand',()=>{hand=!hand;handBtn.setAttribute('aria-pressed',String(hand));labelControl(handBtn,hand?'Lower hand':'Raise hand');enqueue({t:'hand',on:hand})});
+        handBtn=useControl('handBtn','Raise hand',()=>{hand=!hand;handBtn.setAttribute('aria-pressed',String(hand));labelControl(handBtn,hand?'Lower hand':'Raise hand');enqueue({t:'hand',on:hand})},'hand');
         handBtn.setAttribute('aria-pressed','false');if(!managed)controls.append(handBtn);
       }
       if(teacher&&managed)$('#handBtn').hidden=true;
-      joinVideo=button('Join call',joinCall);
+      joinVideo=iconButton('cam','Join call',joinCall);
       micBtn=useControl('mic','Unmute',()=>changeDevice('audio'));
       camBtn=useControl('cam','Camera on',()=>changeDevice('video'));
-      audioButton=button('Enable sound',async()=>{
+      audioButton=iconButton('speaker','Enable sound',async()=>{
         blockedAudio=false;
         const results=await Promise.allSettled([...audio.values(),...(screenSound?.srcObject?[screenSound]:[])].map(el=>el.play()));
         if(ended||!connected)return;
         blockedAudio=results.some(r=>r.status==='rejected');mediaControls();
       });
-      leaveVideo=button('Leave call',()=>dropVideo('You left the call. The lesson stays open.'));
+      leaveVideo=iconButton('callEnd','Leave call',()=>dropVideo('You left the call. The lesson stays open.'));
       if(teacher){
-        shareBtn=useControl('shareBtn','Share screen',beginShare);
+        shareBtn=useControl('shareBtn','Share screen',beginShare,'screen');
         shareAudioLabel=mk('label','','group-option');shareAudio=mk('input');shareAudio.type='checkbox';
         shareAudioLabel.append(shareAudio,mk('span','Offer source sound in the picker'));
+        if(managed){
+          shareAudioToggle=iconButton('speaker','Offer source sound in the picker',()=>{
+            shareAudio.checked=!shareAudio.checked;shareAudioToggle.setAttribute('aria-pressed',String(shareAudio.checked));
+          });shareAudioToggle.hidden=true;shareAudioToggle.setAttribute('aria-pressed','false');controls.append(shareAudioToggle);
+        }
       }
       backgroundLabel=mk('label','','group-option');backgroundLabel.append(mk('span','Camera background'));
       background=mk('select');background.setAttribute('aria-label','Camera background');
       for(const {id,label} of window.CRBG?.CHOICES||[]){const item=mk('option',label);item.value=id;background.append(item);}
       background.value=window.CRBG?.saved()||'off';background.onchange=async()=>{const c=call;if(c&&!(await window.CRBG.apply(c,background.value))&&c===call)mediaMsg('That camera background could not be applied.');};backgroundLabel.append(background);
-      if(managed){backgroundBtn=useControl('bgBtn','Background',()=>{backgroundOpen=!backgroundOpen;mediaControls();if(backgroundOpen)background.focus();});backgroundBtn.innerHTML=CR.ISVG('bg');}
-      chatToggle=useControl('chatBtn',managed?'Chat with everyone':'Chat',()=>{chatForm.parentNode.hidden=!chatForm.parentNode.hidden;chatToggle.setAttribute('aria-expanded',String(!chatForm.parentNode.hidden));if(!chatForm.parentNode.hidden){labelControl(chatToggle,managed?'Chat with everyone':'Chat');chatInput.focus();}});
+      if(managed){backgroundBtn=useControl('bgBtn','Background',()=>{backgroundOpen=!backgroundOpen;if(backgroundOpen)closeSheets('background');mediaControls();if(backgroundOpen)background.focus();});backgroundBtn.innerHTML=CR.ISVG('bg');}
+      chatToggle=useControl('chatBtn',managed?'Chat with everyone':'Chat',()=>{chatForm.parentNode.hidden=!chatForm.parentNode.hidden;chatToggle.setAttribute('aria-expanded',String(!chatForm.parentNode.hidden));if(!chatForm.parentNode.hidden){if(managed)closeSheets('chat');labelControl(chatToggle,managed?'Chat with everyone':'Chat');chatInput.focus();}},'chat');
       chatToggle.setAttribute('aria-expanded','false');
-      reactToggle=useControl('reactBtn','Reactions',()=>{reactionBar.hidden=!reactionBar.hidden;reactToggle.setAttribute('aria-expanded',String(!reactionBar.hidden));});
+      reactToggle=useControl('reactBtn','Reactions',()=>{reactionBar.hidden=!reactionBar.hidden;reactToggle.setAttribute('aria-expanded',String(!reactionBar.hidden));if(managed&&!reactionBar.hidden)closeSheets('reactions');},'reactions');
       reactToggle.setAttribute('aria-expanded','false');
       reactionBar=mk('div','','group-controls group-reactions');reactionBar.hidden=true;
-      for(const [k,[symbol,name]] of Object.entries(reactions)){const b=button(symbol,()=>{sendSocial('react',k);reactionBar.hidden=true;reactToggle.setAttribute('aria-expanded','false');});b.setAttribute('aria-label',name);reactionBar.append(b);}
+      for(const [k,[symbol,name]] of Object.entries(reactions)){const b=button(symbol,()=>{sendSocial('react',k);reactionBar.hidden=true;reactToggle.setAttribute('aria-expanded','false');});describe(b,name);reactionBar.append(b);}
       const chat=mk('section','','group-chat');chat.hidden=true;
       chatList=mk('div','','group-chat-log');chatList.setAttribute('role','log');chatList.setAttribute('aria-label','Group chat');
       chatForm=mk('form','','group-controls');chatInput=mk('input');chatInput.maxLength=300;chatInput.placeholder='Message everyone';chatInput.setAttribute('aria-label','Message everyone');
-      const send=mk('button','Send','group-button');send.type='submit';chatForm.append(chatInput,send);chat.append(chatList,chatForm);
+      const send=iconButton('send','Send');send.type='submit';chatForm.append(chatInput,send);chat.append(chatList,chatForm);
       chatForm.onsubmit=e=>{e.preventDefault();const text=chatInput.value.trim();if(text&&sendSocial('chat',text))chatInput.value='';};
-      finishBtn=useControl('endBtn',managed?(teacher?'End lesson':'Leave lesson'):(teacher?'End group lesson':'Leave group lesson'),finish);
+      finishBtn=useControl('endBtn',managed?(teacher?'End lesson':'Leave lesson'):(teacher?'End group lesson':'Leave group lesson'),finish,'callEnd');
       if(!managed)controls.append(chatToggle,reactToggle,finishBtn);
       (managed?[joinVideo,audioButton]:[joinVideo,micBtn,camBtn,shareBtn,audioButton,leaveVideo]).filter(Boolean).forEach(b=>{b.hidden=true;controls.append(b)});
       if(managed)leaveVideo.hidden=true;
-      groupPanel.append(controls);
-      groupPanel.append(...[shareAudioLabel,backgroundLabel].filter(Boolean),reactionBar,chat);
-      if(managed&&teacher)mountDoor();
-      mediaStatus=mk('p','','group-media-status');mediaStatus.setAttribute('role','status');mediaStatus.hidden=true;groupPanel.append(mediaStatus);
+      strip.append(controls);
+      if(managed){
+        backgroundLabel.classList.add('group-flyout','group-bg-flyout');reactionBar.classList.add('group-flyout','group-react-flyout');chat.classList.add('group-flyout');
+        if(teacher){mountDoor();strip.append(doorToggle);}
+        groupPanel.append(backgroundLabel,reactionBar,chat);
+        $('#frame').addEventListener('keydown',e=>{
+          if(e.key!=='Escape')return;
+          const open=[[doorToggle,doorControl],[chatToggle,chat],[reactToggle,reactionBar],[backgroundBtn,backgroundLabel]].find(([,sheet])=>sheet&&!sheet.hidden);
+          if(open){e.stopPropagation();closeSheets();open[0].focus();}
+        });
+      }else groupPanel.append(...[shareAudioLabel,backgroundLabel].filter(Boolean),reactionBar,chat);
+      mediaStatus=mk('p','','group-media-status');mediaStatus.setAttribute('role','status');mediaStatus.hidden=true;strip.append(mediaStatus);
       screen=mk('section','','group-screen');screen.hidden=true;screen.setAttribute('aria-label','Shared screen');
       const screenMedia=mk('div','','group-screen-media');
       screenVideo=mk('video');screenVideo.setAttribute('aria-label','Live screen share');screenVideo.muted=true;screenVideo.autoplay=true;screenVideo.playsInline=true;screenMedia.append(screenVideo);
@@ -130,11 +165,11 @@
       const shareBar=mk('div','','group-screen-bar');shareLabel=mk('span');shareBar.append(shareLabel);
       screenSound=mk('audio');screenSound.autoplay=true;screenSound.hidden=true;screen.append(screenSound);
       if(teacher){
-        shareStop=button('Stop sharing',()=>stopShare('Screen sharing stopped.'));
-        shareAnother=button('Share another source',()=>{if(!picking){stopShare();beginShare();}});
-        floatButton=button('Pop out',popOut);
-        screenPen=button('Annotate',()=>{inkOn=!inkOn;syncInkControls();});screenPen.setAttribute('aria-pressed','false');
-        inkClear=button('Clear ink',()=>{clearInk();sendInk('ink-clear',null);});
+        shareStop=iconButton('stop','Stop sharing',()=>stopShare('Screen sharing stopped.'));
+        shareAnother=iconButton('screen','Share another source',()=>{if(!picking){stopShare();beginShare();}});
+        floatButton=iconButton('popout','Pop out',popOut);
+        screenPen=iconButton('pen','Annotate',()=>{inkOn=!inkOn;syncInkControls();});screenPen.setAttribute('aria-pressed','false');
+        inkClear=iconButton('eraser','Clear ink',()=>{clearInk();sendInk('ink-clear',null);});
         screenInk.addEventListener('pointerdown',e=>{if(!inkOn||!e.isPrimary||e.button!==0||!sharePublished)return;e.preventDefault();screenInk.setPointerCapture(e.pointerId);stroke={points:[inkPoint(e)],line:addInk([]),id:e.pointerId};});
         screenInk.addEventListener('pointermove',e=>{if(stroke?.id===e.pointerId&&stroke.points.length<250){stroke.points.push(inkPoint(e));inkPath(stroke.line,stroke.points);}});
         const end=e=>{if(stroke?.id!==e.pointerId)return;const points=stroke.points;stroke=null;if(points.length===1)points.push(inkPoint(e));sendInk('ink',points);};
@@ -142,12 +177,13 @@
         const actions=mk('div','','group-controls');actions.append(screenPen,inkClear,shareAnother,floatButton,shareStop);shareBar.append(actions);
       }
       screen.append(shareBar);$('#slidebody').append(screen);
-      roster=mk('div','','group-roster');groupPanel.append(roster);$('.side').append(groupPanel);
+      roster=mk('div','','group-roster');groupPanel.append(roster);
+      if(managed){$('.bar').before(groupPanel);roster.hidden=true;}else $('.side').append(groupPanel);
       if(managed){
         layoutStage=mk('section','','group-layout-stage');layoutStage.hidden=true;layoutStage.setAttribute('aria-label','Participant stage');$('#slidebody').append(layoutStage);
-        layoutBar=mk('div','','group-controls group-layout-picker');layoutBar.setAttribute('aria-label','Your call layout');
-        for(const [key,label] of [['sidebar','Sidebar'],['speaker','Speaker'],['gallery','Gallery']]){const b=button(label,()=>{layout=key;syncLayout();});b.dataset.layout=key;layoutBar.append(b);}
-        groupPanel.insertBefore(layoutBar,roster);
+        layoutBar=mk('div','','group-controls group-layout-picker');layoutBar.setAttribute('aria-label','Your call layout');layoutBar.setAttribute('role','group');
+        for(const [key,label,icon] of [['sidebar','Filmstrip','layoutSide'],['speaker','Speaker','layoutSpeaker'],['gallery','Gallery','layoutGrid']]){const b=iconButton(icon,label,()=>{layout=key;syncLayout();});b.dataset.layout=key;layoutBar.append(b);}
+        strip.insertBefore(layoutBar,mediaStatus);
       }
       if(!teacher){$('#stage').inert=true;$('#widgets').inert=true;$('#overlays').inert=true;$('.nav').inert=true;$('#lessonBtn').disabled=true;}
       window.CR_GROUP_COURSE?.mount(teacher,enqueue);
@@ -163,7 +199,7 @@
       window.CR_GROUP_COURSE?.render(s,flaky);
       const peers=s.seats.filter(p=>p.online).length;
       msg(teacher ? (peers?`${peers} of ${s.door?.capacity??s.seats.length} students connected`:'Waiting for students') : s.teacherOnline?'Teacher connected':'Teacher reconnecting…');
-      if(teacher){courseBtn.textContent=s.board==='est'?'Back to slides':'Open EST lesson';startVideo.hidden=s.video||!s.videoEnabled;startVideo.disabled=!peers||startingMedia;if(roomLength){roomLength.textContent=`${s.minutes}-minute room`;roomLength.hidden=s.video;}}else{hand=!!s.seats.find(x=>x.id===s.you)?.hand;handBtn.setAttribute('aria-pressed',String(hand));labelControl(handBtn,hand?'Lower hand':'Raise hand');}
+      if(teacher){describe(courseBtn,s.board==='est'?'Back to slides':'Open EST lesson');setIcon(courseBtn,s.board==='est'?'slides':'lessons');startVideo.hidden=s.video||!s.videoEnabled;startVideo.disabled=!peers||startingMedia;if(roomLength){roomLength.textContent=`${s.minutes}-minute room`;roomLength.hidden=s.video;}}else{hand=!!s.seats.find(x=>x.id===s.you)?.hand;handBtn.setAttribute('aria-pressed',String(hand));labelControl(handBtn,hand?'Lower hand':'Raise hand');}
       updateRoster(s);if(s.door&&teacher)renderDoor(s.door);
       if(!s.mediaEnabled&&(call||connecting))dropVideo('The call is unavailable. The lesson stays open.');
       drawVideo();mediaControls();tickClock();
@@ -176,8 +212,8 @@
         let box=tiles.get(p.id);
         if(!box){
           box=mk('div','','group-person');box.append(mk('div','','group-preview'),mk('span','','group-person-label'));
-          if(managed){const pin=button('Pin',()=>{pinned=pinned===p.id?'':p.id;if(pinned)layout='speaker';syncLayout();});pin.classList.add('group-pin');box.append(pin);}
-          if(teacher&&p.num){const lower=button('Lower hand',()=>enqueue({t:'lower-hand',seat:p.id}));lower.classList.add('group-lower-hand');lower.setAttribute('aria-label','Lower Student '+p.num+' hand');lower.hidden=true;box.append(lower);}
+          if(managed){const pin=iconButton('pin','Pin',()=>{pinned=pinned===p.id?'':p.id;if(pinned)layout='speaker';syncLayout();});pin.classList.add('group-pin');box.append(pin);}
+          if(teacher&&p.num){const lower=iconButton('hand','Lower hand',()=>enqueue({t:'lower-hand',seat:p.id}));lower.classList.add('group-lower-hand');describe(lower,'Lower Student '+p.num+' hand');lower.hidden=true;box.append(lower);}
           roster.append(box);tiles.set(p.id,box);
         }
         const lower=box.querySelector('.group-lower-hand');if(lower)lower.hidden=!p.hand;
@@ -185,22 +221,43 @@
         box.dataset.person=p.name||(p.num?'Student '+p.num:'Teacher');box.classList.toggle('group-online',p.online);
       }
     }
+    function closeSheets(except){
+      if(except!=='door'&&doorControl){doorControl.hidden=true;doorToggle.setAttribute('aria-expanded','false');}
+      if(except!=='chat'){chatForm.parentNode.hidden=true;chatToggle.setAttribute('aria-expanded','false');}
+      if(except!=='reactions'){reactionBar.hidden=true;reactToggle.setAttribute('aria-expanded','false');}
+      if(except!=='background'){backgroundOpen=false;backgroundLabel.hidden=true;backgroundBtn.setAttribute('aria-expanded','false');}
+    }
     function mountDoor(){
-      doorControl=mk('section','','group-door');const top=mk('div','','group-controls');
-      const label=mk('label','Meeting door ');doorSelect=mk('select');
-      for(const [id,text] of [['open','Open'],['waiting','Waiting room'],['closed','Closed']]){const option=mk('option',text);option.value=id;doorSelect.append(option);}
-      label.append(doorSelect);top.append(label);doorControl.append(top);
+      doorToggle=iconButton('doorWaiting','Meeting door',()=>{
+        doorControl.hidden=!doorControl.hidden;doorToggle.setAttribute('aria-expanded',String(!doorControl.hidden));
+        if(!doorControl.hidden){closeSheets('door');doorModes.get(state?.door?.mode||'waiting')?.focus();}
+      });
+      doorToggle.setAttribute('aria-expanded','false');doorToggle.setAttribute('aria-controls','meetingDoorOptions');
+      doorControl=mk('section','','group-door group-flyout');doorControl.id='meetingDoorOptions';doorControl.hidden=true;const top=mk('div','','group-controls');
+      const title=mk('span','Meeting door','group-door-label');top.setAttribute('role','group');top.setAttribute('aria-label','Meeting door');top.append(title);
+      doorModes=new Map();
+      for(const [id,label,icon] of [['open','Open door','doorOpen'],['waiting','Waiting room','doorWaiting'],['closed','Close door','doorClosed']]){
+        const b=iconButton(icon,label,async()=>{
+          if(doorBusy||state?.door?.mode===id)return;
+          doorBusy=true;for(const item of doorModes.values())item.setAttribute('aria-disabled','true');
+          try{await request('door',{door:id});}catch(e){CR.toast(e.message);}
+          finally{doorBusy=false;for(const item of doorModes.values())item.removeAttribute('aria-disabled');poll();}
+        });b.setAttribute('aria-pressed','false');doorModes.set(id,b);top.append(b);
+      }
+      doorControl.append(top);
       extraLabel=mk('label','','group-option');extraSeats=mk('input');extraSeats.type='checkbox';extraLabel.append(extraSeats,mk('span','Allow more students'));extraLabel.hidden=true;doorControl.append(extraLabel);
       extraSeats.onchange=async()=>{extraSeats.disabled=true;try{await request('seats',{expand:extraSeats.checked});}catch(e){CR.toast(e.message);}finally{extraSeats.disabled=false;poll();}};
       doorNotice=mk('div','','group-door-notice');doorNotice.setAttribute('role','status');doorControl.append(doorNotice);
       doorQueue=mk('ul','','group-door-queue');doorControl.append(doorQueue); groupPanel.append(doorControl);
-      doorSelect.onchange=async()=>{doorSelect.disabled=true;try{await request('door',{door:doorSelect.value});}catch(e){CR.toast(e.message);}finally{doorSelect.disabled=false;poll();}};
     }
     function renderDoor(d){
       if(!doorControl)return;
-      if(!doorSelect.disabled)doorSelect.value=d.mode;
+      for(const [id,b] of doorModes)b.setAttribute('aria-pressed',String(id===d.mode));
       extraLabel.hidden=false;extraSeats.checked=d.capacity>1;extraSeats.disabled=!!d.frozen;
       const pending=d.pending||[], open=d.mode==='waiting';
+      setIcon(doorToggle,{open:'doorOpen',waiting:'doorWaiting',closed:'doorClosed'}[d.mode]);
+      doorToggle.dataset.waiting=open&&pending.length?String(pending.length):'';
+      describe(doorToggle,`Meeting door · ${d.mode==='waiting'?'Waiting room':d.mode==='closed'?'Closed':'Open'}${open&&pending.length?` · ${pending.length} waiting`:''}`);
       doorNotice.textContent=open?(pending.length?`${pending.length} waiting to join`:'Nobody is waiting'):(d.mode==='closed'?(d.closing?'Closing · blocking new joins while existing join passes expire':'New joins are blocked'):'Anyone with your link can request a seat');
       if(open){
         const ids=new Set(pending.map(x=>x.id));
@@ -209,9 +266,9 @@
         for(const x of pending)if(!Array.from(doorQueue.children).some(li=>li.dataset.id===x.id)){
           const li=mk('li','','group-controls');li.dataset.id=x.id;li.append(mk('span',`${x.name} · guest name`));
           for(const [allow,label] of [[true,'Admit'],[false,'Decline']]){
-            const b=button(label,async()=>{for(const el of li.querySelectorAll('button'))el.disabled=true;
+            const b=iconButton(allow?'check':'x',`${label} ${x.name}`,async()=>{for(const el of li.querySelectorAll('button'))el.disabled=true;
               try{await request('decide',{requestId:x.id,admit:allow});li.remove();}catch(e){CR.toast(e.message);for(const el of li.querySelectorAll('button'))el.disabled=false;}finally{poll();}
-            });b.setAttribute('aria-label',`${label} ${x.name}`);li.append(b);
+            });li.append(b);
           }
           doorQueue.append(li);
         }
@@ -220,7 +277,7 @@
     }
     function syncLayout(){
       if(!layoutBar)return;
-      layoutBar.hidden=!connected;
+      layoutBar.hidden=!connected;roster.hidden=!connected;
       for(const b of layoutBar.children)b.setAttribute('aria-pressed',String(b.dataset.layout===layout));
       const stageOn=connected&&layout!=='sidebar'&&screen.hidden;
       $('#stage').inert=stageOn||(!teacher&&!state?.studentDraw);
@@ -234,7 +291,7 @@
         box.classList.toggle('group-speaking',connected&&id===speaker);
         box.classList.toggle('group-focused',id===focus&&stageOn&&layout==='speaker');
         const pin=box.querySelector('.group-pin');pin.hidden=!connected;
-        pin.textContent=id===pinned?'Unpin':'Pin';pin.setAttribute('aria-label',`${pin.textContent} ${box.dataset.person}`);pin.setAttribute('aria-pressed',String(id===pinned));
+        describe(pin,`${id===pinned?'Unpin':'Pin'} ${box.dataset.person}`);pin.setAttribute('aria-pressed',String(id===pinned));
       }
     }
     function selectSpeaker(event){
@@ -324,12 +381,13 @@
       document.body.classList.toggle('group-call-connected',connected&&!ended);
       joinVideo.hidden=ended||!state?.video||connected;
       joinVideo.disabled=connecting;
-      joinVideo.textContent=connecting?'Joining…':'Join call';
+      describe(joinVideo,connecting?'Joining…':'Join call');
       const mediaReady=connected&&!ended, audioOn=!!(mediaReady&&call?.localAudio()), cameraOn=!!(mediaReady&&call?.localVideo());
       if(managed){micBtn.classList.toggle('off',!audioOn);camBtn.classList.toggle('off',!cameraOn);if(!mediaReady)micBtn.disabled=camBtn.disabled=true;else if(!changingDevice)micBtn.disabled=camBtn.disabled=false;}
       else micBtn.hidden=camBtn.hidden=leaveVideo.hidden=!mediaReady;
       labelControl(micBtn, audioOn?'Mute':'Unmute');
       labelControl(camBtn, cameraOn?'Camera off':'Camera on');
+      if(!managed){setIcon(micBtn,audioOn?'mic':'micOff');setIcon(camBtn,cameraOn?'cam':'camOff');}
       micBtn.setAttribute('aria-pressed',String(!!(connected&&call?.localAudio())));
       camBtn.setAttribute('aria-pressed',String(!!(connected&&call?.localVideo())));
       audioButton.hidden=ended||!connected||!blockedAudio;
@@ -343,6 +401,7 @@
         shareBtn.hidden=managed?!canCapture():!canShare;
         shareBtn.disabled=!canShare||picking||mediaInterrupted||flaky;
         shareAudioLabel.hidden=!canShare;shareAudio.disabled=shareBtn.disabled;
+        if(shareAudioToggle){shareAudioToggle.hidden=!canShare;shareAudioToggle.disabled=shareBtn.disabled||!!localShare;}
         labelControl(shareBtn,localShare?'Stop sharing':picking?'Choose a tab or window…':'Share screen');
         shareBtn.setAttribute('aria-pressed',String(!!localShare));
         shareBtn.onclick=localShare?()=>stopShare('Screen sharing stopped.'):beginShare;
@@ -404,13 +463,13 @@
     function inkPath(line,points){line.setAttribute('points',points.map(p=>p.join(',')).join(' '));}
     function addInk(points){const line=document.createElementNS(svgNS,'polyline');inkPath(line,points);screenInk.append(line);while(screenInk.childElementCount>40)screenInk.firstChild.remove();return line;}
     function clearInk(){stroke=null;screenInk?.replaceChildren();}
-    function syncInkControls(){if(screenPen){screenPen.setAttribute('aria-pressed',String(inkOn));screenPen.textContent=inkOn?'Done annotating':'Annotate';screenInk.classList.toggle('active',inkOn);}}
+    function syncInkControls(){if(screenPen){screenPen.setAttribute('aria-pressed',String(inkOn));describe(screenPen,inkOn?'Done annotating':'Annotate');screenInk.classList.toggle('active',inkOn);}}
     function sendInk(kind,value){if(!teacher||!sharePublished||!call)return;try{call.sendAppMessage({classroomGroup:1,kind,value},'*');}catch{mediaMsg('Could not send annotations to the call.');}}
     function updateFloatControls(){
       if(!floatWin||floatWin.closed)return;
       const d=floatWin.document;
-      d.querySelector('[data-mic]').textContent=micBtn.textContent;
-      d.querySelector('[data-cam]').textContent=camBtn.textContent;
+      d.querySelector('[data-mic]').textContent=micBtn.getAttribute('aria-label');
+      d.querySelector('[data-cam]').textContent=camBtn.getAttribute('aria-label');
       const preview=d.querySelector('video');if(preview.srcObject!==screenVideo.srcObject){preview.srcObject=screenVideo.srcObject;preview.play().catch(()=>{});}
     }
     async function popOut(){
