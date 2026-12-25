@@ -1,0 +1,4 @@
+# Students authenticate to the pilot with per-seat capabilities and browser binding.
+# Teacher JWTs are verified by the handler; the 1:1 function's deployment settings do not change.
+[functions.group-classroom]
+verify_jwt = false

@@ -1,0 +1,78 @@
+/* Pilot rules only. The regular lesson and booking link layouts are unchanged. */
+.group-button { border:1px solid #64748b; border-radius:9px; padding:7px 9px; background:#212946; color:#f8fafc; font:inherit; line-height:1.15; cursor:pointer; }
+.group-button:hover,.group-button[aria-pressed="true"] { background:#5346c9; border-color:#b3aaff; }
+.group-button:disabled { opacity:.66; cursor:not-allowed; }
+.group-button:focus-visible { outline:2px solid #b3aaff; outline-offset:2px; }
+.group-pilot .only-t[hidden],.group-pilot [hidden],.inroom .group-launch { display:none!important; }
+.group-pilot #camT,.group-pilot #camS,.group-pilot #handBtn,.group-pilot #reactBtn,.group-pilot #chatBtn,.group-pilot #bgBtn { display:none!important; }
+.group-panel { min-width:0; min-height:0; width:100%; height:100%; padding:8px; border-radius:12px; display:flex; flex-direction:column; gap:8px; background:#141b32; color:#f8fafc; overflow:auto; }
+.group-heading,.group-controls { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.group-heading { justify-content:space-between; font-size:13px; }
+.group-clock { color:#d0caff; font-variant-numeric:tabular-nums; }
+.group-controls { font-size:12px; }
+.group-roster { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.group-person { background:#232b4b; border:1px solid #667090; border-radius:8px; min-width:0; overflow:hidden; }
+.group-person.group-online { border-color:#49bd9d; }
+.group-person-label { display:block; padding:4px 5px; overflow-wrap:anywhere; font-size:11px; }
+.group-preview:empty { display:none; }
+.group-preview video { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; }
+.group-course { position:absolute; inset:0; z-index:8; display:flex; flex-direction:column; background:#11182d; color:#f8fafc; overflow:hidden; border-radius:inherit; }
+.group-course-controls { flex:none; padding:9px 12px; background:#192343; color:#f8fafc; border-bottom:1px solid #535d7e; display:flex; gap:6px; flex-wrap:wrap; }
+.group-course-content { overflow:auto; overscroll-behavior:contain; flex:1; padding:14px clamp(12px,3vw,28px) 25px; line-height:1.5; color:#f8fafc; }
+.group-course-content > * { max-width:68ch; margin:0 auto 12px; }
+.group-course-content h2 { font-size:clamp(18px,2.4vw,26px); }
+.group-course-content h3 { font-size:1em; }
+.group-course-content .group-button,.group-course-choice { display:block; width:100%; margin:0 auto 5px; text-align:left; }
+.group-course-choice,.group-article { background:#1c2748; border:1px solid #647094; border-radius:8px; padding:8px; }
+.group-article p,.group-article ul,.group-article ol { margin:6px 0; }
+.group-course-content .group-selected { border-color:#beaeff; }
+.group-course-kicker { color:#d0caff; }
+.group-passive { pointer-events:none; }
+#groupLinks { display:grid; gap:8px; }
+#groupLinks input { display:block; width:100%; }
+@media(max-width:570px) and (orientation:portrait) {
+  .group-pilot #frame { position:relative; transform:none!important; width:100%!important; height:auto!important; min-height:100dvh; }
+  .group-pilot .main { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-height:0; }
+  .group-pilot .slidewrap { width:100%; min-width:0; height:auto; }
+  .group-pilot .slidebody { width:100%; min-width:0; aspect-ratio:16/9; height:auto; }
+  .group-pilot .side { width:100%; min-width:0; height:auto; }
+  .group-pilot .group-panel { max-height:34dvh; }
+  .group-pilot .group-roster { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .group-pilot .group-course-content { padding:8px 10px; }
+  .group-pilot .group-course-controls { padding:4px; font-size:11px; }
+  .group-pilot #rotHint { display:none!important; }
+}
+.group-pilot .side { grid-template-rows:minmax(0,1fr); }
+.group-pilot .role { display:none; }
+.group-pilot.group-reconnecting #stage,.group-pilot.group-reconnecting #ann,.group-pilot.group-reconnecting .nav,.group-pilot.group-reconnecting .group-course-content { pointer-events:none; }
+@media(max-width:570px) and (orientation:portrait) {
+ .group-pilot, .group-pilot #frame { overflow:visible; }
+ .group-pilot .top { grid-template-columns:minmax(0,1fr) auto; gap:3px 9px; padding:7px 8px; }
+ .group-pilot .top .stars { grid-column:1; grid-row:2; gap:0; }
+ .group-pilot .top .star { width:18px; height:18px; }
+ .group-pilot .top .star svg { width:15px; height:15px; }
+ .group-pilot .topr { grid-column:2; grid-row:1 / span 2; display:flex; }
+ .group-pilot .main { padding:6px; }
+ .group-pilot .stage { padding:8px; gap:5px; }
+ .group-pilot .prompt { font-size:17px; }
+ .group-pilot .group-button { min-height:34px; }
+}
+.group-pilot #endBtn,.group-pilot #fsHint { display:none!important; }
+.group-pilot.as-student .nav,.group-est-open #note,.group-est-open .nav,.group-est-open #penBtn,.group-est-open #toolsBtn,.group-est-open #give { display:none!important; }
+.group-est-open.as-student .bar { display:none; }
+.group-est-open .brand:after { content:'Shared EST lesson'; color:var(--ink); font-weight:700; }
+.group-est-open .brand #lessonBtn { display:none; }
+@media(max-width:570px) and (orientation:portrait) { .group-est-open .slidebody { aspect-ratio:auto; min-height:min(51dvh,420px); } }
+.group-pilot #note { flex:none; line-height:1.35; }
+@media(max-width:1050px) and (max-height:560px) and (orientation:landscape) {
+  .group-pilot #frame { position:relative; transform:none!important; width:100%!important; height:100dvh!important; }
+  .group-pilot .top { min-height:36px; padding:4px 8px; }
+  .group-pilot .main { padding:5px 8px; grid-template-columns:minmax(0,2.4fr) minmax(175px,1fr); gap:6px; }
+  .group-pilot .group-course-content { padding:9px 10px; }
+  .group-pilot .group-button,.group-pilot .group-person-label { font-size:13px; }
+  .group-pilot .group-controls .group-button { min-height:31px; }
+  .group-pilot .group-course-controls { padding:5px; }
+  .group-pilot .group-course-content h2 { font-size:21px; }
+  .group-pilot #note { font-size:12px; padding:4px 7px; }
+  .group-pilot .bar { min-height:42px; padding:2px; }
+}
