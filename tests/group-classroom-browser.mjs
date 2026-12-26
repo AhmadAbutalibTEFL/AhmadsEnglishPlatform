@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 
 const repo=resolve(new URL('..',import.meta.url).pathname), rows=new Map(), ledger=new Map(), rooms=new Map(), bookings=new Map();
 const teacher='034991c1-51ed-4b40-880b-b63291091fb3';
-let teacherDelay=0, reported=0, providerFail=false, providerWrongCap=false, providerP2P=false, providerCalls=0;
+let teacherDelay=0, reported=0, providerFail=false, providerWrongCap=false, providerP2P=false, providerConfig=null, providerCalls=0;
 const env={GROUP_PILOT_TEACHER_ID:teacher, SUPABASE_SERVICE_ROLE_KEY:'fixture-svc', SUPABASE_URL:'https://offline.invalid',SUPABASE_ANON_KEY:'fixture', GROUP_PILOT_DAILY_ENABLED:'true', DAILY_API_KEY:'fixture-daily'};
 let handle;
 globalThis.Deno={env:{get:k=>env[k]},serve:fn=>{handle=fn}};
@@ -32,14 +32,17 @@ globalThis.fixtureFactory=(url,key,opt)=>{
   }};return api;}};
 };
 const fetch0=globalThis.fetch;
-const providerTokenRequests=[];
+const providerTokenRequests=[],providerRoomRequests=[];
 globalThis.fetch=async(url,opt)=>{
   if(typeof url!=='string'||!url.startsWith('https://api.daily.co/v1/'))return fetch0(url,opt);
   const u=new URL(url); if(u.pathname==='/v1/meetings')return providerFail?new Response(null,{status:502}):Response.json({data:reported?[{participants:[{duration:reported*60}]}]:[]});
   providerCalls++;
   if(u.pathname==='/v1/rooms'){
-    const d=JSON.parse(opt.body);if(rooms.has(d.name))return new Response(null,{status:400});
-    const c={...d.properties};if(providerWrongCap)c.max_participants=200;if(providerP2P)c.enable_adaptive_simulcast=false;
+    const d=JSON.parse(opt.body);providerRoomRequests.push(d);if(rooms.has(d.name))return new Response(null,{status:400});
+    // Daily can omit the default screen-share setting from the response even when asked to enable it.
+    const c={...d.properties};delete c.enable_screenshare;
+    if(providerWrongCap)c.max_participants=200;if(providerP2P)c.enable_adaptive_simulcast=false;
+    if(providerConfig)providerConfig(c);
     const room={name:d.name,privacy:d.privacy,config:c,url:'https://fixture.daily.co/'+d.name};rooms.set(d.name,room);return Response.json(room);
   }
   if(u.pathname==='/v1/meeting-tokens'){
@@ -140,7 +143,56 @@ async function endpoint(payload,token='fixture'){
   const rr=await handle(new Request('https://offline.invalid/group',{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify(payload)}));
   return {status:rr.status,d:await rr.json()};
 }
+async function providerContract(){
+ env.CLASSROOM_MEET_V2='true';env.CLASSROOM_AD_HOC_MAX_MINUTES='30';
+ const cases=[
+  ['missing screen-share default',null,200],
+  ['explicit true',c=>{c.enable_screenshare=true;},200],
+  ['explicit false',c=>{c.enable_screenshare=false;},503],
+  ['invalid screen-share value',c=>{c.enable_screenshare='true';},503],
+  ['malformed null',c=>{c.enable_screenshare=null;},503],
+  ['missing seat cap',c=>{delete c.max_participants;},503],
+  ['missing ejection',c=>{delete c.eject_at_room_exp;},503],
+  ['wrong expiry',c=>{c.exp+=60;},503],
+  ['missing unique identity',c=>{delete c.enforce_unique_user_ids;},503],
+  ['missing adaptive simulcast',c=>{delete c.enable_adaptive_simulcast;},503],
+  ['recording enabled',c=>{c.enable_recording='cloud';},503],
+ ];
+ for(const [label,change,expected] of cases){
+  const created=await endpoint({action:'create',count:3,minutes:30},'teacher-fixture');assert.equal(created.status,200,label);
+  const id=created.d.id, name='group-'+id.replaceAll('-',''),teacherActions={id,mode:'teacher'}, guest={id,invite:created.d.link,device:'6'.repeat(64)};
+  assert.equal((await endpoint({...teacherActions,action:'door',door:'open'},'teacher-fixture')).status,200,label);
+  assert.equal((await endpoint({...guest,action:'enter',name:'Provider fixture'})).d.join,'admitted',label);
+  providerConfig=change;
+  const started=await endpoint({...teacherActions,action:'start-video'},'teacher-fixture');
+  assert.equal(started.status,expected,`${label}: ${JSON.stringify(started.d)}`);
+  assert.equal(ledger.get(name).reserved_pm,120,label);
+  assert.equal(providerRoomRequests.at(-1).properties.enable_screenshare,true,label);
+  if(label==='missing screen-share default')assert.equal(Object.hasOwn(rooms.get(name).config,'enable_screenshare'),false,label);
+  const attempts=providerTokenRequests.length;
+  const g=await endpoint({...guest,action:'video-token'});
+  if(expected===200){
+   assert.equal(g.status,200,label);const tok=JSON.parse(g.d.token);
+   assert.equal(tok.enable_screenshare,false,label);assert.equal(tok.is_owner,false,label);
+   assert.deepEqual(tok.permissions,{canSend:['audio','video'],canAdmin:false},label);
+   assert.ok(!Object.hasOwn(tok,'eject_at_token_exp'),label);assert.ok(tok.exp-Math.floor(Date.now()/1000)<=21,label);
+   const h=await endpoint({...teacherActions,action:'video-token'},'teacher-fixture');assert.equal(h.status,200,label);
+   const t=JSON.parse(h.d.token);assert.equal(t.enable_screenshare,true,label);
+   assert.equal(t.eject_at_token_exp,true,label);assert.equal(t.exp,rooms.get(name).config.exp,label);
+  }else{
+   assert.equal(g.status,409,label);assert.equal(providerTokenRequests.length,attempts,label);
+   assert.equal(rows.get(id).payload.video,null,label);
+  }
+  assert.equal((await endpoint({...teacherActions,action:'end'},'teacher-fixture')).status,200,label);
+  providerConfig=null;
+ }
+ rows.clear();ledger.clear();rooms.clear();providerCalls=0;providerTokenRequests.length=0;providerRoomRequests.length=0;
+ delete env.CLASSROOM_AD_HOC_MAX_MINUTES;delete env.CLASSROOM_MEET_V2;
+ console.log('Daily response contract: optional default, teacher/student permissions, hard limits and exact reservation');
+}
 try{
+ await providerContract();
+ if(!process.env.PROVIDER_CONTRACT_ONLY){
  {
  const legacyUrl=origin+'/classroom/index.html?room=22eaab4e1a394c2c9e0cb03ed03b7310';
    for(const [role,type] of [['teacher','teacher'],['student','booked-student']]){
@@ -555,5 +607,6 @@ try{
  assert.equal((await endpoint({id:expandId,action:'booking-route'})).d.managed,false);
  assert.equal((await endpoint({id:expandId,mode:'teacher',action:'end'},'teacher-fixture')).status,200);
  assert.deepEqual(errors,[]);console.log('Booked 1:1: old links routed through the common door, one student by default, no legacy broadcasts');
+ }
  }
 }finally{await browser.close();await Promise.all([new Promise(r=>server.close(r)),new Promise(r=>missingGateway.close(r))]);globalThis.fetch=fetch0;}

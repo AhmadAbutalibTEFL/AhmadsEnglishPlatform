@@ -96,7 +96,19 @@ async function flipVideo(db:any,id:string,owner:string,now:number){
   if(r.status===400)r=await api("rooms/"+name);
   if(!r.ok)throw fail("The video provider did not accept the four-seat room. No video tokens issued.",503);
   const daily=await r.json(),c=daily?.config;
-  if(daily?.name!==name||daily?.privacy!=="private"||!c||c.max_participants!==cap||c.exp!==exp||c.eject_at_room_exp!==true||c.enforce_unique_user_ids!==true||c.enable_screenshare!==true||c.enable_adaptive_simulcast!==true||(c.enable_recording&&c.enable_recording!=="off")||typeof daily.url!=="string"||!/^https:\/\/[a-z0-9-]+\.daily\.co\/group-[a-f0-9]{32}$/i.test(daily.url))throw fail("The provider did not confirm the required video limits. No video tokens issued.",503);
+  // Daily can omit the default room-level screen-share setting even when the request enabled it.
+  // The signed participant token, not that room setting, grants the teacher screen tracks and denies them to guests.
+  const unexpected=[
+    ["room identity",daily?.name!==name||daily?.privacy!=="private"||typeof daily?.url!=="string"||!/^https:\/\/[a-z0-9-]+\.daily\.co\/group-[a-f0-9]{32}$/i.test(daily.url)],
+    ["seat cap",c?.max_participants!==cap], ["hard expiry",c?.exp!==exp||c?.eject_at_room_exp!==true],
+    ["unique identities",c?.enforce_unique_user_ids!==true], ["adaptive simulcast",c?.enable_adaptive_simulcast!==true],
+    ["screen-share setting",c?.enable_screenshare!==undefined&&c.enable_screenshare!==true],
+    ["recording setting",c?.enable_recording&&c.enable_recording!=="off"],
+  ].filter(([,invalid])=>invalid).map(([field])=>field);
+  if(unexpected.length){
+    console.warn("Group room configuration rejected:",unexpected.join(", "));
+    throw fail("The provider did not confirm the required video limits. No video tokens issued.",503);
+  }
   for(let i=0;i<8;i++){
     const fresh=await load(db,id);if(!open(fresh,Date.now())||!videoEnabled()){await api("rooms/"+name,"DELETE");throw fail("This lesson ended.",410);}
     if(fresh.payload.video)return;
