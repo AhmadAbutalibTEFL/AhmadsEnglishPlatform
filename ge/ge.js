@@ -213,7 +213,7 @@
       b.type = "button";
       var pg = pageList(u, i);
       b.innerHTML = '<b>' + esc(l.code) + ' · ' + esc(l.title) + '</b>' +
-        '<small>Book pages ' + pg[0] + '-' + pg[pg.length - 1] + ' · ' + esc(l.grammar) + '</small>';
+        '<small>' + pg.length + ' pages · ' + esc(l.grammar) + '</small>';
       b.onclick = function () { state.view = "lesson"; state.lesson = i; state.page = 0; assets = {}; render(); };
       head.appendChild(b);
     });
@@ -271,7 +271,7 @@
     var prev = el("button", "ge-btn ge-small", "&larr; Previous page");
     prev.type = "button"; prev.disabled = idx === 0;
     prev.onclick = function () { go(-1); };
-    var counter = el("span", "ge-count", "Book page " + pages[idx] + " · " + (idx + 1) + " of " + pages.length + " in this lesson");
+    var counter = el("span", "ge-count", "Page " + (idx + 1) + " of " + pages.length + " in this lesson");
     var next = el("button", "ge-btn ge-small", "Next page &rarr;");
     next.type = "button"; next.disabled = idx === pages.length - 1;
     next.onclick = function () { go(1); };
@@ -339,7 +339,7 @@
     hw.appendChild(el("p", "ge-kicker", "Homework"));
     var h = u.homework[li];
     var hurl = assetUrl("level1/" + u.lessonsDir + "/homework/" + h.file);
-    var dl = el("a", "ge-btn ge-primary", "Download the workbook PDF (pages " + esc(h.pages) + ")");
+    var dl = el("a", "ge-btn ge-primary", "Download the workbook PDF");
     if (hurl) { dl.href = hurl; dl.setAttribute("download", u.lessonsDir + "-" + l.code + "-homework.pdf"); }
     else { dl.href = "#"; dl.onclick = function (e) { e.preventDefault(); }; }
     hw.appendChild(dl);
