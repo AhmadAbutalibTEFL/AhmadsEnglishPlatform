@@ -1473,8 +1473,68 @@
     ]
   });
 
+
+  /* ---------------------------------------------------------
+     CLASSROOM UNITS (Level 1)
+     Each unit points at Ahmed's own session folder in his Mega
+     course archive: the student's book pages, the workbook pages
+     and the original class audio. The folder link itself is not in
+     this file; it is served only to his admin account.
+     --------------------------------------------------------- */
+  var units = [
+    {
+      n: 1, unit: "U.1", sessions: "Sessions 1-2", days: "Days 1-4",
+      title: "A cappuccino, please", folder: "Session 1-2- U.1",
+      lessons: [
+        { code: "U.1.A", title: "A cappuccino, please", grammar: "Verb be (singular)", vocab: "The alphabet, days of the week, numbers 0-100, classroom language", pron: "/h/, /aɪ/ and /iː/", skills: "Listening and Speaking" },
+        { code: "U.1.B", title: "World Music", grammar: "Verb be (singular): he, she, it", vocab: "Countries", pron: "/i/, /s/ and /ʃ/", skills: "Reading and Speaking" },
+        { code: "U.1.C", title: "Checking into a hotel, booking a table", grammar: "Functional language", vocab: "Hotel reservation, booking a table", pron: "—", skills: "Listening and Speaking" }
+      ],
+      sb: "1.02 to 1.47", sbCount: 46, wb: "1.01 to 1.07", wbCount: 7
+    },
+    {
+      n: 2, unit: "U.2", sessions: "Sessions 3-4", days: "Days 8-14",
+      title: "Are you on holiday?", folder: "Session 3-4- U.2",
+      lessons: [
+        { code: "U.2.A", title: "Are you on holiday?", grammar: "Verb be: plural (we, you, they)", vocab: "Nationalities", pron: "/ʃ/, /tʃ/ and /dʒ/", skills: "Listening, Reading, Speaking and Writing" },
+        { code: "U.2.B", title: "That's my bus!", grammar: "Wh-questions with be", vocab: "Phone numbers and numbers 11-100", pron: "Understanding numbers", skills: "Reading, Listening, Speaking and Writing" }
+      ],
+      sb: "2.01 to 2.28", sbCount: 28, wb: "2.01 to 2.04", wbCount: 4
+    },
+    {
+      n: 3, unit: "U.3", sessions: "Sessions 6-7", days: "Days 18-24",
+      title: "Where are my keys?", folder: "Session 6-7- U.3",
+      lessons: [
+        { code: "U.3.A", title: "Where are my keys?", grammar: "Singular and plural nouns", vocab: "Small things", pron: "Plural endings /s/, /z/ and /ɪz/", skills: "Listening and Speaking" },
+        { code: "U.3.B", title: "Souvenirs", grammar: "this, that, these, those", vocab: "Souvenirs", pron: "Sentence rhythm", skills: "Listening and Speaking" },
+        { code: "U.3.PE", title: "Episode 2: Can I have an orange?", grammar: "Functional language", vocab: "Ordering at a café", pron: "—", skills: "Listening and Speaking" }
+      ],
+      sb: "3.01 to 3.26", sbCount: 26, wb: "3.01 to 3.05", wbCount: 5
+    },
+    {
+      n: 4, unit: "U.4", sessions: "Sessions 8-9", days: "Days 25-31",
+      title: "Meet the family", folder: "Session 8-9- U.4",
+      lessons: [
+        { code: "U.4.A", title: "Meet the family", grammar: "Possessive adjectives", vocab: "People and family", pron: "Word stress in family words", skills: "Listening, Reading, Speaking and Writing" },
+        { code: "U.4.B", title: "The perfect car", grammar: "Adjectives", vocab: "Colours and common adjectives", pron: "Linking", skills: "Listening, Reading and Speaking" }
+      ],
+      sb: "4.01 to 4.25", sbCount: 25, wb: "4.01 to 4.03", wbCount: 3
+    }
+  ];
+
+  var exams = [
+    { n: 5, title: "Mid evaluation", days: "Days 15-17", note: "Three-minute presentations and an error-correction session, marked out of 30. The Level 1 course plan describes the marking." },
+    { n: 10, title: "Final evaluation", days: "Days 32-35", note: "Written and oral assessment: Listening 10, Reading 10, Language 20, Writing 15, Speaking 15, out of 70, 75% to pass." }
+  ];
+
+  /* The written lessons and the generated voice tracks are kept in the files
+     but hidden: the course now runs on Ahmed's own book pages and audio. */
+  sessions.forEach(function (s) { s.hidden = true; });
+
   window.GE = {
     course: course,
+    units: units,
+    exams: exams,
     bands: bands,
     levels: levels,
     sessions: sessions,
