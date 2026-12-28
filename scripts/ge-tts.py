@@ -47,7 +47,9 @@ def call(url, body, key, tries=4):
 
 
 def models(key):
-    out = call(API + "/models", None, key) if False else call(API + "/models", {}, key)
+    req = urllib.request.Request(API + "/models?key=" + key)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        out = json.loads(r.read().decode())
     return [m["name"].split("/")[-1] for m in out.get("models", [])]
 
 
