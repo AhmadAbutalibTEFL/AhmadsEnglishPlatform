@@ -1491,7 +1491,11 @@
         { code: "U.1.C", title: "Checking into a hotel, booking a table", grammar: "Functional language", vocab: "Hotel reservation, booking a table", pron: "—", skills: "Listening and Speaking" }
       ],
       sb: "1.02 to 1.47", sbCount: 46, wb: "1.01 to 1.07", wbCount: 7
-    },
+,
+      lessonsDir: "u1",
+      pagesPerLesson: [2, 2, 2],
+      homework: [{file:"hw-1.pdf",pages:"1-2"},{file:"hw-2.pdf",pages:"3-4"},{file:"hw-3.pdf",pages:"5-6"}],
+      tracks: [{t:"1.02",f:"u1-EF_4e_Beginner_SB_1.02.mp3",p:1},{t:"1.03",f:"u1-EF_4e_Beginner_SB_1.03.mp3",p:1},{t:"1.04",f:"u1-EF_4e_Beginner_SB_1.04.mp3"},{t:"1.05",f:"u1-EF_4e_Beginner_SB_1.05.mp3"},{t:"1.06",f:"u1-EF_4e_Beginner_SB_1.06.mp3",p:1},{t:"1.07",f:"u1-EF_4e_Beginner_SB_1.07.mp3",p:2},{t:"1.08",f:"u1-EF_4e_Beginner_SB_1.08.mp3"},{t:"1.09",f:"u1-EF_4e_Beginner_SB_1.09.mp3",p:2},{t:"1.10",f:"u1-EF_4e_Beginner_SB_1.10.mp3",p:2},{t:"1.11",f:"u1-EF_4e_Beginner_SB_1.11.mp3",p:2},{t:"1.12",f:"u1-EF_4e_Beginner_SB_1.12.mp3",p:2},{t:"1.13",f:"u1-EF_4e_Beginner_SB_1.13.mp3",p:2},{t:"1.14",f:"u1-EF_4e_Beginner_SB_1.14.mp3",p:2},{t:"1.15",f:"u1-EF_4e_Beginner_SB_1.15.mp3"},{t:"1.16",f:"u1-EF_4e_Beginner_SB_1.16.mp3",p:3},{t:"1.17",f:"u1-EF_4e_Beginner_SB_1.17.mp3",p:3},{t:"1.18",f:"u1-EF_4e_Beginner_SB_1.18.mp3"},{t:"1.19",f:"u1-EF_4e_Beginner_SB_1.19.mp3",p:3},{t:"1.20",f:"u1-EF_4e_Beginner_SB_1.20.mp3",p:3},{t:"1.21",f:"u1-EF_4e_Beginner_SB_1.21.mp3",p:3},{t:"1.22",f:"u1-EF_4e_Beginner_SB_1.22.mp3"},{t:"1.23",f:"u1-EF_4e_Beginner_SB_1.23.mp3"},{t:"1.24",f:"u1-EF_4e_Beginner_SB_1.24.mp3"},{t:"1.25",f:"u1-EF_4e_Beginner_SB_1.25.mp3",p:4},{t:"1.26",f:"u1-EF_4e_Beginner_SB_1.26.mp3",p:4},{t:"1.27",f:"u1-EF_4e_Beginner_SB_1.27.mp3",p:4},{t:"1.28",f:"u1-EF_4e_Beginner_SB_1.28.mp3",p:4},{t:"1.29",f:"u1-EF_4e_Beginner_SB_1.29.mp3",p:4},{t:"1.30",f:"u1-EF_4e_Beginner_SB_1.30.mp3",p:4},{t:"1.31",f:"u1-EF_4e_Beginner_SB_1.31.mp3"},{t:"1.32",f:"u1-EF_4e_Beginner_SB_1.32.mp3",p:5},{t:"1.33",f:"u1-EF_4e_Beginner_SB_1.33.mp3",p:5},{t:"1.34",f:"u1-EF_4e_Beginner_SB_1.34.mp3",p:5},{t:"1.35",f:"u1-EF_4e_Beginner_SB_1.35.mp3",p:5},{t:"1.36",f:"u1-EF_4e_Beginner_SB_1.36.mp3",p:5},{t:"1.37",f:"u1-EF_4e_Beginner_SB_1.37.mp3",p:5},{t:"1.38",f:"u1-EF_4e_Beginner_SB_1.38.mp3"},{t:"1.39",f:"u1-EF_4e_Beginner_SB_1.39.mp3"},{t:"1.40",f:"u1-EF_4e_Beginner_SB_1.40.mp3",p:5},{t:"1.41",f:"u1-EF_4e_Beginner_SB_1.41.mp3",p:5},{t:"1.42",f:"u1-EF_4e_Beginner_SB_1.42.mp3",p:6},{t:"1.43",f:"u1-EF_4e_Beginner_SB_1.43.mp3"},{t:"1.44",f:"u1-EF_4e_Beginner_SB_1.44.mp3",p:6},{t:"1.45",f:"u1-EF_4e_Beginner_SB_1.45.mp3",p:6},{t:"1.46",f:"u1-EF_4e_Beginner_SB_1.46.mp3",p:6},{t:"1.47",f:"u1-EF_4e_Beginner_SB_1.47.mp3"},{t:"English_File_4e_Beginner_WB_1.1",f:"u1-English_File_4e_Beginner_WB_1.1.mp3",wb:1},{t:"English_File_4e_Beginner_WB_1.2",f:"u1-English_File_4e_Beginner_WB_1.2.mp3",wb:1},{t:"English_File_4e_Beginner_WB_1.3",f:"u1-English_File_4e_Beginner_WB_1.3.mp3",wb:1},{t:"English_File_4e_Beginner_WB_1.4",f:"u1-English_File_4e_Beginner_WB_1.4.mp3",wb:1},{t:"English_File_4e_Beginner_WB_1.5",f:"u1-English_File_4e_Beginner_WB_1.5.mp3",wb:1},{t:"English_File_4e_Beginner_WB_1.6",f:"u1-English_File_4e_Beginner_WB_1.6.mp3",wb:1},{t:"English_File_4e_Beginner_WB_1.7",f:"u1-English_File_4e_Beginner_WB_1.7.mp3",wb:1}]    },
     {
       n: 2, unit: "U.2", sessions: "Sessions 3-4", days: "Days 8-14",
       title: "Are you on holiday?", folder: "Session 3-4- U.2",
@@ -1500,7 +1504,11 @@
         { code: "U.2.B", title: "That's my bus!", grammar: "Wh-questions with be", vocab: "Phone numbers and numbers 11-100", pron: "Understanding numbers", skills: "Reading, Listening, Speaking and Writing" }
       ],
       sb: "2.01 to 2.28", sbCount: 28, wb: "2.01 to 2.04", wbCount: 4
-    },
+,
+      lessonsDir: "u2",
+      pagesPerLesson: [3, 3],
+      homework: [{file:"hw-1.pdf",pages:"1-2"},{file:"hw-2.pdf",pages:"3-4"}],
+      tracks: [{t:"2.01",f:"u2-EF_4e_Beginner_SB_2.01.mp3"},{t:"2.02",f:"u2-EF_4e_Beginner_SB_2.02.mp3",p:1},{t:"2.03",f:"u2-EF_4e_Beginner_SB_2.03.mp3",p:1},{t:"2.04",f:"u2-EF_4e_Beginner_SB_2.04.mp3",p:1},{t:"2.05",f:"u2-EF_4e_Beginner_SB_2.05.mp3",p:1},{t:"2.06",f:"u2-EF_4e_Beginner_SB_2.06.mp3"},{t:"2.07",f:"u2-EF_4e_Beginner_SB_2.07.mp3"},{t:"2.08",f:"u2-EF_4e_Beginner_SB_2.08.mp3"},{t:"2.09",f:"u2-EF_4e_Beginner_SB_2.09.mp3",p:1},{t:"2.10",f:"u2-EF_4e_Beginner_SB_2.10.mp3"},{t:"2.11",f:"u2-EF_4e_Beginner_SB_2.11.mp3",p:2},{t:"2.12",f:"u2-EF_4e_Beginner_SB_2.12.mp3"},{t:"2.13",f:"u2-EF_4e_Beginner_SB_2.13.mp3",p:3},{t:"2.14",f:"u2-EF_4e_Beginner_SB_2.14.mp3"},{t:"2.15",f:"u2-EF_4e_Beginner_SB_2.15.mp3",p:3},{t:"2.16",f:"u2-EF_4e_Beginner_SB_2.16.mp3",p:3},{t:"2.17",f:"u2-EF_4e_Beginner_SB_2.17.mp3",p:3},{t:"2.18",f:"u2-EF_4e_Beginner_SB_2.18.mp3"},{t:"2.19",f:"u2-EF_4e_Beginner_SB_2.19.mp3",p:4},{t:"2.20",f:"u2-EF_4e_Beginner_SB_2.20.mp3",p:4},{t:"2.21",f:"u2-EF_4e_Beginner_SB_2.21.mp3"},{t:"2.22",f:"u2-EF_4e_Beginner_SB_2.22.mp3"},{t:"2.23",f:"u2-EF_4e_Beginner_SB_2.23.mp3",p:4},{t:"2.24",f:"u2-EF_4e_Beginner_SB_2.24.mp3",p:4},{t:"2.25",f:"u2-EF_4e_Beginner_SB_2.25.mp3",p:4},{t:"2.26",f:"u2-EF_4e_Beginner_SB_2.26.mp3",p:4},{t:"2.27",f:"u2-EF_4e_Beginner_SB_2.27.mp3"},{t:"2.28",f:"u2-EF_4e_Beginner_SB_2.28.mp3",p:6},{t:"English_File_4e_Beginner_WB_2.1",f:"u2-English_File_4e_Beginner_WB_2.1.mp3",wb:1},{t:"English_File_4e_Beginner_WB_2.2",f:"u2-English_File_4e_Beginner_WB_2.2.mp3",wb:1},{t:"English_File_4e_Beginner_WB_2.3",f:"u2-English_File_4e_Beginner_WB_2.3.mp3",wb:1},{t:"English_File_4e_Beginner_WB_2.4",f:"u2-English_File_4e_Beginner_WB_2.4.mp3",wb:1}]    },
     {
       n: 3, unit: "U.3", sessions: "Sessions 6-7", days: "Days 18-24",
       title: "Where are my keys?", folder: "Session 6-7- U.3",
@@ -1510,7 +1518,11 @@
         { code: "U.3.PE", title: "Episode 2: Can I have an orange?", grammar: "Functional language", vocab: "Ordering at a café", pron: "—", skills: "Listening and Speaking" }
       ],
       sb: "3.01 to 3.26", sbCount: 26, wb: "3.01 to 3.05", wbCount: 5
-    },
+,
+      lessonsDir: "u3",
+      pagesPerLesson: [2, 2, 2],
+      homework: [{file:"hw-1.pdf",pages:"1-2"},{file:"hw-2.pdf",pages:"3-4"},{file:"hw-3.pdf",pages:"5-6"}],
+      tracks: [{t:"3.01",f:"u3-EF_4e_Beginner_SB_3.01.mp3"},{t:"3.02",f:"u3-EF_4e_Beginner_SB_3.02.mp3",p:1},{t:"3.03",f:"u3-EF_4e_Beginner_SB_3.03.mp3"},{t:"3.04",f:"u3-EF_4e_Beginner_SB_3.04.mp3"},{t:"3.05",f:"u3-EF_4e_Beginner_SB_3.05.mp3",p:1},{t:"3.06",f:"u3-EF_4e_Beginner_SB_3.06.mp3",p:1},{t:"3.07",f:"u3-EF_4e_Beginner_SB_3.07.mp3",p:1},{t:"3.08",f:"u3-EF_4e_Beginner_SB_3.08.mp3",p:2},{t:"3.09",f:"u3-EF_4e_Beginner_SB_3.09.mp3"},{t:"3.10",f:"u3-EF_4e_Beginner_SB_3.10.mp3",p:3},{t:"3.11",f:"u3-EF_4e_Beginner_SB_3.11.mp3",p:4},{t:"3.12",f:"u3-EF_4e_Beginner_SB_3.12.mp3",p:4},{t:"3.13",f:"u3-EF_4e_Beginner_SB_3.13.mp3",p:4},{t:"3.14",f:"u3-EF_4e_Beginner_SB_3.14.mp3"},{t:"3.15",f:"u3-EF_4e_Beginner_SB_3.15.mp3",p:4},{t:"3.16",f:"u3-EF_4e_Beginner_SB_3.16.mp3",p:4},{t:"3.17",f:"u3-EF_4e_Beginner_SB_3.17.mp3"},{t:"3.18",f:"u3-EF_4e_Beginner_SB_3.18.mp3"},{t:"3.19",f:"u3-EF_4e_Beginner_SB_3.19.mp3"},{t:"3.20",f:"u3-EF_4e_Beginner_SB_3.20.mp3"},{t:"3.21",f:"u3-EF_4e_Beginner_SB_3.21.mp3"},{t:"3.22",f:"u3-EF_4e_Beginner_SB_3.22.mp3"},{t:"3.23",f:"u3-EF_4e_Beginner_SB_3.23.mp3",p:6},{t:"3.24",f:"u3-EF_4e_Beginner_SB_3.24.mp3",p:6},{t:"3.25",f:"u3-EF_4e_Beginner_SB_3.25.mp3",p:6},{t:"3.26",f:"u3-EF_4e_Beginner_SB_3.26.mp3",p:6},{t:"English_File_4e_Beginner_WB_3.1",f:"u3-English_File_4e_Beginner_WB_3.1.mp3",wb:1},{t:"English_File_4e_Beginner_WB_3.2",f:"u3-English_File_4e_Beginner_WB_3.2.mp3",wb:1},{t:"English_File_4e_Beginner_WB_3.3",f:"u3-English_File_4e_Beginner_WB_3.3.mp3",wb:1},{t:"English_File_4e_Beginner_WB_3.4",f:"u3-English_File_4e_Beginner_WB_3.4.mp3",wb:1},{t:"English_File_4e_Beginner_WB_3.5",f:"u3-English_File_4e_Beginner_WB_3.5.mp3",wb:1}]    },
     {
       n: 4, unit: "U.4", sessions: "Sessions 8-9", days: "Days 25-31",
       title: "Meet the family", folder: "Session 8-9- U.4",
@@ -1519,7 +1531,11 @@
         { code: "U.4.B", title: "The perfect car", grammar: "Adjectives", vocab: "Colours and common adjectives", pron: "Linking", skills: "Listening, Reading and Speaking" }
       ],
       sb: "4.01 to 4.25", sbCount: 25, wb: "4.01 to 4.03", wbCount: 3
-    }
+,
+      lessonsDir: "u4",
+      pagesPerLesson: [3, 3],
+      homework: [{file:"hw-1.pdf",pages:"1-2"},{file:"hw-2.pdf",pages:"3-4"}],
+      tracks: [{t:"4.01",f:"u4-EF_4e_Beginner_SB_4.01.mp3",p:1},{t:"4.02",f:"u4-EF_4e_Beginner_SB_4.02.mp3"},{t:"4.03",f:"u4-EF_4e_Beginner_SB_4.03.mp3"},{t:"4.04",f:"u4-EF_4e_Beginner_SB_4.04.mp3"},{t:"4.05",f:"u4-EF_4e_Beginner_SB_4.05.mp3",p:1},{t:"4.06",f:"u4-EF_4e_Beginner_SB_4.06.mp3",p:1},{t:"4.07",f:"u4-EF_4e_Beginner_SB_4.07.mp3",p:1},{t:"4.08",f:"u4-EF_4e_Beginner_SB_4.08.mp3",p:1},{t:"4.09",f:"u4-EF_4e_Beginner_SB_4.09.mp3"},{t:"4.10",f:"u4-EF_4e_Beginner_SB_4.10.mp3"},{t:"4.11",f:"u4-EF_4e_Beginner_SB_4.11.mp3",p:2},{t:"4.12",f:"u4-EF_4e_Beginner_SB_4.12.mp3"},{t:"4.13",f:"u4-EF_4e_Beginner_SB_4.13.mp3",p:3},{t:"4.14",f:"u4-EF_4e_Beginner_SB_4.14.mp3",p:3},{t:"4.15",f:"u4-EF_4e_Beginner_SB_4.15.mp3",p:3},{t:"4.16",f:"u4-EF_4e_Beginner_SB_4.16.mp3"},{t:"4.17",f:"u4-EF_4e_Beginner_SB_4.17.mp3"},{t:"4.18",f:"u4-EF_4e_Beginner_SB_4.18.mp3"},{t:"4.19",f:"u4-EF_4e_Beginner_SB_4.19.mp3"},{t:"4.20",f:"u4-EF_4e_Beginner_SB_4.20.mp3",p:4},{t:"4.21",f:"u4-EF_4e_Beginner_SB_4.21.mp3",p:4},{t:"4.22",f:"u4-EF_4e_Beginner_SB_4.22.mp3",p:4},{t:"4.23",f:"u4-EF_4e_Beginner_SB_4.23.mp3",p:4},{t:"4.24",f:"u4-EF_4e_Beginner_SB_4.24.mp3"},{t:"4.25",f:"u4-EF_4e_Beginner_SB_4.25.mp3",p:6},{t:"English_File_4e_Beginner_WB_4.1",f:"u4-English_File_4e_Beginner_WB_4.1.mp3",wb:1},{t:"English_File_4e_Beginner_WB_4.2",f:"u4-English_File_4e_Beginner_WB_4.2.mp3",wb:1},{t:"English_File_4e_Beginner_WB_4.3",f:"u4-English_File_4e_Beginner_WB_4.3.mp3",wb:1}]    }
   ];
 
   var exams = [
