@@ -1,18 +1,17 @@
 /* =========================================================
-   GENERAL ENGLISH: course map, session player, progress
-   Reads window.GE (ge-data.js) and renders into #ge-body.
-   Locked with the site's access codes: the first session is a
-   free preview, the rest need a code (server decides).
+   GENERAL ENGLISH: Level 1 classroom
+   Opens only in Ahmed's own (admin) account. Each unit points at
+   his session folder in his Mega course archive: the student's book
+   pages, the workbook pages and the original class audio. No
+   publisher file is stored on the site or in this repo; the folder
+   link itself is served from private storage to the admin only.
    ========================================================= */
 (function () {
   "use strict";
 
-  var KEY = "pme-ge-progress-v1";
-  var AUDIO_SESSIONS = { 1:1, 2:1, 3:1, 4:1, 6:1, 7:1, 8:1, 9:1, 10:1 };
-  var audioUrls = { 1: "ge/audio/s1.mp3" };   // session 1 is the free showcase: in the repo, open to everyone
-  var state = { view: "map", session: 1, step: 0 };
+  var state = { view: "map", unit: 1, lesson: 0, page: 0 };
   var access = { state: "checking" };
-  var quizRuns = {};
+  var links = { mega: null, loaded: false };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -26,84 +25,42 @@
     if (html != null) e.innerHTML = html;
     return e;
   }
-  function store() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
-  }
-  function save(obj) { try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) {} }
-  function done(n) { var d = store(); return !!(d.done && d.done[n]); }
-  function markDone(n) { var d = store(); d.done = d.done || {}; d.done[n] = true; d.updated = Date.now(); save(d); }
 
-  /* ---------------- access ---------------- */
   function localPreview() {
     var h = location.hostname;
     return (h === "localhost" || h === "127.0.0.1") && /(\?|&)ge=open/.test(location.search);
   }
   async function checkAccess() {
-    if (localPreview()) { access.state = "open"; return; }
+    if (localPreview()) { access.state = "admin"; return; }
     var A = window.PMEAccess;
-    if (!A) { access.state = "locked"; return; }
+    if (!A) { access.state = "notadmin"; return; }
     try {
       var s = await A.session();
       if (!s) { access.state = "signedout"; return; }
-      var r = await A.sb.rpc("has_course_access", { p_course: "general" });
-      if (r.error) { access.state = "locked"; return; }
-      access.state = r.data === true ? "open" : "locked";
-    } catch (e) { access.state = "error"; }
+      var r = await A.sb.rpc("is_admin");
+      access.state = r.data === true ? "admin" : "notadmin";
+    } catch (e) { access.state = "notadmin"; }
   }
-  /* Listening tracks live in the private "ge-content" bucket; a student with
-     the course code gets short signed URLs. window.GE_AUDIO_BASE is only for
-     local testing. */
-  async function loadAudio() {
-    if (window.GE_AUDIO_BASE) {
-      audioUrls = {};
-      Object.keys(AUDIO_SESSIONS).forEach(function (n) {
-        audioUrls[n] = window.GE_AUDIO_BASE + "s" + n + ".mp3";
-      });
-      return;
-    }
+
+  /* The Mega folder link lives in private storage, not in this file. */
+  async function loadLinks() {
+    if (access.state !== "admin") return;
+    if (window.GE_LINKS) { links.mega = window.GE_LINKS.mega || null; links.loaded = true; return; }
     var A = window.PMEAccess;
-    if (!A || access.state !== "open") { audioUrls[1] = "ge/audio/s1.mp3"; return; }
-    var names = Object.keys(AUDIO_SESSIONS).map(function (n) { return "level1/s" + n + ".mp3"; });
+    if (!A) return;
     try {
-      var r = await A.sb.storage.from("ge-content").createSignedUrls(names, 6 * 3600);
-      if (r.error) return;
-      audioUrls[1] = "ge/audio/s1.mp3";
-      (r.data || []).forEach(function (x) {
-        var m = /level1\/s(\d+)\.mp3/.exec(x.path || "");
-        if (m && x.signedUrl) audioUrls[m[1]] = x.signedUrl;
-      });
+      var s = await A.sb.storage.from("ge-content").createSignedUrl("classroom/links.json", 3600);
+      if (s.error || !s.data) return;
+      var resp = await fetch(s.data.signedUrl, { cache: "no-store" });
+      if (!resp.ok) return;
+      var data = await resp.json();
+      links.mega = data.mega || null;
+      links.loaded = true;
     } catch (e) {}
   }
 
-  function canOpen(session) {
-    if (session.free) return true;
-    return access.state === "open";
-  }
-
-  /* ---------------- speech ---------------- */
-  function speak(lines) {
-    if (!window.speechSynthesis) { alert("This browser cannot read the text aloud. Read the script instead."); return; }
-    window.speechSynthesis.cancel();
-    var list = Array.isArray(lines) ? lines : [{ who: "", line: lines }];
-    list.forEach(function (l) {
-      var u = new SpeechSynthesisUtterance(l.line);
-      u.lang = "en-GB";
-      u.rate = 0.9;
-      u.pitch = 1;
-      window.speechSynthesis.speak(u);
-    });
-  }
-  function stopSpeak() { if (window.speechSynthesis) window.speechSynthesis.cancel(); }
-
-  /* ---------------- shell ---------------- */
-  function mount() {
-    var host = $("ge-body");
-    if (!host) return;
-    host.innerHTML = "";
-    var wrap = el("div", "ge-wrap");
-    wrap.id = "ge-app";
-    host.appendChild(wrap);
-    render();
+  function folderPath(u) {
+    return "A1- Levels 1,2&3  ›  1  ›  Sessions  ›  " + u.folder;
   }
 
   function topBar(title, sub, backFn) {
@@ -120,30 +77,26 @@
   function render() {
     var wrap = $("ge-app");
     if (!wrap) return;
-    stopSpeak();
+    document.onkeydown = null;
     wrap.innerHTML = "";
-    if (state.view === "map") return renderMap(wrap);
+    if (state.view === "lesson") return renderLesson(wrap);
+    if (state.view === "unit") return renderUnit(wrap);
     if (state.view === "level") return renderLevel(wrap);
-    if (state.view === "session") return renderSession(wrap);
+    return renderMap(wrap);
   }
 
-  /* ---------------- map ---------------- */
   function renderMap(wrap) {
     var G = window.GE, c = G.course;
-    wrap.appendChild(topBar("General English", c.band + " to B2 · " + G.levels.length + " levels", function () {
+    wrap.appendChild(topBar("General English", "Level 1 · " + c.band, function () {
       if (typeof window.showCourseHub === "function") window.showCourseHub();
     }));
 
     var hero = el("div", "ge-hero");
     hero.innerHTML =
-      '<p class="ge-kicker">General English</p>' +
-      '<h2>From A1 to B2, one level at a time</h2>' +
-      '<p class="ge-lead">A full general English course: ' + c.hours + ' hours and 10 sessions per level, with a mid evaluation in session 5 and a final in session 10. Level 1 is open now.</p>' +
-      '<div class="ge-facts">' +
-        '<span><b>' + c.hours + 'h</b> per level</span>' +
-        '<span><b>10</b> sessions</span>' +
-        '<span><b>' + c.pass + '%</b> to pass</span>' +
-      '</div>';
+      '<p class="ge-kicker">General English · teacher view</p>' +
+      '<h2>Level 1, straight from your own course folder</h2>' +
+      '<p class="ge-lead">Four units, ten sessions, exactly as your Level 1 plan runs them: the student\'s book pages, the workbook pages and the original class audio, opened from your own Mega archive. Nothing from the books is stored on the site.</p>' +
+      '<div class="ge-facts"><span><b>' + c.hours + 'h</b> per level</span><span><b>4</b> units</span><span><b>2</b> evaluations</span></div>';
     wrap.appendChild(hero);
 
     var ladder = el("div", "ge-ladder");
@@ -154,343 +107,267 @@
     });
     wrap.appendChild(ladder);
 
-    var h = el("h3", "ge-h3", "Levels");
-    wrap.appendChild(h);
-
+    wrap.appendChild(el("h3", "ge-h3", "Levels"));
     var list = el("div", "ge-levels");
     G.levels.forEach(function (lv) {
-      var card = el("button", "ge-level" + (lv.status === "open" ? " is-open" : ""));
+      var open = lv.n === 1;
+      var card = el("button", "ge-level" + (open ? " is-open" : ""));
       card.type = "button";
       card.innerHTML =
         '<span class="ge-level-n">' + lv.n + '</span>' +
-        '<span class="ge-level-body"><b>' + esc(lv.title) + ' · ' + esc(lv.band) + '</b>' +
-        '<small>' + esc(lv.focus) + '</small></span>' +
-        '<span class="ge-level-tag">' + (lv.status === "open" ? "Open" : lv.status === "next" ? "Next" : "Planned") + '</span>';
-      card.onclick = function () {
-        if (lv.n !== 1) { return; }
-        state.view = "level"; render();
-      };
+        '<span class="ge-level-body"><b>' + esc(lv.title) + ' · ' + esc(lv.band) + '</b><small>' + esc(lv.focus) + '</small></span>' +
+        '<span class="ge-level-tag">' + (open ? "Open" : lv.status === "next" ? "Next" : "Planned") + '</span>';
+      card.onclick = function () { if (open) { state.view = "level"; render(); } };
       list.appendChild(card);
     });
     wrap.appendChild(list);
-
-    var note = el("p", "ge-note", "Level 1 follows the course plan session by session. Later levels are being written and will open in order.");
-    wrap.appendChild(note);
+    wrap.appendChild(el("p", "ge-note", "This view opens only in your own account. Students never see the book pages or the audio."));
   }
 
-  /* ---------------- level ---------------- */
   function renderLevel(wrap) {
     var G = window.GE;
-    wrap.appendChild(topBar("Level 1 · A1", G.course.hours + " hours · 10 sessions", function () {
+    wrap.appendChild(topBar("Level 1 · A1", G.course.hours + " hours · 10 sessions · 4 units", function () {
       state.view = "map"; render();
     }));
 
-    var total = G.sessions.length;
-    var doneCount = G.sessions.filter(function (s) { return done(s.n); }).length;
-    var bar = el("div", "ge-progress");
-    bar.innerHTML = '<div class="ge-bar"><i style="width:' + Math.round(doneCount / total * 100) + '%"></i></div>' +
-      '<p class="ge-note">' + doneCount + ' of ' + total + ' sessions finished</p>';
-    wrap.appendChild(bar);
-
-    if (access.state !== "open") {
+    if (access.state !== "admin") {
       var lc = el("div", "ge-lock");
-      lc.innerHTML = '<b>Session 1 is free. Sessions 2 to 10 need a course code.</b>' +
-        '<p>' + (access.state === "signedout" ? "Sign in with Google, then enter the code from your teacher." :
-          access.state === "checking" ? "Checking your access..." :
-          "Ask your teacher for a code, then enter it on the My access page.") + '</p>' +
-        '<a class="ge-btn ge-primary" href="account.html">' + (access.state === "signedout" ? "Sign in and enter a code" : "Enter a code") + '</a>';
+      lc.innerHTML = '<b>This is the teacher view.</b><p>' +
+        (access.state === "signedout"
+          ? "Sign in with your own Google account to open your course folder."
+          : access.state === "checking" ? "Checking your account..." : "This section opens only in the administrator's account.") +
+        '</p>' + (access.state === "signedout" ? '<a class="ge-btn ge-primary" href="account.html">Sign in</a>' : "");
       wrap.appendChild(lc);
+      return;
     }
 
     var list = el("div", "ge-sessions");
-    G.sessions.forEach(function (s) {
-      var open = canOpen(s);
-      var card = el("button", "ge-session" + (s.exam ? " is-exam" : "") + (open ? "" : " is-locked"));
+    G.units.forEach(function (u) {
+      var card = el("button", "ge-session");
       card.type = "button";
-      var status = done(s.n) ? "Finished" : (open ? (s.free && access.state !== "open" ? "Free" : "Start") : "Locked");
       card.innerHTML =
-        '<span class="ge-session-n">' + s.n + '</span>' +
-        '<span class="ge-session-body">' +
-          '<b>' + esc(s.title) + '</b>' +
-          '<small>' + esc(s.focus.grammar) + ' · ' + esc(s.focus.vocab) + '</small>' +
-          '<em>' + esc(s.days) + (s.exam ? ' · Evaluation' : '') + '</em>' +
-        '</span>' +
-        '<span class="ge-session-tag">' + status + '</span>';
-      card.onclick = function () {
-        if (!open) { return; }
-        state.view = "session"; state.session = s.n; state.step = 0; render();
-      };
+        '<span class="ge-session-n">' + u.unit.replace("U.", "") + '</span>' +
+        '<span class="ge-session-body"><b>' + esc(u.unit) + ' · ' + esc(u.title) + '</b>' +
+        '<small>' + esc(u.sessions) + ' · ' + esc(u.days) + '</small>' +
+        '<em>' + u.sbCount + ' class tracks · workbook ' + u.wbCount + '</em></span>' +
+        '<span class="ge-session-tag">Open</span>';
+      card.onclick = function () { state.view = "unit"; state.unit = u.n; state.page = 0; assets = {}; render(); };
+      list.appendChild(card);
+    });
+    G.exams.forEach(function (x) {
+      var card = el("div", "ge-session is-exam");
+      card.innerHTML =
+        '<span class="ge-session-n">' + x.n + '</span>' +
+        '<span class="ge-session-body"><b>' + esc(x.title) + '</b><small>' + esc(x.days) + '</small><em>' + esc(x.note) + '</em></span>' +
+        '<span class="ge-session-tag">Plan</span>';
       list.appendChild(card);
     });
     wrap.appendChild(list);
   }
 
-  /* ---------------- session ---------------- */
-  function renderSession(wrap) {
-    var G = window.GE;
-    var s = G.session(state.session);
-    if (!s) { state.view = "level"; return render(); }
-    if (!canOpen(s)) { state.view = "level"; return render(); }
-    var steps = s.steps;
-    if (state.step >= steps.length) state.step = steps.length - 1;
+  /* ---------------- unit ---------------- */
+  var assets = {};        // path -> url, for the unit on screen
 
-    wrap.appendChild(topBar("Session " + s.n + " · " + s.title, s.unit + " · " + s.days, function () {
+  async function loadUnitAssets(u) {
+    if (window.GE_ASSET_BASE) return;
+    var A = window.PMEAccess;
+    if (!A) return;
+    var paths = [];
+    u.pagesPerLesson.forEach(function (_, i) { paths.push("level1/" + u.lessonsDir + "/homework/hw-" + (i + 1) + ".pdf"); });
+    var total = u.pagesPerLesson.reduce(function (a, b) { return a + b; }, 0);
+    for (var p = 1; p <= total; p++) paths.push("level1/" + u.lessonsDir + "/pages/p-" + p + ".jpg");
+    u.tracks.forEach(function (t) { paths.push("level1/" + u.lessonsDir + "/audio/" + t.f); });
+    try {
+      var r = await A.sb.storage.from("ge-content").createSignedUrls(paths, 6 * 3600);
+      if (r.error) return;
+      (r.data || []).forEach(function (x) { if (x.signedUrl) assets[x.path] = x.signedUrl; });
+    } catch (e) {}
+  }
+
+  function assetUrl(path) {
+    if (window.GE_ASSET_BASE) return window.GE_ASSET_BASE + path;
+    return assets[path] || null;
+  }
+
+  function pageList(u, lessonIndex) {
+    var start = 0;
+    for (var i = 0; i < lessonIndex; i++) start += u.pagesPerLesson[i];
+    var out = [];
+    for (var j = 0; j < u.pagesPerLesson[lessonIndex]; j++) out.push(start + j + 1);
+    return out;
+  }
+
+  function renderUnit(wrap) {
+    var G = window.GE;
+    var u = G.units.filter(function (x) { return x.n === state.unit; })[0];
+    if (!u || access.state !== "admin") { state.view = "level"; return render(); }
+
+    wrap.appendChild(topBar(u.unit + " · " + u.title, u.sessions + " · " + u.days, function () {
       state.view = "level"; render();
     }));
 
-    var pct = Math.round(((state.step) / steps.length) * 100);
-    var bar = el("div", "ge-progress");
-    bar.innerHTML = '<div class="ge-bar"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="ge-chips">' + steps.map(function (st, i) {
-        return '<button type="button" class="ge-chip' + (i === state.step ? " on" : "") + '" data-i="' + i + '">' + (i + 1) + '</button>';
-      }).join("") + '</div>';
-    wrap.appendChild(bar);
-    bar.querySelectorAll(".ge-chip").forEach(function (b) {
-      b.onclick = function () { state.step = parseInt(b.getAttribute("data-i"), 10); render(); };
+    var head = el("div", "ge-card");
+    head.appendChild(el("p", "ge-kicker", "Lessons"));
+    u.lessons.forEach(function (l, i) {
+      var b = el("button", "ge-lesson-btn");
+      b.type = "button";
+      var pg = pageList(u, i);
+      b.innerHTML = '<b>' + esc(l.code) + ' · ' + esc(l.title) + '</b>' +
+        '<small>' + pg.length + ' pages · ' + esc(l.grammar) + '</small>';
+      b.onclick = function () { state.view = "lesson"; state.lesson = i; state.page = 0; assets = {}; render(); };
+      head.appendChild(b);
     });
+    wrap.appendChild(head);
 
-    var body = el("div", "ge-step");
-    body.appendChild(renderStep(s, steps[state.step]));
-    wrap.appendChild(body);
-
-    var nav = el("div", "ge-nav");
-    var back = el("button", "ge-btn", "Back");
-    back.type = "button";
-    back.disabled = state.step === 0;
-    back.onclick = function () { if (state.step > 0) { state.step--; render(); } };
-    var next = el("button", "ge-btn ge-primary", state.step === steps.length - 1 ? "Finish session" : "Next");
-    next.type = "button";
-    next.onclick = function () {
-      if (state.step === steps.length - 1) {
-        markDone(s.n);
-        state.view = "level"; render();
-      } else { state.step++; render(); }
-    };
-    nav.appendChild(back); nav.appendChild(next);
-    wrap.appendChild(nav);
-  }
-
-  /* ---------------- step renderers ---------------- */
-  function stepHead(st, kicker) {
-    var h = el("div", "ge-step-head");
-    h.innerHTML = (kicker ? '<p class="ge-kicker">' + esc(kicker) + '</p>' : "") + '<h3>' + esc(st.title) + '</h3>' + (st.intro ? '<p class="ge-lead">' + esc(st.intro) + '</p>' : "");
-    return h;
-  }
-
-  function renderStep(s, st) {
-    var box = el("div", "ge-card");
-    if (st.type === "warmup") {
-      box.appendChild(stepHead(st, "Warm up"));
-      var ul = el("div", "ge-qa");
-      (st.items || []).forEach(function (it) {
-        ul.appendChild(el("div", "ge-qa-row", '<b>' + esc(it.q) + '</b><span>' + esc(it.hint) + '</span>'));
-      });
-      box.appendChild(ul);
-      if (st.note) box.appendChild(el("p", "ge-tip", esc(st.note)));
-    } else if (st.type === "vocab" || st.type === "checklist") {
-      box.appendChild(stepHead(st, st.type === "checklist" ? "Notes" : "Vocabulary"));
-      (st.groups || []).forEach(function (g) {
-        var grp = el("div", "ge-group");
-        grp.appendChild(el("h4", "", esc(g.label)));
-        var ul = el("ul", "ge-words");
-        (g.words || []).forEach(function (w) { ul.appendChild(el("li", "", esc(w))); });
-        grp.appendChild(ul);
-        box.appendChild(grp);
-      });
-      if (st.tip) box.appendChild(el("p", "ge-tip", esc(st.tip)));
-    } else if (st.type === "grammar") {
-      box.appendChild(stepHead(st, "Grammar"));
-      (st.explain || []).forEach(function (p) { box.appendChild(el("p", "ge-p", esc(p))); });
-      if (st.table) box.appendChild(table(st.table));
-      if (st.examples) {
-        var ex = el("div", "ge-examples");
-        st.examples.forEach(function (e) { ex.appendChild(el("p", "", esc(e))); });
-        box.appendChild(ex);
-      }
-      if (st.questions) box.appendChild(quickCheck(st.questions));
-    } else if (st.type === "pron") {
-      box.appendChild(stepHead(st, "Pronunciation"));
-      (st.items || []).forEach(function (it) {
-        var row = el("div", "ge-pron");
-        row.innerHTML = '<b>' + esc(it.sound) + '</b><span class="ge-pron-words">' + esc(it.words.join(" · ")) + '</span><p>' + esc(it.tip) + '</p>';
-        box.appendChild(row);
-      });
-      if (st.drill) {
-        var d = el("div", "ge-drill");
-        st.drill.forEach(function (line) { d.appendChild(el("p", "", esc(line))); });
-        var play = el("button", "ge-btn ge-small", "Listen to the drill");
-        play.type = "button";
-        play.onclick = function () { speak(st.drill); };
-        d.appendChild(play);
-        box.appendChild(d);
-      }
-    } else if (st.type === "listening") {
-      box.appendChild(stepHead(st, "Listening"));
-      var controls = el("div", "ge-controls");
-      var track = audioUrls[s.n];
-      if (track) {
-        var audio = el("audio", "ge-audio");
-        audio.controls = true;
-        audio.preload = "none";
-        audio.src = track;
-        box.appendChild(audio);
-      } else {
-        var play = el("button", "ge-btn ge-primary", "Play");
-        play.type = "button";
-        play.onclick = function () { speak(st.script); };
-        var stop = el("button", "ge-btn", "Stop");
-        stop.type = "button";
-        stop.onclick = stopSpeak;
-        controls.appendChild(play); controls.appendChild(stop);
-      }
-      var toggle = el("button", "ge-btn ge-ghost", "Show script");
-      toggle.type = "button";
-      var script = el("div", "ge-script");
-      script.hidden = true;
-      (st.script || []).forEach(function (l) {
-        script.appendChild(el("p", "", '<b>' + esc(l.who) + ':</b> ' + esc(l.line)));
-      });
-      toggle.onclick = function () {
-        script.hidden = !script.hidden;
-        toggle.textContent = script.hidden ? "Show script" : "Hide script";
-      };
-      controls.appendChild(toggle);
-      box.appendChild(controls);
-      box.appendChild(script);
-      box.appendChild(quizBlock(st.questions, "listening-" + s.n));
-      if (st.after) box.appendChild(el("p", "ge-tip", esc(st.after)));
-    } else if (st.type === "reading") {
-      box.appendChild(stepHead(st, "Reading"));
-      var text = el("div", "ge-reading");
-      (st.text || []).forEach(function (p) { text.appendChild(el("p", "", esc(p))); });
-      box.appendChild(text);
-      box.appendChild(quizBlock(st.questions, "reading-" + s.n));
-      if (st.after) box.appendChild(el("p", "ge-tip", esc(st.after)));
-    } else if (st.type === "task") {
-      box.appendChild(stepHead(st, st.kind === "writing" ? "Writing task" : "Speaking task"));
-      box.appendChild(el("p", "ge-p", esc(st.prompt)));
-      var ulc = el("ul", "ge-check");
-      (st.checklist || []).forEach(function (c) { ulc.appendChild(el("li", "", esc(c))); });
-      box.appendChild(ulc);
-      if (st.model) {
-        var m = el("div", "ge-model");
-        m.innerHTML = '<b>Model</b><p>' + esc(st.model) + '</p>';
-        if (st.kind === "speaking") {
-          var b = el("button", "ge-btn ge-small", "Listen to the model");
-          b.type = "button";
-          b.onclick = function () { speak(st.model); };
-          m.appendChild(b);
-        }
-        box.appendChild(m);
-      }
-      if (st.success) box.appendChild(el("p", "ge-tip", esc(st.success)));
-    } else if (st.type === "quiz" || st.type === "practice") {
-      box.appendChild(stepHead(st, st.type === "quiz" ? "Review" : "Practice"));
-      box.appendChild(quizBlock(st.items, "q-" + s.n + "-" + st.type));
-    } else if (st.type === "rubric") {
-      box.appendChild(stepHead(st, "Marking"));
-      var rows = el("div", "ge-rubric");
-      (st.rows || []).forEach(function (r) {
-        rows.appendChild(el("div", "ge-rubric-row", '<b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span>'));
-      });
-      box.appendChild(rows);
-      if (st.tip) box.appendChild(el("p", "ge-tip", esc(st.tip)));
-    } else if (st.type === "wrap") {
-      box.appendChild(stepHead(st, "Homework"));
-      if (st.intro) box.appendChild(el("p", "ge-p", esc(st.intro)));
-      var ul2 = el("ul", "ge-check");
-      (st.items || []).forEach(function (c) { ul2.appendChild(el("li", "", esc(c))); });
-      box.appendChild(ul2);
-    } else {
-      box.appendChild(stepHead(st, ""));
+    if (links.mega) {
+      var box = el("div", "ge-card");
+      box.appendChild(el("p", "ge-kicker", "The whole unit"));
+      var a = el("a", "ge-btn", "Open " + esc(u.folder) + " in Mega");
+      a.href = links.mega; a.target = "_blank"; a.rel = "noopener";
+      box.appendChild(a);
+      box.appendChild(el("p", "ge-note", "SB.pdf, WB.pdf, " + u.sbCount + " class tracks and " + u.wbCount + " workbook tracks."));
+      wrap.appendChild(box);
     }
-    return box;
+    wrap.appendChild(el("p", "ge-note", "Only your account can open this. Nothing here is copied to the site or the public repo."));
   }
 
-  function table(t) {
-    var wrap = el("div", "ge-table-wrap");
-    var tbl = el("table", "ge-table");
-    var thead = "<thead><tr>" + t.head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr></thead>";
-    var tbody = "<tbody>" + t.rows.map(function (r) {
-      return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
-    }).join("") + "</tbody>";
-    tbl.innerHTML = thead + tbody;
-    wrap.appendChild(tbl);
-    return wrap;
+  /* ---------------- lesson ---------------- */
+  function renderLesson(wrap) {
+    var G = window.GE;
+    var u = G.units.filter(function (x) { return x.n === state.unit; })[0];
+    if (!u || access.state !== "admin") { state.view = "level"; return render(); }
+    var li = state.lesson || 0;
+    var l = u.lessons[li];
+    var pages = pageList(u, li);
+
+    wrap.classList.add("ge-wide");
+    wrap.appendChild(topBar(l.code + " · " + l.title, u.unit + " · " + u.sessions, function () {
+      state.view = "unit"; render();
+    }));
+
+    if (!Object.keys(assets).length && !window.GE_ASSET_BASE) {
+      loadUnitAssets(u).then(function () { render(); });
+    }
+
+    var cols = el("div", "ge-lesson");
+
+    var box = el("div", "ge-card ge-pager");
+    var idx = Math.min(state.page || 0, pages.length - 1);
+    state.page = idx;
+    var src = assetUrl("level1/" + u.lessonsDir + "/pages/p-" + pages[idx] + ".jpg");
+    var stage = el("div", "ge-stage");
+    var img = el("img", "ge-page");
+    img.alt = "Student's book page " + pages[idx];
+    if (src) img.src = src;
+    stage.appendChild(img);
+    box.appendChild(stage);
+
+    function go(d) {
+      var n = idx + d;
+      if (n < 0 || n > pages.length - 1) return;
+      state.page = n; render();
+    }
+    var bar = el("div", "ge-pager-bar");
+    var prev = el("button", "ge-btn ge-small", "&larr; Previous page");
+    prev.type = "button"; prev.disabled = idx === 0;
+    prev.onclick = function () { go(-1); };
+    var counter = el("span", "ge-count", "Page " + (idx + 1) + " of " + pages.length + " in this lesson");
+    var next = el("button", "ge-btn ge-small", "Next page &rarr;");
+    next.type = "button"; next.disabled = idx === pages.length - 1;
+    next.onclick = function () { go(1); };
+    bar.appendChild(prev); bar.appendChild(counter); bar.appendChild(next);
+    box.appendChild(bar);
+    cols.appendChild(box);
+
+    document.onkeydown = function (e) {
+      if (state.view !== "lesson") return;
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    };
+
+    var side = el("div", "ge-side");
+
+    var au = el("div", "ge-card");
+    au.appendChild(el("p", "ge-kicker", "Tracks on these pages"));
+    var player = el("audio", "ge-audio");
+    player.controls = true; player.preload = "none";
+    au.appendChild(player);
+    var grid = el("div", "ge-tracks");
+    au.appendChild(grid);
+    function clearPlaying() {
+      Array.prototype.forEach.call(au.querySelectorAll(".ge-track"), function (x) { x.classList.remove("is-playing"); });
+    }
+    function addTrack(t, into) {
+      var b = el("button", "ge-track", '<b>' + esc(t.t) + '</b>');
+      b.type = "button";
+      b.title = t.f;
+      b.onclick = function () {
+        var url = assetUrl("level1/" + u.lessonsDir + "/audio/" + t.f);
+        if (!url) return;
+        player.src = url;
+        player.play();
+        clearPlaying();
+        b.classList.add("is-playing");
+      };
+      into.appendChild(b);
+    }
+    var sbTracks = u.tracks.filter(function (t) { return !t.wb; });
+    var here = sbTracks.filter(function (t) { return t.p && pages.indexOf(t.p) > -1; });
+    var rest = sbTracks.filter(function (t) { return !(t.p && pages.indexOf(t.p) > -1); });
+    if (!here.length) { here = sbTracks; rest = []; }
+    here.forEach(function (t) { addTrack(t, grid); });
+    if (rest.length) {
+      var det = el("details", "ge-more");
+      det.appendChild(el("summary", null, "Other tracks in this unit (" + rest.length + ")"));
+      var g2 = el("div", "ge-tracks");
+      rest.forEach(function (t) { addTrack(t, g2); });
+      det.appendChild(g2);
+      au.appendChild(det);
+    }
+    var wbt = u.tracks.filter(function (t) { return t.wb; });
+    if (wbt.length) {
+      var det2 = el("details", "ge-more");
+      det2.appendChild(el("summary", null, "Workbook audio (" + wbt.length + ")"));
+      var g3 = el("div", "ge-tracks");
+      wbt.forEach(function (t) { addTrack(t, g3); });
+      det2.appendChild(g3);
+      au.appendChild(det2);
+    }
+    side.appendChild(au);
+
+    var hw = el("div", "ge-card");
+    hw.appendChild(el("p", "ge-kicker", "Homework"));
+    var h = u.homework[li];
+    var hurl = assetUrl("level1/" + u.lessonsDir + "/homework/" + h.file);
+    var dl = el("a", "ge-btn ge-primary", "Download the workbook PDF");
+    if (hurl) { dl.href = hurl; dl.setAttribute("download", u.lessonsDir + "-" + l.code + "-homework.pdf"); }
+    else { dl.href = "#"; dl.onclick = function (e) { e.preventDefault(); }; }
+    hw.appendChild(dl);
+    hw.appendChild(el("p", "ge-note", "The workbook pages for this lesson. Send the PDF to your students yourself; they never see this page."));
+    side.appendChild(hw);
+
+    cols.appendChild(side);
+    wrap.appendChild(cols);
   }
 
-  function quickCheck(items) {
-    var box = el("div", "ge-quick");
-    box.appendChild(el("h4", "", "Quick check"));
-    items.forEach(function (it) {
-      var row = el("div", "ge-quick-row");
-      row.appendChild(el("p", "", esc(it.q)));
-      var btns = el("div", "ge-quick-btns");
-      it.options.forEach(function (o) {
-        var b = el("button", "ge-pill", esc(o));
-        b.type = "button";
-        b.onclick = function () {
-          var ok = o === it.a;
-          b.classList.add(ok ? "is-ok" : "is-no");
-          if (!ok) {
-            btns.querySelectorAll(".ge-pill").forEach(function (x) { if (x.textContent === it.a) x.classList.add("is-ok"); });
-          }
-        };
-        btns.appendChild(b);
-      });
-      row.appendChild(btns);
-      box.appendChild(row);
-    });
-    return box;
-  }
-
-  /* ---------------- quiz ---------------- */
-  function quizBlock(items, id) {
-    var box = el("div", "ge-quiz");
-    var answered = 0, correct = 0;
-    var total = items.length;
-    var scoreLine = el("p", "ge-score", "");
-    items.forEach(function (it, i) {
-      var q = el("div", "ge-q");
-      q.appendChild(el("p", "ge-q-text", '<b>' + (i + 1) + '.</b> ' + esc(it.q)));
-      var opts = el("div", "ge-opts");
-      it.options.forEach(function (o, oi) {
-        var b = el("button", "ge-opt", esc(o));
-        b.type = "button";
-        b.onclick = function () {
-          if (q.dataset.answered) return;
-          q.dataset.answered = "1";
-          var ok = oi === it.a;
-          b.classList.add(ok ? "is-ok" : "is-no");
-          if (!ok) opts.children[it.a].classList.add("is-ok");
-          if (ok) correct++;
-          answered++;
-          if (it.why) q.appendChild(el("p", "ge-why", esc(it.why)));
-          scoreLine.textContent = "Score: " + correct + " / " + total + (answered === total ? (correct === total ? " · Perfect" : " · Finished") : "");
-        };
-        opts.appendChild(b);
-      });
-      q.appendChild(opts);
-      box.appendChild(q);
-    });
-    box.appendChild(scoreLine);
-    return box;
-  }
-
-  /* ---------------- public ---------------- */
   window.showGeneralEnglish = function () {
     if (typeof window.hideAllScreens === "function") window.hideAllScreens();
     var scr = $("ge-screen");
     if (!scr) return;
     scr.style.display = "block";
-    state.view = "map"; state.step = 0;
-    mount();
-    checkAccess().then(function () {
-      return loadAudio();
-    }).then(function () {
-      if (state.view === "level" || state.view === "session") render();
+    state.view = "map";
+    var host = $("ge-body");
+    if (host) {
+      host.innerHTML = "";
+      var wrap = el("div", "ge-wrap");
+      wrap.id = "ge-app";
+      host.appendChild(wrap);
+      render();
+    }
+    checkAccess().then(function () { return loadLinks(); }).then(function () {
+      if (state.view !== "map") render();
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  window.GEApp = { mount: mount, state: state, access: access };
+  window.GEApp = { state: state, access: access, links: links };
 })();
