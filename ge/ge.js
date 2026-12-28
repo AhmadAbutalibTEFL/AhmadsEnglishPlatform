@@ -8,6 +8,8 @@
   "use strict";
 
   var KEY = "pme-ge-progress-v1";
+  var AUDIO_SESSIONS = { 1:1, 2:1, 3:1, 4:1, 6:1, 7:1, 8:1, 9:1, 10:1 };
+  var audioUrls = {};
   var state = { view: "map", session: 1, step: 0 };
   var access = { state: "checking" };
   var quizRuns = {};
@@ -48,6 +50,29 @@
       access.state = r.data === true ? "open" : "locked";
     } catch (e) { access.state = "error"; }
   }
+  /* Listening tracks live in the private "ge-content" bucket; a student with
+     the course code gets short signed URLs. window.GE_AUDIO_BASE is only for
+     local testing. */
+  async function loadAudio() {
+    if (window.GE_AUDIO_BASE) {
+      Object.keys(AUDIO_SESSIONS).forEach(function (n) {
+        audioUrls[n] = window.GE_AUDIO_BASE + "s" + n + ".mp3";
+      });
+      return;
+    }
+    var A = window.PMEAccess;
+    if (!A || access.state !== "open") return;
+    var names = Object.keys(AUDIO_SESSIONS).map(function (n) { return "level1/s" + n + ".mp3"; });
+    try {
+      var r = await A.sb.storage.from("ge-content").createSignedUrls(names, 6 * 3600);
+      if (r.error) return;
+      (r.data || []).forEach(function (x) {
+        var m = /level1\/s(\d+)\.mp3/.exec(x.path || "");
+        if (m && x.signedUrl) audioUrls[m[1]] = x.signedUrl;
+      });
+    } catch (e) {}
+  }
+
   function canOpen(session) {
     if (session.free) return true;
     return access.state === "open";
@@ -300,12 +325,22 @@
     } else if (st.type === "listening") {
       box.appendChild(stepHead(st, "Listening"));
       var controls = el("div", "ge-controls");
-      var play = el("button", "ge-btn ge-primary", "Play");
-      play.type = "button";
-      play.onclick = function () { speak(st.script); };
-      var stop = el("button", "ge-btn", "Stop");
-      stop.type = "button";
-      stop.onclick = stopSpeak;
+      var track = audioUrls[s.n];
+      if (track) {
+        var audio = el("audio", "ge-audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.src = track;
+        box.appendChild(audio);
+      } else {
+        var play = el("button", "ge-btn ge-primary", "Play");
+        play.type = "button";
+        play.onclick = function () { speak(st.script); };
+        var stop = el("button", "ge-btn", "Stop");
+        stop.type = "button";
+        stop.onclick = stopSpeak;
+        controls.appendChild(play); controls.appendChild(stop);
+      }
       var toggle = el("button", "ge-btn ge-ghost", "Show script");
       toggle.type = "button";
       var script = el("div", "ge-script");
@@ -317,7 +352,7 @@
         script.hidden = !script.hidden;
         toggle.textContent = script.hidden ? "Show script" : "Hide script";
       };
-      controls.appendChild(play); controls.appendChild(stop); controls.appendChild(toggle);
+      controls.appendChild(toggle);
       box.appendChild(controls);
       box.appendChild(script);
       box.appendChild(quizBlock(st.questions, "listening-" + s.n));
@@ -449,7 +484,9 @@
     state.view = "map"; state.step = 0;
     mount();
     checkAccess().then(function () {
-      if (state.view === "level") render();
+      return loadAudio();
+    }).then(function () {
+      if (state.view === "level" || state.view === "session") render();
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };

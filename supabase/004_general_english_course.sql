@@ -10,3 +10,10 @@ alter table public.access_codes add constraint access_codes_courses_ok check (
 alter table public.course_access drop constraint if exists course_access_course_check;
 alter table public.course_access add constraint course_access_course_check check (
   course in ('ielts','toefl','est','general'));
+
+-- Storage read for the General English listening tracks (private bucket
+-- "ge-content", files under level1/). Same rule as the course itself: a
+-- signed-in student with the general code can read them, nobody else.
+drop policy if exists ge_content_read on storage.objects;
+create policy ge_content_read on storage.objects for select to authenticated
+  using (bucket_id = 'ge-content' and public.has_course_access('general'));

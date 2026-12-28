@@ -243,3 +243,9 @@
   #ge-screen .ge-card { padding: 22px 24px 24px; }
   #ge-screen .ge-band { grid-template-columns: 50px 100px 1fr; }
 }
+
+/* listening track player */
+#ge-screen .ge-audio {
+  display: block; width: 100%; max-width: 460px; margin: 4px 0 10px;
+  border-radius: 999px; background: var(--b24);
+}
