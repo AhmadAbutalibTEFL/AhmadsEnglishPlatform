@@ -148,19 +148,19 @@
           { who: "Customer", line: "A cappuccino, please." },
           { who: "Barista", line: "Small or large?" },
           { who: "Customer", line: "Large, please." },
-          { who: "Barista", line: "That's fifteen riyals." },
+          { who: "Barista", line: "That's three fifty." },
           { who: "Customer", line: "Sorry, how much?" },
-          { who: "Barista", line: "Fifteen." },
+          { who: "Barista", line: "Three fifty." },
           { who: "Customer", line: "Here you are." },
           { who: "Barista", line: "Thank you. Your name?" },
           { who: "Customer", line: "Ahmed. A-H-M-E-D." }
         ],
         questions: [
           { q: "What does the customer order?", a: 0, options: ["A large cappuccino", "A small tea", "A large orange juice"] },
-          { q: "How much is it?", a: 1, options: ["Fifty riyals", "Fifteen riyals", "Five riyals"] },
+          { q: "How much is it?", a: 0, options: ["Three pounds fifty", "Thirteen pounds fifty", "Thirty-five pounds"] },
           { q: "How does the customer spell his name?", a: 2, options: ["A-C-M-A-D", "A-H-M-E-D-S", "A-H-M-E-D"] }
         ],
-        after: "Now read the script and check your answers. Notice that 'fifteen' has two clear parts: fif-teen. 'Fifty' is flatter: fif-ty."
+        after: "Now read the script and check your answers. Prices are usually said in two parts: three fifty means three pounds fifty, and two twenty-five means two pounds twenty-five."
       },
       {
         type: "task",
@@ -519,7 +519,7 @@
         items: [
           { q: "What's your phone number?", hint: "Say it in two groups: 055 412 3867." },
           { q: "How old are you?", hint: "I'm twenty-nine." },
-          { q: "How much is your lunch?", hint: "It's fifteen riyals." }
+          { q: "How much is your lunch?", hint: "It's eight pounds." }
         ]
       },
       {
@@ -528,7 +528,7 @@
         groups: [
           { label: "Say the difference", words: ["thirteen / thirty", "fourteen / forty", "fifteen / fifty", "sixteen / sixty", "seventeen / seventy", "eighteen / eighty", "nineteen / ninety"] },
           { label: "Phone numbers", words: ["055 412 3867 = oh five five, four one two, three eight six seven", "We say 'oh' for 0 in phone numbers.", "We say 'double' for two same numbers: 077 = oh double seven."] },
-          { label: "Prices", words: ["15 riyals", "50 riyals", "100 riyals", "It's fifteen fifty.", "That's a hundred and five."] }
+          { label: "Prices", words: ["15 pounds", "50 pounds", "100 pounds", "It's fifteen fifty.", "That's a hundred and five."] }
         ],
         tip: "The stress is the difference: thirTEEN (stress at the end), THIRty (stress at the start). Practise with a partner: is it 13 or 30?"
       },
@@ -547,7 +547,7 @@
             ["Where", "are", "Where are you from?", "I'm from Dammam."],
             ["Who", "is", "Who's your teacher?", "She's Mrs Jones."],
             ["How old", "are", "How old are they?", "They're twenty."],
-            ["How much", "is", "How much is it?", "It's fifteen riyals."],
+            ["How much", "is", "How much is it?", "It's fifteen pounds."],
             ["When", "is", "When's the class?", "It's on Monday."]
           ]
         },
@@ -566,7 +566,7 @@
           { sound: "-ty", words: ["thirty", "forty", "fifty"], tip: "Short, stressed at the start: THIRty." },
           { sound: "0 in numbers", words: ["oh (phone)", "zero (maths)", "nil (sport)"], tip: "In a phone number say oh. In a price, say 'fifteen oh five' for 15.05." }
         ],
-        drill: ["My number is oh five five, four one two.", "It's thirteen riyals, not thirty.", "Two tickets for forty riyals."]
+        drill: ["My number is oh five five, four one two.", "It's thirteen pounds, not thirty.", "Two tickets for forty pounds."]
       },
       {
         type: "reading",
@@ -598,12 +598,12 @@
           { who: "Customer", line: "It's Ali. My number is oh five five, seven three one, four two eight." },
           { who: "Office", line: "Thank you. The taxi is ten minutes." },
           { who: "Customer", line: "How much is it to the airport?" },
-          { who: "Office", line: "It's about forty riyals." }
+          { who: "Office", line: "It's about forty pounds." }
         ],
         questions: [
           { q: "Where is the customer?", a: 1, options: ["At the airport", "At the Royal Hotel", "At the station"] },
           { q: "How long until the taxi arrives?", a: 0, options: ["Ten minutes", "Twenty minutes", "Five minutes"] },
-          { q: "How much is the taxi?", a: 2, options: ["Fourteen riyals", "Four hundred riyals", "About forty riyals"] }
+          { q: "How much is the taxi?", a: 2, options: ["Fourteen pounds", "Four hundred pounds", "About forty pounds"] }
         ],
         after: "Practise the phone number slowly, then at normal speed. Say each group of three or four digits together."
       },
@@ -631,7 +631,7 @@
           { q: "Which is 30?", a: 2, options: ["thirteen", "thirsty", "thirty"], why: "Thirty is 30, with the stress at the start." },
           { q: "___ old is she?", a: 0, options: ["How", "What", "Who"], why: "How old asks about age." },
           { q: "Complete: 'How much ___ the tickets?'", a: 1, options: ["is", "are", "am"], why: "Tickets is plural, so are." },
-          { q: "A taxi is 40 riyals. Say it: ___", a: 1, options: ["fourteen riyals", "forty riyals", "four riyals"], why: "Forty is 40." }
+          { q: "A taxi is 40 pounds. Say it: ___", a: 1, options: ["fourteen pounds", "forty pounds", "four pounds"], why: "Forty is 40." }
         ]
       },
       {
@@ -900,7 +900,7 @@
         items: [
           { q: "What do you buy for your mother?", hint: "A scarf, a cup, some tea." },
           { q: "What do you buy for a child?", hint: "A toy, a T-shirt, a small bag." },
-          { q: "How much do you want to spend?", hint: "About fifty riyals." }
+          { q: "How much do you want to spend?", hint: "About fifty pounds." }
         ]
       },
       {
@@ -956,18 +956,18 @@
           { who: "Customer", line: "Large, please. And a cheese sandwich." },
           { who: "Waiter", line: "Anything else?" },
           { who: "Customer", line: "How much is the cake?" },
-          { who: "Waiter", line: "Twelve riyals." },
+          { who: "Waiter", line: "Three twenty." },
           { who: "Customer", line: "OK, one cake too. How much is that?" },
-          { who: "Waiter", line: "That's forty-eight riyals." },
+          { who: "Waiter", line: "That's twelve fifty." },
           { who: "Customer", line: "Can I pay by card?" },
           { who: "Waiter", line: "Of course. Here's your receipt." }
         ],
         questions: [
           { q: "What does the customer drink?", a: 0, options: ["A large orange juice", "A small tea", "Water"] },
-          { q: "How much is the cake?", a: 2, options: ["Forty-eight riyals", "Twenty riyals", "Twelve riyals"] },
+          { q: "How much is the cake?", a: 0, options: ["Three pounds twenty", "Twelve pounds fifty", "Twenty pounds"] },
           { q: "How does the customer pay?", a: 1, options: ["Cash", "By card", "By phone"] }
         ],
-        after: "The total is 48. Notice that the waiter says 'Anything else?' and the customer says 'one cake too'. Use 'too' to add something."
+        after: "The total is twelve pounds fifty. Notice that the waiter says 'Anything else?' and the customer says 'one cake too'. Use 'too' to add something."
       },
       {
         type: "task",
@@ -1264,7 +1264,7 @@
           { who: "Customer", line: "And that black car?" },
           { who: "Salesman", line: "That's a big car. Two years old, very fast, but expensive." },
           { who: "Customer", line: "How much is it?" },
-          { who: "Salesman", line: "Ninety thousand riyals." },
+          { who: "Salesman", line: "Ninety thousand pounds." },
           { who: "Customer", line: "That's too much. I want something small and cheap." },
           { who: "Salesman", line: "Then the white car is perfect for you." }
         ],
