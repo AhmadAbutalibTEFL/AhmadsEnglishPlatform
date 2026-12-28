@@ -78,6 +78,8 @@
     var wrap = $("ge-app");
     if (!wrap) return;
     document.onkeydown = null;
+    if (presentEl && presentEl.parentNode) presentEl.parentNode.removeChild(presentEl);
+    presentEl = null;
     wrap.innerHTML = "";
     if (state.view === "lesson") return renderLesson(wrap);
     if (state.view === "unit") return renderUnit(wrap);
@@ -232,6 +234,28 @@
   }
 
   /* ---------------- lesson ---------------- */
+  var presentEl = null;
+
+  function lessonTracks(u, pages) {
+    var sb = u.tracks.filter(function (t) { return !t.wb; });
+    var here = sb.filter(function (t) { return t.p && pages.indexOf(t.p) > -1; });
+    var rest = sb.filter(function (t) { return !(t.p && pages.indexOf(t.p) > -1); });
+    if (!here.length) { here = sb; rest = []; }
+    return { here: here, rest: rest, wb: u.tracks.filter(function (t) { return t.wb; }) };
+  }
+
+  function loadError(stage, retry) {
+    stage.innerHTML = "";
+    var box = el("div", "ge-loaderr");
+    box.appendChild(el("b", null, "This page couldn't load."));
+    box.appendChild(el("p", null, "The file is in your storage but the browser didn't get it. Check your connection and try again."));
+    var b = el("button", "ge-btn ge-small", "Try again");
+    b.type = "button";
+    b.onclick = retry;
+    box.appendChild(b);
+    stage.appendChild(box);
+  }
+
   function renderLesson(wrap) {
     var G = window.GE;
     var u = G.units.filter(function (x) { return x.n === state.unit; })[0];
@@ -239,6 +263,7 @@
     var li = state.lesson || 0;
     var l = u.lessons[li];
     var pages = pageList(u, li);
+    var zoom = state.zoom || 100;
 
     wrap.classList.add("ge-wide");
     wrap.appendChild(topBar(l.code + " · " + l.title, u.unit + " · " + u.sessions, function () {
@@ -249,30 +274,63 @@
       loadUnitAssets(u).then(function () { render(); });
     }
 
-    var cols = el("div", "ge-lesson");
-
-    var box = el("div", "ge-card ge-pager");
     var idx = Math.min(state.page || 0, pages.length - 1);
     state.page = idx;
-    var src = assetUrl("level1/" + u.lessonsDir + "/pages/p-" + pages[idx] + ".jpg");
-    var stage = el("div", "ge-stage");
-    var img = el("img", "ge-page");
-    img.alt = "Student's book page " + pages[idx];
-    if (src) img.src = src;
-    stage.appendChild(img);
-    box.appendChild(stage);
+    var tracks = lessonTracks(u, pages);
+    var pagePath = "level1/" + u.lessonsDir + "/pages/p-" + pages[idx] + ".jpg";
 
     function go(d) {
       var n = idx + d;
       if (n < 0 || n > pages.length - 1) return;
       state.page = n; render();
     }
+    function setZoom(v) { state.zoom = Math.min(400, Math.max(100, v)); render(); }
+
+    var cols = el("div", "ge-lesson");
+
+    /* ---- page column ---- */
+    var box = el("div", "ge-card ge-pager");
+    var tools = el("div", "ge-tools");
+
+    var zout = el("button", "ge-ic2", "&minus;");
+    zout.type = "button"; zout.title = "Smaller"; zout.disabled = zoom <= 100;
+    zout.onclick = function () { setZoom(zoom - 25); };
+    var zlabel = el("span", "ge-zoom", zoom + "%");
+    var zin = el("button", "ge-ic2", "+");
+    zin.type = "button"; zin.title = "Bigger"; zin.disabled = zoom >= 400;
+    zin.onclick = function () { setZoom(zoom + 25); };
+    var fit = el("button", "ge-ic2 ge-fitbtn", "Fit");
+    fit.type = "button"; fit.title = "Fit the page to the width";
+    fit.onclick = function () { setZoom(100); };
+    var pres = el("button", "ge-btn ge-small ge-presentbtn", "Present");
+    pres.type = "button"; pres.title = "Full screen";
+    pres.onclick = function () { state.present = true; render(); };
+
+    tools.appendChild(zout); tools.appendChild(zlabel); tools.appendChild(zin);
+    tools.appendChild(fit); tools.appendChild(pres);
+    box.appendChild(tools);
+
+    var stage = el("div", "ge-stage");
+    function paint() {
+      var src = assetUrl(pagePath);
+      stage.innerHTML = "";
+      if (!src) { loadError(stage, paint); return; }
+      var img = el("img", "ge-page");
+      img.alt = "Student's book page " + (idx + 1) + " of " + pages.length;
+      img.style.width = zoom + "%";
+      img.onerror = function () { loadError(stage, paint); };
+      img.src = src;
+      stage.appendChild(img);
+    }
+    paint();
+    box.appendChild(stage);
+
     var bar = el("div", "ge-pager-bar");
-    var prev = el("button", "ge-btn ge-small", "&larr; Previous page");
+    var prev = el("button", "ge-btn ge-small", "&larr; Previous");
     prev.type = "button"; prev.disabled = idx === 0;
     prev.onclick = function () { go(-1); };
     var counter = el("span", "ge-count", "Page " + (idx + 1) + " of " + pages.length + " in this lesson");
-    var next = el("button", "ge-btn ge-small", "Next page &rarr;");
+    var next = el("button", "ge-btn ge-small", "Next &rarr;");
     next.type = "button"; next.disabled = idx === pages.length - 1;
     next.onclick = function () { go(1); };
     bar.appendChild(prev); bar.appendChild(counter); bar.appendChild(next);
@@ -283,56 +341,62 @@
       if (state.view !== "lesson") return;
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "Escape" && state.present) { state.present = false; render(); }
     };
 
+    /* ---- side column ---- */
     var side = el("div", "ge-side");
-
-    var au = el("div", "ge-card");
+    var au = el("div", "ge-card ge-audiocard");
     au.appendChild(el("p", "ge-kicker", "Tracks on these pages"));
     var player = el("audio", "ge-audio");
-    player.controls = true; player.preload = "none";
+    player.controls = true;
+    player.preload = "metadata";
     au.appendChild(player);
-    var grid = el("div", "ge-tracks");
-    au.appendChild(grid);
+
+    function playTrack(t) {
+      var url = assetUrl("level1/" + u.lessonsDir + "/audio/" + t.f);
+      if (!url) return;
+      player.src = url;
+      player.play();
+    }
     function clearPlaying() {
-      Array.prototype.forEach.call(au.querySelectorAll(".ge-track"), function (x) { x.classList.remove("is-playing"); });
+      Array.prototype.forEach.call(wrap.querySelectorAll(".ge-track"), function (x) { x.classList.remove("is-playing"); });
     }
     function addTrack(t, into) {
       var b = el("button", "ge-track", '<b>' + esc(t.t) + '</b>');
       b.type = "button";
       b.title = t.f;
       b.onclick = function () {
-        var url = assetUrl("level1/" + u.lessonsDir + "/audio/" + t.f);
-        if (!url) return;
-        player.src = url;
-        player.play();
         clearPlaying();
         b.classList.add("is-playing");
+        playTrack(t);
       };
       into.appendChild(b);
     }
-    var sbTracks = u.tracks.filter(function (t) { return !t.wb; });
-    var here = sbTracks.filter(function (t) { return t.p && pages.indexOf(t.p) > -1; });
-    var rest = sbTracks.filter(function (t) { return !(t.p && pages.indexOf(t.p) > -1); });
-    if (!here.length) { here = sbTracks; rest = []; }
-    here.forEach(function (t) { addTrack(t, grid); });
-    if (rest.length) {
+
+    var grid = el("div", "ge-tracks");
+    au.appendChild(grid);
+    tracks.here.forEach(function (t) { addTrack(t, grid); });
+    if (tracks.rest.length) {
       var det = el("details", "ge-more");
-      det.appendChild(el("summary", null, "Other tracks in this unit (" + rest.length + ")"));
+      det.appendChild(el("summary", null, "Other tracks in this unit (" + tracks.rest.length + ")"));
       var g2 = el("div", "ge-tracks");
-      rest.forEach(function (t) { addTrack(t, g2); });
+      tracks.rest.forEach(function (t) { addTrack(t, g2); });
       det.appendChild(g2);
       au.appendChild(det);
     }
-    var wbt = u.tracks.filter(function (t) { return t.wb; });
-    if (wbt.length) {
+    if (tracks.wb.length) {
       var det2 = el("details", "ge-more");
-      det2.appendChild(el("summary", null, "Workbook audio (" + wbt.length + ")"));
+      det2.appendChild(el("summary", null, "Workbook audio (" + tracks.wb.length + ")"));
       var g3 = el("div", "ge-tracks");
-      wbt.forEach(function (t) { addTrack(t, g3); });
+      tracks.wb.forEach(function (t) { addTrack(t, g3); });
       det2.appendChild(g3);
       au.appendChild(det2);
     }
+    /* show a real duration before anything is tapped */
+    var first = tracks.here[0] || u.tracks[0];
+    var firstUrl = first ? assetUrl("level1/" + u.lessonsDir + "/audio/" + first.f) : null;
+    if (firstUrl) player.src = firstUrl;
     side.appendChild(au);
 
     var hw = el("div", "ge-card");
@@ -348,6 +412,50 @@
 
     cols.appendChild(side);
     wrap.appendChild(cols);
+
+    /* ---- present mode ---- */
+    if (state.present) {
+      var p = el("div", "ge-present");
+      var ptop = el("div", "ge-pbar");
+      var close = el("button", "ge-btn ge-small", "Close");
+      close.type = "button";
+      close.onclick = function () { state.present = false; render(); };
+      var pprev = el("button", "ge-btn ge-small", "&larr;");
+      pprev.type = "button"; pprev.disabled = idx === 0;
+      pprev.onclick = function () { go(-1); };
+      var pnext = el("button", "ge-btn ge-small", "&rarr;");
+      pnext.type = "button"; pnext.disabled = idx === pages.length - 1;
+      pnext.onclick = function () { go(1); };
+      var pcount = el("span", "ge-count", "Page " + (idx + 1) + " of " + pages.length);
+      ptop.appendChild(close); ptop.appendChild(pprev); ptop.appendChild(pcount); ptop.appendChild(pnext);
+      var pzout = el("button", "ge-ic2", "&minus;");
+      pzout.type = "button"; pzout.onclick = function () { setZoom(zoom - 25); };
+      var pzin = el("button", "ge-ic2", "+");
+      pzin.type = "button"; pzin.onclick = function () { setZoom(zoom + 25); };
+      ptop.appendChild(pzout); ptop.appendChild(pzin);
+      p.appendChild(ptop);
+
+      var pstage = el("div", "ge-pstage");
+      var psrc = assetUrl(pagePath);
+      if (psrc) {
+        var pimg = el("img", "ge-page");
+        pimg.style.width = zoom + "%";
+        pimg.onerror = function () { loadError(pstage, function () { state.present = false; render(); }); };
+        pimg.src = psrc;
+        pstage.appendChild(pimg);
+      } else {
+        loadError(pstage, function () { state.present = false; render(); });
+      }
+      p.appendChild(pstage);
+
+      var pbot = el("div", "ge-pbar ge-pbar-tracks");
+      var ptracks = el("div", "ge-tracks");
+      tracks.here.forEach(function (t) { addTrack(t, ptracks); });
+      pbot.appendChild(ptracks);
+      p.appendChild(pbot);
+      presentEl = p;
+      document.body.appendChild(p);
+    }
   }
 
   window.showGeneralEnglish = function () {
