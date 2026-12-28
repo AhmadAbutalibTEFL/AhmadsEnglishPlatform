@@ -19,7 +19,7 @@ How it works
   shape is refused.
 - Writes a WAV per script. Nothing is uploaded anywhere.
 """
-import base64, json, os, struct, sys, time, urllib.request, urllib.error
+import base64, hashlib, json, os, struct, sys, time, urllib.request, urllib.error
 
 API = "https://generativelanguage.googleapis.com/v1beta"
 FEMALE = ["Kore", "Leda", "Aoede", "Zephyr", "Despina", "Erinome", "Sulafat", "Vindemiatrix"]
@@ -151,32 +151,60 @@ def single(model, text, voice, key):
     return audio_bytes(call(API + "/interactions", body, key))
 
 
+def fingerprint(item):
+    blob = json.dumps([item["name"], item["lines"]], sort_keys=True).encode()
+    return hashlib.sha256(blob).hexdigest()[:16]
+
+
 def main():
-    if len(sys.argv) < 3:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    plan_only = "--plan" in sys.argv
+    if len(args) < 2:
         raise SystemExit(__doc__)
-    out, script_file = sys.argv[1], sys.argv[2]
+    out, script_file = args[0], args[1]
     os.makedirs(out, exist_ok=True)
+    items = json.load(open(script_file))
+    manifest_path = os.path.join(out, "manifest.json")
+    manifest = {}
+    if os.path.exists(manifest_path):
+        try: manifest = json.load(open(manifest_path))
+        except Exception: manifest = {}
+
+    todo, skipped = [], 0
+    for item in items:
+        fp = fingerprint(item)
+        wav = os.path.join(out, item["name"] + ".wav")
+        if os.path.exists(wav) and manifest.get(item["name"], {}).get("fingerprint") == fp:
+            skipped += 1
+        else:
+            todo.append((item, fp))
+
+    print("scripts: %d, cached: %d, to generate: %d" % (len(items), skipped, len(todo)))
+    print("API requests expected: %d (one per script) + 1 model list = %d" % (len(todo), len(todo) + 1))
+    if plan_only or not todo:
+        return
+
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise SystemExit("Set GEMINI_API_KEY (Google AI Studio, free).")
-    names = models(key)
-    model = pick_model(names)
+    model = pick_model(models(key))
     if not model:
-        raise SystemExit("No TTS model on this key. Models seen: " + ", ".join(names[:20]))
+        raise SystemExit("No TTS model on this key.")
     print("model:", model)
-    for item in json.load(open(script_file)):
+    spent = 1
+    for item, fp in todo:
         voices = voices_for(item["lines"])
         print(item["name"], voices)
-        try:
-            data = multi(model, item["lines"], voices, key)
-        except RuntimeError as e:
-            print("  multi-speaker refused, line by line:", str(e)[:160])
-            data = b""
-            for l in item["lines"]:
-                data += single(model, l["line"], voices[l["who"]], key)
+        data = multi(model, item["lines"], voices, key)
+        spent += 1
         path = os.path.join(out, item["name"] + ".wav")
         wav_from(data, path)
+        manifest[item["name"]] = {"fingerprint": fp, "model": model, "voices": voices,
+                                  "bytes": os.path.getsize(path), "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        json.dump(manifest, open(manifest_path, "w"), indent=1)
         print("  wrote", path, round(os.path.getsize(path) / 1024), "KB")
+        time.sleep(4)
+    print("requests used this run:", spent)
 
 
 if __name__ == "__main__":
