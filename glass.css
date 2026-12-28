@@ -1,0 +1,489 @@
+/* =========================================================
+   GLASS SKIN  (PassMyEnglish)
+   The same frosted-glass language as BookMyClass: a soft colour
+   wash behind everything, translucent panels with a bright rim and
+   an inner sheen, glowing accents, and springy micro-motion.
+
+   Loaded LAST on every page, after theme.css, so it only re-skins
+   what the other stylesheets already built. No layout, no logic and
+   no markup is changed here; every colour comes from the existing
+   light / dark tokens.
+   ========================================================= */
+
+@media screen {
+
+/* ---------- 1. Tokens ---------- */
+
+:root {
+    /* The colour wash behind the page (light / dark), same strength as BookMyClass. */
+    --gl-wash-1: light-dark(rgb(45 84 220 / .40), rgb(84 83 236 / .44));
+    --gl-wash-2: light-dark(rgb(109 91 208 / .38), rgb(124 92 240 / .38));
+    --gl-wash-3: light-dark(rgb(38 176 160 / .34), rgb(47 196 178 / .26));
+
+    /* Frosted panel faces: mostly opaque, tinted with the brand, like the sibling app. */
+    --gl-tint: light-dark(color-mix(in srgb, #2563eb 6%, rgb(255 255 255 / .74)), rgb(38 42 82 / .84));
+    --gl-tint-2: light-dark(color-mix(in srgb, #6d5bd0 5%, rgb(255 255 255 / .62)), rgb(30 33 68 / .80));
+    --gl-glass: linear-gradient(152deg, var(--gl-tint), var(--gl-tint-2));
+    --gl-glass-soft: linear-gradient(152deg, light-dark(color-mix(in srgb, #2563eb 3%, rgb(255 255 255 / .92)), rgb(45 49 96 / .82)), light-dark(color-mix(in srgb, #6d5bd0 4%, rgb(255 255 255 / .84)), rgb(31 34 70 / .80)));
+
+    /* Rim, sheen, depth, glow. */
+    --gl-rim: light-dark(rgb(64 84 176 / .24), rgb(148 168 255 / .24));
+    --gl-rim-soft: light-dark(rgb(64 84 176 / .14), rgb(148 168 255 / .14));
+    --gl-sheen: light-dark(rgb(255 255 255 / .96), rgb(255 255 255 / .09));
+    --gl-lift: 0 16px 36px light-dark(rgb(32 46 98 / .11), rgb(0 0 0 / .46));
+    --gl-lift-lg: 0 26px 60px light-dark(rgb(32 46 98 / .15), rgb(0 0 0 / .55));
+    --gl-glow: 0 0 18px light-dark(rgb(37 99 235 / .18), rgb(124 92 240 / .32));
+    --gl-blur: 16px;
+
+    /* The neutral surfaces the rest of the site paints with become
+       translucent, so every existing card, table and input frosts over. */
+    --b2: light-dark(rgb(255 255 255 / .78), rgb(40 44 86 / .68));
+    --b5: light-dark(color-mix(in srgb, #2563eb 7%, rgb(255 255 255 / .62)), rgb(255 255 255 / .07));
+    --b6: light-dark(color-mix(in srgb, #6d5bd0 8%, rgb(255 255 255 / .58)), rgb(255 255 255 / .08));
+    --b53: transparent;
+}
+
+/* ---------- 2. The page wash ---------- */
+
+/* The wash lives on <html> so short pages (account, admin) get the whole
+   viewport painted, not just the height of their content. */
+html {
+    background:
+        radial-gradient(ellipse at 2% -6%, var(--gl-wash-1), transparent 60%),
+        radial-gradient(ellipse at 104% -4%, var(--gl-wash-2), transparent 58%),
+        radial-gradient(ellipse at 98% 108%, var(--gl-wash-3), transparent 56%),
+        var(--b1);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-size: cover;
+    min-height: 100%;
+}
+
+body,
+body.acc { background: transparent; }
+
+/* ---------- 3. Frosted panels ---------- */
+
+/* Big surfaces get the blur; nested cards stay translucent so a phone
+   never stacks several backdrop filters on one screen. */
+.hero,
+.site-header,
+.site-footer,
+.course-sidebar,
+.acc-card,
+.pme-infn,
+.toefl-reading-practice-panel,
+.ielts-track,
+.lx-hero,
+.ep-side {
+    background: var(--gl-glass);
+    border-color: var(--gl-rim);
+    border-block-start-color: var(--gl-sheen);
+    box-shadow: var(--gl-lift), inset 0 1px 0 var(--gl-sheen);
+    -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--gl-blur)) saturate(1.15);
+}
+
+.hero {
+    background: var(--gl-glass);
+    box-shadow: var(--gl-lift-lg), inset 0 1px 0 var(--gl-sheen);
+}
+
+/* The course hub is a page of cards, not one big panel: the colour wash
+   shows between the cards, exactly like the BookMyClass home screen. */
+#welcome-screen {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+/* The three open courses keep their blue accent edge. */
+.course-groups .course-grid-available .course-card {
+    border-color: color-mix(in srgb, var(--l2) 42%, var(--gl-rim));
+}
+
+/* Cards, tiles and small panels. */
+:is(.about-panel,
+    .course-groups .course-card,
+    .course-groups .course-card-coming-soon,
+    .part-card,
+    .session-card,
+    .component-card,
+    .toefl-section-card,
+    .toefl-next-up,
+    .toefl-reading-intro,
+    .toefl-reading-task-card,
+    .toefl-reading-question-card,
+    .toefl-reading-target,
+    .ielts-card,
+    .ielts-lesson-card,
+    .ielts-skill-card,
+    .ielts-track-card,
+    .ielts-audio-card,
+    .ielts-box,
+    .ielts-cuecard,
+    .ielts-type-row,
+    .ielts-future li,
+    .ielts-stat,
+    .ielts-fact,
+    .ielts-quiz-launch,
+    .ep-row,
+    .ielts-worked-example blockquote,
+    .ielts-ap-transcript,
+    .ielts-banner,
+    .ielts-map-figure,
+    .lx-card,
+    .lx-skillmap,
+    .lx-reveal-box,
+    .est-component-card,
+    .est-worked,
+    .est-result,
+    .est-q-ctx,
+    .est-test-note,
+    .est-lesson-goal,
+    .site-disclosure,
+    .strategy-step,
+    .est-block,
+    .est-checklist,
+    .em-card,
+    .pme-lockcard) {
+    background: var(--gl-glass-soft);
+    border: 1px solid var(--gl-rim);
+    border-block-start-color: var(--gl-sheen);
+    box-shadow: var(--gl-lift), inset 0 1px 0 var(--gl-sheen);
+}
+
+/* EST path cards are painted with ID-scoped rules, so match that weight. */
+#est-path-screen :is(.ep-hero-stat, .ep-unit, .ep-quizrow, .ep-acc, .ep-card, .ep-tip,
+                     .ep-choice, .ep-ch li, .ep-hint, .ep-wstep, .ep-qx, .ep-qxsteps li) {
+    background: var(--gl-glass-soft);
+    border: 1px solid var(--gl-rim);
+    border-block-start-color: var(--gl-sheen);
+    box-shadow: var(--gl-lift), inset 0 1px 0 var(--gl-sheen);
+}
+#est-path-screen :is(.ep-ic, .ep-ring::before, .ep-bigring::before) { background: var(--gl-glass); }
+
+
+/* Sticky bars inside the EST path and lessons frost over too. */
+#est-path-screen .ep-top {
+    background: light-dark(color-mix(in srgb, #2563eb 4%, rgb(255 255 255 / .88)), color-mix(in srgb, #5453EC 12%, rgb(24 27 56 / .90)));
+    border-bottom: 1px solid var(--gl-rim);
+    box-shadow: 0 8px 20px light-dark(rgb(30 44 96 / .06), rgb(0 0 0 / .3));
+}
+.lx-stickybar {
+    background: light-dark(color-mix(in srgb, #2563eb 3%, rgb(255 255 255 / .90)), color-mix(in srgb, #5453EC 12%, rgb(26 29 60 / .92)));
+    border-top: 1px solid var(--gl-rim);
+    box-shadow: 0 -10px 24px light-dark(rgb(30 44 96 / .08), rgb(0 0 0 / .34));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+/* Tables and inputs read as glass too. */
+:is(.ielts-table th, .acc-t th, .est-module-table th, .ielts-data-table th) {
+    background: light-dark(rgb(37 99 235 / .08), rgb(255 255 255 / .06));
+}
+:is(.acc-in, .ielts-gap-select, .ielts-ap-text, .ielts-gap-text, .est-option, .lx-reveal, .est-tab, .ielts-jump, .ielts-option) {
+    background: light-dark(rgb(255 255 255 / .84), rgb(24 27 56 / .62));
+    border-color: var(--gl-rim);
+    border-block-start-color: var(--gl-sheen);
+}
+:is(.acc-in, .ielts-gap-select, .ielts-ap-text, .ielts-gap-text, textarea, select):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--l2) 70%, transparent);
+    outline-offset: 1px;
+    box-shadow: var(--gl-glow);
+}
+
+/* ---------- 4. Chrome: header, rail, footer ---------- */
+
+.site-header {
+    background: light-dark(color-mix(in srgb, #2563eb 4%, rgb(255 255 255 / .78)), color-mix(in srgb, #5453EC 10%, rgb(19 22 46 / .80)));
+    border-bottom-color: var(--gl-rim);
+    box-shadow: 0 10px 28px light-dark(rgb(30 44 96 / .07), rgb(0 0 0 / .38));
+}
+
+.course-sidebar {
+    background: light-dark(color-mix(in srgb, #2563eb 3%, rgb(255 255 255 / .84)), color-mix(in srgb, #5453EC 10%, rgb(21 24 50 / .88)));
+    border-right-color: var(--gl-rim);
+    box-shadow: 8px 0 34px light-dark(rgb(30 44 96 / .10), rgb(0 0 0 / .42));
+}
+.course-sidebar.is-open { box-shadow: 8px 0 34px light-dark(rgb(30 44 96 / .16), rgb(0 0 0 / .5)); }
+
+.sidebar-backdrop { background: light-dark(rgb(24 30 64 / .38), rgb(6 8 20 / .6)); }
+
+.sidebar-who,
+.sidebar-links a.is-active {
+    background: light-dark(rgb(37 99 235 / .12), rgb(255 255 255 / .07));
+    border: 1px solid var(--gl-rim);
+    border-block-start-color: var(--gl-sheen);
+    box-shadow: inset 0 1px 0 var(--gl-sheen), var(--gl-glow);
+}
+
+.site-footer {
+    background:
+        radial-gradient(760px 320px at 6% 0%, rgb(124 92 240 / .34), transparent 66%),
+        radial-gradient(620px 300px at 100% 100%, rgb(47 196 178 / .26), transparent 62%),
+        linear-gradient(160deg, rgb(27 43 64 / .96), rgb(14 22 40 / .97));
+    border-top: 1px solid light-dark(rgb(255 255 255 / .16), rgb(255 255 255 / .10));
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(14px) saturate(1.1);
+}
+
+/* ---------- 5. Buttons and links ---------- */
+
+:is(.start-button, .acc-btn, .ielts-track-btn.ielts-track-on, .pwa-install) {
+    background: linear-gradient(135deg, #3b74f2, #6a5cf0);
+    color: #fff;
+    border: 1px solid color-mix(in srgb, #fff 22%, transparent);
+    box-shadow: 0 10px 24px rgb(52 84 220 / .28), inset 0 1px 0 rgb(255 255 255 / .35);
+}
+
+:is(.start-button, .acc-btn, .secondary-button, .ielts-track-btn, .ielts-jump, .pwa-install, .ielts-jump, .acc-btn.ghost) {
+    border-radius: 12px;
+    transition: transform .18s cubic-bezier(.2, .9, .3, 1.2), box-shadow .18s ease, background-color .18s ease, border-color .18s ease;
+}
+:is(.start-button, .acc-btn, .secondary-button, .ielts-track-btn, .ielts-jump, .pwa-install):hover {
+    box-shadow: var(--gl-glow), 0 10px 24px light-dark(rgb(37 99 235 / .18), rgb(0 0 0 / .4));
+    transform: translateY(-1px);
+}
+:is(.start-button, .acc-btn, .secondary-button, .ielts-track-btn, .ielts-jump, .pwa-install):active {
+    transform: scale(.97);
+}
+
+.secondary-button,
+.course-groups .course-card-coming-soon .secondary-button {
+    background: light-dark(rgb(255 255 255 / .72), rgb(255 255 255 / .07));
+    border-color: var(--gl-rim);
+    border-block-start-color: var(--gl-sheen);
+}
+
+/* Progress bars get the brand gradient and a soft glow. */
+.progress-bar,
+.ielts-progressbar span,
+.lx-meter-bar,
+.lx-skill-bar,
+.toefl-reading-progress-bar {
+    background: linear-gradient(90deg, #3b74f2, #7c5cf0 70%, #2fc4b2);
+    box-shadow: 0 0 12px light-dark(rgb(37 99 235 / .35), rgb(124 92 240 / .45));
+}
+.progress-container,
+.ielts-progressbar,
+.lx-meter,
+.toefl-reading-progress-track {
+    background: light-dark(rgb(30 44 96 / .10), rgb(255 255 255 / .10));
+}
+
+/* ---------- 6. Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+
+    @keyframes gl-in {
+        from { opacity: 0; transform: translateY(10px) scale(.992); }
+        to   { opacity: 1; transform: none; }
+    }
+    @keyframes gl-rise {
+        from { opacity: 0; transform: translateY(12px) scale(.985); }
+        to   { opacity: 1; transform: none; }
+    }
+    @keyframes gl-pop {
+        from { opacity: 0; transform: translateY(-4px) scale(.97); }
+        to   { opacity: 1; transform: none; }
+    }
+
+    .hero { animation: gl-in .42s cubic-bezier(.2, .85, .3, 1.05) both; }
+
+    :is(.course-groups .course-card,
+        .toefl-section-card,
+        .toefl-reading-task-card,
+        .ielts-lesson-card,
+        .ielts-skill-card,
+        .lx-card,
+        .part-card,
+        .component-card,
+        .session-card,
+        .est-component-card,
+        .ep-unit,
+        .ep-card) {
+        animation: gl-rise .5s cubic-bezier(.2, .9, .3, 1.12) both;
+    }
+    :is(.course-groups .course-card,
+        .toefl-section-card,
+        .toefl-reading-task-card,
+        .ielts-lesson-card,
+        .ielts-skill-card,
+        .lx-card,
+        .part-card,
+        .component-card,
+        .session-card,
+        .est-component-card,
+        .ep-unit,
+        .ep-card):nth-child(2) { animation-delay: .05s; }
+    :is(.course-groups .course-card,
+        .toefl-section-card,
+        .toefl-reading-task-card,
+        .ielts-lesson-card,
+        .ielts-skill-card,
+        .lx-card,
+        .part-card,
+        .component-card,
+        .session-card,
+        .est-component-card,
+        .ep-unit,
+        .ep-card):nth-child(3) { animation-delay: .1s; }
+    :is(.course-groups .course-card,
+        .toefl-section-card,
+        .toefl-reading-task-card,
+        .ielts-lesson-card,
+        .ielts-skill-card,
+        .lx-card,
+        .part-card,
+        .component-card,
+        .session-card,
+        .est-component-card,
+        .ep-unit,
+        .ep-card):nth-child(4) { animation-delay: .15s; }
+    :is(.course-groups .course-card,
+        .toefl-section-card,
+        .toefl-reading-task-card,
+        .ielts-lesson-card,
+        .ielts-skill-card,
+        .lx-card,
+        .part-card,
+        .component-card,
+        .session-card,
+        .est-component-card,
+        .ep-unit,
+        .ep-card):nth-child(5) { animation-delay: .2s; }
+    :is(.course-groups .course-card,
+        .toefl-section-card,
+        .toefl-reading-task-card,
+        .ielts-lesson-card,
+        .ielts-skill-card,
+        .lx-card,
+        .part-card,
+        .component-card,
+        .session-card,
+        .est-component-card,
+        .ep-unit,
+        .ep-card):nth-child(n+6) { animation-delay: .24s; }
+
+    /* Cards lift on hover, like the BookMyClass tiles. */
+    :is(.course-groups .course-card,
+        .toefl-section-card,
+        .toefl-reading-task-card,
+        .ielts-lesson-card,
+        .ielts-skill-card,
+        .lx-card,
+        .part-card,
+        .component-card,
+        .session-card,
+        .est-component-card,
+        .ep-card,
+        .about-panel,
+        .ielts-card) {
+        transition: transform .2s cubic-bezier(.2, .9, .3, 1.15), box-shadow .2s ease, border-color .2s ease;
+    }
+    :is(.course-groups .course-card,
+        .toefl-section-card,
+        .toefl-reading-task-card,
+        .ielts-lesson-card,
+        .ielts-skill-card,
+        .lx-card,
+        .part-card,
+        .component-card,
+        .session-card,
+        .est-component-card,
+        .ep-card,
+        .about-panel,
+        .ielts-card):hover {
+        transform: translateY(-2px);
+        box-shadow: var(--gl-lift-lg), inset 0 1px 0 var(--gl-sheen);
+    }
+
+    /* Springy navigation: the pill grows under the pointer. */
+    .site-nav a {
+        position: relative;
+        border-radius: 999px;
+        transition: background-color .18s ease, color .18s ease, transform .2s cubic-bezier(.2, .9, .3, 1.25);
+    }
+    .site-nav a::after {
+        content: "";
+        position: absolute;
+        inset-inline: 12px;
+        bottom: 5px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #3b74f2, #7c5cf0);
+        transform: scaleX(0);
+        transform-origin: center;
+        transition: transform .24s cubic-bezier(.2, .9, .3, 1.3);
+    }
+    .site-nav a:hover::after,
+    .site-nav a:focus-visible::after,
+    .site-nav a.is-active::after { transform: scaleX(1); }
+
+    .sidebar-links a,
+    .sidebar-links .sidebar-btn,
+    .sidebar-toggle,
+    .site-menu-button {
+        transition: background-color .18s ease, color .18s ease, transform .2s cubic-bezier(.2, .9, .3, 1.25);
+    }
+    .sidebar-links a:hover,
+    .sidebar-links .sidebar-btn:hover { transform: translateX(2px); }
+    .sidebar-links a.is-active { box-shadow: inset 0 1px 0 var(--gl-sheen), var(--gl-glow); }
+
+    /* The drawer springs open, and the info notes pop. */
+    .course-sidebar { transition: transform .28s cubic-bezier(.2, .9, .3, 1.12), visibility 0s linear .28s; }
+    .course-sidebar.is-open { transition: transform .28s cubic-bezier(.2, .9, .3, 1.12), visibility 0s; }
+    .pme-infn { animation: gl-pop .28s cubic-bezier(.2, .9, .3, 1.25) both; }
+    .pme-inf { transition: background-color .16s ease, color .16s ease, transform .18s cubic-bezier(.2, .9, .3, 1.3); }
+    .pme-inf:hover { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero,
+    :is(.course-groups .course-card, .toefl-section-card, .toefl-reading-task-card, .ielts-lesson-card,
+        .ielts-skill-card, .lx-card, .part-card, .component-card, .session-card, .est-component-card,
+        .ep-unit, .ep-card, .pme-infn) {
+        animation: none !important;
+    }
+    :is(.start-button, .acc-btn, .secondary-button, .ielts-track-btn, .ielts-jump, .pwa-install,
+        .course-groups .course-card, .toefl-section-card, .toefl-reading-task-card, .ielts-lesson-card,
+        .ielts-skill-card, .lx-card, .part-card, .component-card, .session-card, .est-component-card,
+        .ep-card, .about-panel, .ielts-card, .site-nav a, .site-nav a::after, .course-sidebar) {
+        transition: none !important;
+    }
+}
+
+/* ---------- 7. Splash ---------- */
+
+html #site-splash {
+    background:
+        radial-gradient(900px 520px at 8% -6%, var(--gl-flare-1), transparent 62%),
+        radial-gradient(760px 480px at 100% 0%, var(--gl-flare-2), transparent 60%),
+        radial-gradient(760px 520px at 90% 104%, var(--gl-flare-3), transparent 58%),
+        var(--b1);
+}
+html #site-splash .splash-logo {
+    border-radius: 22px;
+    box-shadow: 0 14px 34px rgb(84 83 236 / .34), 0 0 0 1px rgb(255 255 255 / .28) inset;
+}
+
+/* ---------- 8. Small screens: lighter blur, same look ---------- */
+
+@media (max-width: 719px) {
+    :root { --gl-blur: 10px; }
+    /* iOS ignores fixed backgrounds (and stutters on them), so the wash scrolls. */
+    html { background-attachment: scroll; }
+    .hero,
+    .site-header,
+    .site-footer,
+    .course-sidebar,
+    .acc-card,
+    .pme-infn,
+    .toefl-reading-practice-panel,
+    .ielts-track,
+    .lx-hero,
+    .ep-side { box-shadow: 0 12px 28px light-dark(rgb(32 46 98 / .10), rgb(0 0 0 / .44)), inset 0 1px 0 var(--gl-sheen); }
+}
+}
