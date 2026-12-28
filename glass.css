@@ -211,6 +211,18 @@ body.acc { background: transparent; }
 
 .sidebar-backdrop { background: light-dark(rgb(24 30 64 / .38), rgb(6 8 20 / .6)); }
 
+/* The theme row at the bottom of the sidebar frosts with the sidebar itself
+   instead of sitting on its own solid slab (which left a bare strip beneath). */
+.course-sidebar .sidebar-theme {
+    background: transparent;
+    border-top-color: var(--gl-rim);
+    -webkit-backdrop-filter: blur(12px) saturate(1.1);
+    backdrop-filter: blur(12px) saturate(1.1);
+}
+.course-sidebar .sidebar-theme .pme-theme-cycle:hover {
+    background: light-dark(rgb(37 99 235 / .12), rgb(255 255 255 / .08));
+}
+
 .sidebar-who,
 .sidebar-links a.is-active {
     background: light-dark(rgb(37 99 235 / .12), rgb(255 255 255 / .07));
