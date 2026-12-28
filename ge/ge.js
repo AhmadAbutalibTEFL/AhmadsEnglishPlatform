@@ -9,7 +9,7 @@
 
   var KEY = "pme-ge-progress-v1";
   var AUDIO_SESSIONS = { 1:1, 2:1, 3:1, 4:1, 6:1, 7:1, 8:1, 9:1, 10:1 };
-  var audioUrls = {};
+  var audioUrls = { 1: "ge/audio/s1.mp3" };   // session 1 is the free showcase: in the repo, open to everyone
   var state = { view: "map", session: 1, step: 0 };
   var access = { state: "checking" };
   var quizRuns = {};
@@ -55,17 +55,19 @@
      local testing. */
   async function loadAudio() {
     if (window.GE_AUDIO_BASE) {
+      audioUrls = {};
       Object.keys(AUDIO_SESSIONS).forEach(function (n) {
         audioUrls[n] = window.GE_AUDIO_BASE + "s" + n + ".mp3";
       });
       return;
     }
     var A = window.PMEAccess;
-    if (!A || access.state !== "open") return;
+    if (!A || access.state !== "open") { audioUrls[1] = "ge/audio/s1.mp3"; return; }
     var names = Object.keys(AUDIO_SESSIONS).map(function (n) { return "level1/s" + n + ".mp3"; });
     try {
       var r = await A.sb.storage.from("ge-content").createSignedUrls(names, 6 * 3600);
       if (r.error) return;
+      audioUrls[1] = "ge/audio/s1.mp3";
       (r.data || []).forEach(function (x) {
         var m = /level1\/s(\d+)\.mp3/.exec(x.path || "");
         if (m && x.signedUrl) audioUrls[m[1]] = x.signedUrl;
