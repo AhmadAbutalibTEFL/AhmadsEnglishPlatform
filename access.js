@@ -5,7 +5,7 @@
   "use strict";
   var SB_URL = "https://crtxvqamgksiigfpmxvg.supabase.co";
   var SB_KEY = "sb_publishable_yzbx9HqvX-fodzJYbVZLnQ_sx8MS_lf";
-  var COURSES = { ielts: "IELTS", toefl: "TOEFL", est: "EST" };
+  var COURSES = { ielts: "IELTS", toefl: "TOEFL", est: "EST", general: "General English" };
   var sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, detectSessionInUrl: true } });
 
   function $(id) { return document.getElementById(id); }
