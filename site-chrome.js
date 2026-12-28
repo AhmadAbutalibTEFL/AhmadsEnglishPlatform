@@ -101,7 +101,8 @@
         key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2"/><path d="m17 6 3 3"/><path d="m14 9 2 2"/>',
         logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
         login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
-        shield: '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>'
+        shield: '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>',
+        book: '<path d="M4 19.5V6a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M6 17h13"/>'
     };
 
     function icon(name) {
@@ -120,6 +121,7 @@
         if (id === "welcome-screen") return "home";
         if (id === "ielts-screen") return "ielts";
         if (id.indexOf("toefl-") === 0) return "toefl";
+        if (id.indexOf("ge-") === 0) return "general-english";
         if (id.indexOf("est-") === 0 || id === "learn-screen" || id === "strategy-screen" ||
             id === "practice-screen" || id === "results-screen") return "est";   // Parts of Speech lives in EST session 2
         return "";
@@ -148,6 +150,7 @@
               navLink('href="#/ielts" data-side-action="ielts"', "IELTS", "headphones") +
               navLink('href="#/toefl" data-side-action="toefl"', "TOEFL", "globe") +
               navLink('href="#/est" data-side-action="est"', "EST", "file") +
+              navLink('href="#/general-english" data-side-action="general-english"', "General English", "book") +
               '<div class="sidebar-divider"></div>' +
               navLink('href="#about" data-site-nav="about"', "About Me", "user") +
               navLink('href="#contact" data-site-nav="contact"', "Contact", "mail") +
@@ -264,6 +267,9 @@
             } else if (action === "est") {
                 event.preventDefault();
                 if (typeof window.showESTCourse === "function") window.showESTCourse();
+            } else if (action === "general-english") {
+                event.preventDefault();
+                if (typeof window.showGeneralEnglish === "function") window.showGeneralEnglish();
             }
         });
 

@@ -1,0 +1,251 @@
+/* =========================================================
+   GENERAL ENGLISH section. Scoped to #ge-screen so it cannot
+   touch any other screen. Colours come from the site tokens
+   (theme.css), so light and dark work without extra rules.
+   ========================================================= */
+
+#ge-screen {
+  text-align: left;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--t19);
+  font-size: 15px;
+  line-height: 1.55;
+}
+#ge-screen * { box-sizing: border-box; }
+#ge-screen .ge-wrap { max-width: 720px; margin: 0 auto; padding: 0 12px 80px; }
+
+/* top bar */
+#ge-screen .ge-top { display: flex; align-items: center; gap: 10px; padding: 10px 0 6px; }
+#ge-screen .ge-ic {
+  width: 36px; height: 36px; flex: 0 0 36px; border: 0; border-radius: 50%;
+  background: var(--b2); color: var(--t23); box-shadow: 0 1px 3px rgba(20,30,60,.10);
+  font-size: 18px; line-height: 1; cursor: pointer;
+}
+#ge-screen .ge-ic:hover { background: var(--b22); }
+#ge-screen .ge-tt { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+#ge-screen .ge-tt b { font-size: 16px; }
+#ge-screen .ge-tt small { font-size: 12px; color: var(--t24); }
+
+/* hero */
+#ge-screen .ge-hero {
+  margin: 6px 0 14px; padding: 18px 18px 16px; border-radius: 18px;
+  background: linear-gradient(135deg, var(--b20), var(--b21));
+  box-shadow: 0 1px 2px rgba(20,30,60,.05);
+}
+#ge-screen .ge-kicker {
+  margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--t21);
+}
+#ge-screen .ge-hero h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; color: var(--t19); }
+#ge-screen .ge-lead { margin: 0 0 10px; font-size: 14.5px; color: var(--t20); }
+#ge-screen .ge-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+#ge-screen .ge-facts span {
+  font-size: 12.5px; color: var(--t26); background: var(--b2);
+  border-radius: 999px; padding: 4px 10px;
+}
+#ge-screen .ge-facts b { color: var(--t19); }
+
+/* band ladder */
+#ge-screen .ge-ladder { display: flex; flex-direction: column; gap: 6px; margin: 0 0 18px; }
+#ge-screen .ge-band {
+  display: grid; grid-template-columns: 46px 88px 1fr; align-items: center; gap: 8px;
+  padding: 9px 12px; border-radius: 12px; background: var(--b2);
+  box-shadow: 0 1px 2px rgba(20,30,60,.05); font-size: 13px;
+}
+#ge-screen .ge-band b { font-size: 14px; color: var(--t19); }
+#ge-screen .ge-band-lv { color: var(--t24); font-size: 12.5px; }
+#ge-screen .ge-band-note { color: var(--t20); font-size: 13px; }
+#ge-screen .ge-band.is-now { outline: 2px solid var(--l2); outline-offset: -2px; }
+
+/* headings */
+#ge-screen .ge-h3 { margin: 18px 0 8px; font-size: 16px; color: var(--t19); }
+#ge-screen .ge-note { margin: 8px 0 0; font-size: 12.5px; color: var(--t24); }
+
+/* level cards */
+#ge-screen .ge-levels { display: flex; flex-direction: column; gap: 8px; }
+#ge-screen .ge-level {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 14px; border: 0; border-radius: 14px; background: var(--b2);
+  box-shadow: 0 1px 2px rgba(20,30,60,.06); cursor: default; font-family: inherit;
+}
+#ge-screen .ge-level.is-open { cursor: pointer; }
+#ge-screen .ge-level.is-open:hover { box-shadow: 0 4px 14px rgba(20,30,60,.10); transform: translateY(-1px); }
+#ge-screen .ge-level-n {
+  flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--b24); color: var(--t24);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+}
+#ge-screen .ge-level.is-open .ge-level-n { background: var(--l2); color: #fff; }
+#ge-screen .ge-level-body { display: flex; flex-direction: column; min-width: 0; }
+#ge-screen .ge-level-body b { font-size: 14.5px; color: var(--t19); }
+#ge-screen .ge-level-body small { font-size: 12.5px; color: var(--t24); }
+#ge-screen .ge-level-tag { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--t24); text-transform: uppercase; letter-spacing: .04em; }
+#ge-screen .ge-level.is-open .ge-level-tag { color: var(--t21); }
+
+/* progress */
+#ge-screen .ge-progress { margin: 4px 0 10px; }
+#ge-screen .ge-bar { height: 8px; border-radius: 999px; background: var(--b24); overflow: hidden; }
+#ge-screen .ge-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #6ea0ff); transition: width .35s ease; }
+#ge-screen .ge-chips { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+#ge-screen .ge-chip {
+  width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--b24); color: var(--t24);
+  font: 700 11.5px inherit; font-family: inherit; cursor: pointer;
+}
+#ge-screen .ge-chip.on { background: var(--l2); color: #fff; transform: scale(1.08); }
+
+/* lock card */
+#ge-screen .ge-lock {
+  margin: 0 0 12px; padding: 14px 16px; border-radius: 14px;
+  background: var(--b4); border: 1px solid var(--l3);
+}
+#ge-screen .ge-lock b { font-size: 14px; color: var(--t19); }
+#ge-screen .ge-lock p { margin: 4px 0 10px; font-size: 13px; color: var(--t20); }
+
+/* session cards */
+#ge-screen .ge-sessions { display: flex; flex-direction: column; gap: 8px; }
+#ge-screen .ge-session {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 14px; border: 0; border-radius: 14px; background: var(--b2);
+  box-shadow: 0 1px 2px rgba(20,30,60,.06); font-family: inherit; cursor: pointer;
+}
+#ge-screen .ge-session:hover { box-shadow: 0 4px 14px rgba(20,30,60,.10); }
+#ge-screen .ge-session.is-locked { opacity: .62; cursor: default; }
+#ge-screen .ge-session.is-exam { background: linear-gradient(135deg, var(--b4), var(--b2)); }
+#ge-screen .ge-session-n {
+  flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--b20); color: var(--t21);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+}
+#ge-screen .ge-session-body { display: flex; flex-direction: column; min-width: 0; }
+#ge-screen .ge-session-body b { font-size: 14.5px; color: var(--t19); }
+#ge-screen .ge-session-body small { font-size: 12.5px; color: var(--t24); }
+#ge-screen .ge-session-body em { font-style: normal; font-size: 11.5px; color: var(--t27); margin-top: 2px; }
+#ge-screen .ge-session-tag { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--t21); white-space: nowrap; }
+#ge-screen .ge-session.is-locked .ge-session-tag { color: var(--t24); }
+
+/* step card */
+#ge-screen .ge-step { margin: 4px 0 14px; }
+#ge-screen .ge-card {
+  padding: 18px 18px 20px; border-radius: 18px; background: var(--b2);
+  box-shadow: 0 1px 2px rgba(20,30,60,.06), 0 8px 24px rgba(20,30,60,.05);
+  animation: ge-in .22s ease both;
+}
+@keyframes ge-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#ge-screen .ge-step-head h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.3; color: var(--t19); }
+#ge-screen .ge-card h4 { margin: 16px 0 6px; font-size: 13.5px; color: var(--t19); }
+#ge-screen .ge-card p { margin: 0 0 10px; }
+#ge-screen .ge-p { color: var(--t20); }
+
+/* warm-up Q&A */
+#ge-screen .ge-qa { display: flex; flex-direction: column; gap: 8px; }
+#ge-screen .ge-qa-row { padding: 10px 12px; border-radius: 12px; background: var(--b28); }
+#ge-screen .ge-qa-row b { display: block; font-size: 14px; color: var(--t19); }
+#ge-screen .ge-qa-row span { font-size: 13px; color: var(--t24); }
+
+/* vocab */
+#ge-screen .ge-group { margin: 0 0 6px; }
+#ge-screen .ge-words { margin: 0; padding-left: 18px; }
+#ge-screen .ge-words li { margin: 2px 0; font-size: 14px; color: var(--t20); }
+
+/* tips */
+#ge-screen .ge-tip {
+  margin: 12px 0 0; padding: 10px 12px; border-radius: 12px;
+  background: var(--b17); color: var(--t8); font-size: 13px;
+}
+
+/* tables */
+#ge-screen .ge-table-wrap { overflow-x: auto; margin: 10px 0; }
+#ge-screen .ge-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+#ge-screen .ge-table th, #ge-screen .ge-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--l3); vertical-align: top; }
+#ge-screen .ge-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--t24); background: var(--b28); }
+#ge-screen .ge-table td { color: var(--t20); }
+
+/* examples */
+#ge-screen .ge-examples { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--l2); background: var(--b4); border-radius: 0 10px 10px 0; }
+#ge-screen .ge-examples p { margin: 2px 0; font-size: 14px; color: var(--t20); }
+
+/* quick check */
+#ge-screen .ge-quick { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--l3); }
+#ge-screen .ge-quick-row { margin-bottom: 10px; }
+#ge-screen .ge-quick-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+#ge-screen .ge-pill {
+  border: 1px solid var(--l3); background: var(--b2); color: var(--t20);
+  border-radius: 999px; padding: 6px 12px; font: 600 13px inherit; font-family: inherit; cursor: pointer;
+}
+#ge-screen .ge-pill:hover { border-color: var(--l2); }
+#ge-screen .ge-pill.is-ok { background: var(--b14); border-color: var(--l9); color: var(--t15); }
+#ge-screen .ge-pill.is-no { background: var(--b15); border-color: var(--l10); color: var(--t16); }
+
+/* pronunciation */
+#ge-screen .ge-pron { padding: 10px 0; border-bottom: 1px solid var(--l3); }
+#ge-screen .ge-pron b { font-size: 15px; color: var(--t21); }
+#ge-screen .ge-pron-words { display: block; font-size: 14px; color: var(--t19); margin: 2px 0 4px; }
+#ge-screen .ge-pron p { margin: 0; font-size: 13px; color: var(--t24); }
+#ge-screen .ge-drill { margin-top: 12px; }
+#ge-screen .ge-drill p { font-size: 14px; color: var(--t20); margin: 2px 0; }
+
+/* listening */
+#ge-screen .ge-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+#ge-screen .ge-script { margin: 8px 0 12px; padding: 12px; border-radius: 12px; background: var(--b28); }
+#ge-screen .ge-script p { margin: 4px 0; font-size: 13.5px; color: var(--t20); }
+#ge-screen .ge-script b { color: var(--t19); }
+
+/* reading */
+#ge-screen .ge-reading { margin: 4px 0 12px; }
+#ge-screen .ge-reading p { font-size: 14.5px; color: var(--t20); line-height: 1.65; }
+
+/* quiz */
+#ge-screen .ge-quiz { margin-top: 8px; }
+#ge-screen .ge-q { padding: 12px 0; border-bottom: 1px solid var(--l3); }
+#ge-screen .ge-q:last-of-type { border-bottom: 0; }
+#ge-screen .ge-q-text { font-size: 14.5px; color: var(--t19); margin-bottom: 8px; }
+#ge-screen .ge-opts { display: flex; flex-direction: column; gap: 6px; }
+#ge-screen .ge-opt {
+  text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--l3);
+  background: var(--b2); color: var(--t20); font: 500 14px inherit; font-family: inherit; cursor: pointer;
+}
+#ge-screen .ge-opt:hover { border-color: var(--l2); }
+#ge-screen .ge-opt.is-ok { background: var(--b14); border-color: var(--l9); color: var(--t15); }
+#ge-screen .ge-opt.is-no { background: var(--b15); border-color: var(--l10); color: var(--t16); }
+#ge-screen .ge-why { margin: 8px 0 0; font-size: 13px; color: var(--t24); }
+#ge-screen .ge-score { margin: 12px 0 0; font-weight: 700; font-size: 13.5px; color: var(--t21); }
+
+/* task */
+#ge-screen .ge-check { margin: 8px 0 12px; padding-left: 20px; }
+#ge-screen .ge-check li { margin: 4px 0; font-size: 14px; color: var(--t20); }
+#ge-screen .ge-model { margin: 10px 0; padding: 12px; border-radius: 12px; background: var(--b28); }
+#ge-screen .ge-model b { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--t24); }
+#ge-screen .ge-model p { margin: 6px 0 8px; font-size: 14px; color: var(--t20); }
+
+/* rubric */
+#ge-screen .ge-rubric { display: flex; flex-direction: column; gap: 6px; }
+#ge-screen .ge-rubric-row { padding: 10px 12px; border-radius: 12px; background: var(--b28); }
+#ge-screen .ge-rubric-row b { display: block; font-size: 13.5px; color: var(--t19); }
+#ge-screen .ge-rubric-row span { font-size: 13px; color: var(--t24); }
+
+/* buttons */
+#ge-screen .ge-btn {
+  display: inline-block; border: 0; border-radius: 999px; padding: 10px 18px;
+  background: var(--b24); color: var(--t23); font: 700 14px inherit; font-family: inherit;
+  cursor: pointer; text-decoration: none;
+}
+#ge-screen .ge-btn:hover { background: var(--b22); }
+#ge-screen .ge-btn.ge-primary { background: var(--l2); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,.28); }
+#ge-screen .ge-btn.ge-primary:hover { background: var(--t4); }
+#ge-screen .ge-btn.ge-ghost { background: transparent; color: var(--t21); }
+#ge-screen .ge-btn.ge-small { padding: 7px 14px; font-size: 13px; }
+#ge-screen .ge-nav { display: flex; justify-content: space-between; gap: 10px; }
+#ge-screen .ge-nav .ge-btn:disabled { opacity: .4; cursor: default; }
+
+@media (min-width: 720px) {
+  #ge-screen .ge-wrap { padding: 0 20px 90px; }
+  #ge-screen .ge-hero { padding: 22px 24px 20px; }
+  #ge-screen .ge-hero h2 { font-size: 26px; }
+  #ge-screen .ge-card { padding: 22px 24px 24px; }
+  #ge-screen .ge-band { grid-template-columns: 50px 100px 1fr; }
+}
+
+/* listening track player */
+#ge-screen .ge-audio {
+  display: block; width: 100%; max-width: 460px; margin: 4px 0 10px;
+  border-radius: 999px; background: var(--b24);
+}

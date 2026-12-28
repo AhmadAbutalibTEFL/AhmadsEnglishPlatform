@@ -38,8 +38,8 @@ const courses = [
         id: "general-english",
         title: "General English",
         mark: "GE",
-        description: "Build practical English skills for communication and everyday use.",
-        available: false
+        description: "A full general English course from A1 to B2, with 10 sessions per level.",
+        status: "available"
     },
     {
         id: "young-learners",
@@ -174,6 +174,8 @@ function createCourseCard(course) {
             showTOEFLCourse();
         } else if (course.id === "ielts" && typeof window.showIELTS === "function") {
             window.showIELTS();
+        } else if (course.id === "general-english" && typeof window.showGeneralEnglish === "function") {
+            window.showGeneralEnglish();
         } else {
             showComingSoon(course.title);
         }
