@@ -297,6 +297,9 @@ html { scroll-padding-top: 64px; }
 
 .course-groups .course-card .start-button { border:0; }
 
+/* Tapping a planned course shows this in the card, not a browser dialog. */
+.course-soon-note { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color:var(--sc-muted); }
+
 /* Planned courses: keep the same (alert-style) entry point, but visually quiet. */
 .course-groups .course-card-coming-soon .secondary-button {
     border-width:1px;

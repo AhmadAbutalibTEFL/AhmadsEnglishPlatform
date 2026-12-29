@@ -92,6 +92,7 @@
     /* ---------- state ---------- */
 
     var state = { view: "", track: loadTrack(), quiz: false, quizSubmitted: false, answers: {}, lessonId: null, lessonSkill: "listening", lessonChecked: false, lessonAnswer: null, practiceId: null, practiceAnswers: {}, practiceSubmitted: false, taskId: null, checks: {}, mockStep: 0 };
+    var quizError = ""; // early-submit message, shown in the page instead of a browser dialog
     var root = null;
 
     function validTrack(t) { return typeof t === "string" && Object.prototype.hasOwnProperty.call(TRACKS, t); }
@@ -352,6 +353,7 @@
             html += '</fieldset>';
         });
         html += '</form>';
+        if (!state.quizSubmitted && quizError) html += '<p class="ielts-quiz-msg" role="alert" tabindex="-1">' + esc(quizError) + '</p>';
         if (!state.quizSubmitted) html += '<button type="button" class="start-button" data-ielts-quiz-submit>Submit answers</button>';
         else html += '<button type="button" class="start-button" data-ielts-quiz-retry>Try again</button>';
         html += backRow('<button type="button" class="secondary-button" data-ielts-quiz-back>← Back to Listening</button>');
@@ -1333,7 +1335,7 @@
         } else if (el.hasAttribute("data-ielts-lesson-retry")) {
             state.lessonChecked = false; state.lessonAnswer = null; render();
         } else if (el.hasAttribute("data-ielts-quiz-start")) {
-            window.showIELTS(state.view, state.track, { type: "quiz" });
+            quizError = ""; window.showIELTS(state.view, state.track, { type: "quiz" });
         } else if (el.hasAttribute("data-ielts-sample-quiz")) {
             window.showIELTS("listening", state.track, { type: "quiz" });
         } else if (el.hasAttribute("data-ielts-quiz-back")) {
@@ -1342,12 +1344,19 @@
             var missing = LISTENING_QUIZ.some(function (q) {
                 var a = state.answers[q.id]; return q.type === "single" ? typeof a !== "string" : !Array.isArray(a) || a.length !== 2;
             });
-            if (missing) { window.alert("Please answer every question. Select exactly two options for Questions 11–12."); return; }
+            if (missing) {
+                quizError = "Please answer every question. Select exactly two options for Questions 11–12.";
+                render();
+                var msgEl = root.querySelector(".ielts-quiz-msg");
+                if (msgEl) { if (msgEl.scrollIntoView) msgEl.scrollIntoView({ behavior: "smooth", block: "center" }); if (msgEl.focus) msgEl.focus(); }
+                return;
+            }
+            quizError = "";
             state.quizSubmitted = true;
             if (ns.progress) ns.progress.record("listening-quiz", Math.round(scoreQuiz() / 12 * 100));
             render();
         } else if (el.hasAttribute("data-ielts-quiz-retry")) {
-            state.quizSubmitted = false; state.answers = {}; render();
+            quizError = ""; state.quizSubmitted = false; state.answers = {}; render();
         } else if (el.hasAttribute("data-ielts-timer")) {
             if (timerHandle) { stopTimer(); var dd = root.querySelector("[data-ielts-timer-display]"); if (dd) dd.textContent = ""; el.textContent = "\u23f1 Start " + el.getAttribute("data-ielts-timer") + "-minute timer"; }
             else {
@@ -1472,6 +1481,11 @@
                 if (!input.checked) vals = vals.filter(function (v) { return v !== input.value; });
                 state.answers[id] = vals;
             } else state.answers[id] = input.value;
+            if (quizError) { // the student fixed the gap: drop the message without re-rendering
+                quizError = "";
+                var oldMsg = root.querySelector(".ielts-quiz-msg");
+                if (oldMsg && oldMsg.parentNode) oldMsg.parentNode.removeChild(oldMsg);
+            }
         });
     }
 
