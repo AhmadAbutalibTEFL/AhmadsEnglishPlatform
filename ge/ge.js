@@ -1,17 +1,19 @@
 /* =========================================================
-   GENERAL ENGLISH: Level 1 classroom
-   Opens only in Ahmed's own (admin) account. Each unit points at
-   his session folder in his Mega course archive: the student's book
-   pages, the workbook pages and the original class audio. No
-   publisher file is stored on the site or in this repo; the folder
-   link itself is served from private storage to the admin only.
+   GENERAL ENGLISH: teacher classroom
+   Opens only in Ahmed's own (admin) account. Every level reads
+   straight from his Mega course folder: the student's book PDF,
+   the workbook PDF and the class audio, decrypted in his browser.
+   Nothing from the books is stored on the site or in this repo.
    ========================================================= */
 (function () {
   "use strict";
 
-  var state = { view: "map", unit: 1, lesson: 0, page: 0 };
+  var state = { view: "map", level: 1, session: 0, page: 1, zoom: 100, present: false };
   var access = { state: "checking" };
   var links = { mega: null, loaded: false };
+  var levelData = { loading: false, error: null, sessions: null, level: null };
+  var sessionData = { loading: false, error: null, doc: null, pageCount: 0, audio: [], wb: null, node: null };
+  var presentEl = null;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -24,6 +26,15 @@
     if (cls) e.className = cls;
     if (html != null) e.innerHTML = html;
     return e;
+  }
+  function levelByN(n) {
+    var L = (window.GE && window.GE.levels) || [];
+    for (var i = 0; i < L.length; i++) if (L[i].n === n) return L[i];
+    return null;
+  }
+  function levelLabel(n) {
+    var l = levelByN(n);
+    return l ? l.title + " · " + l.band : "Level " + n;
   }
 
   function localPreview() {
@@ -59,10 +70,6 @@
     } catch (e) {}
   }
 
-  function folderPath(u) {
-    return "A1- Levels 1,2&3  ›  1  ›  Sessions  ›  " + u.folder;
-  }
-
   function topBar(title, sub, backFn) {
     var bar = el("div", "ge-top");
     var back = el("button", "ge-ic", "&larr;");
@@ -81,24 +88,24 @@
     if (presentEl && presentEl.parentNode) presentEl.parentNode.removeChild(presentEl);
     presentEl = null;
     wrap.innerHTML = "";
-    if (state.view === "lesson") return renderLesson(wrap);
-    if (state.view === "unit") return renderUnit(wrap);
+    if (state.view === "session") return renderSession(wrap);
     if (state.view === "level") return renderLevel(wrap);
     return renderMap(wrap);
   }
 
+  /* ---------------- map ---------------- */
   function renderMap(wrap) {
     var G = window.GE, c = G.course;
-    wrap.appendChild(topBar("General English", "Level 1 · " + c.band, function () {
+    wrap.appendChild(topBar("General English", "Every level in your own course folder", function () {
       if (typeof window.showCourseHub === "function") window.showCourseHub();
     }));
 
     var hero = el("div", "ge-hero");
     hero.innerHTML =
       '<p class="ge-kicker">General English · teacher view</p>' +
-      '<h2>Level 1, straight from your own course folder</h2>' +
-      '<p class="ge-lead">Four units, ten sessions, exactly as your Level 1 plan runs them: the student\'s book pages, the workbook pages and the original class audio, opened from your own Mega archive. Nothing from the books is stored on the site.</p>' +
-      '<div class="ge-facts"><span><b>' + c.hours + 'h</b> per level</span><span><b>4</b> units</span><span><b>2</b> evaluations</span></div>';
+      '<h2>Your books, straight from your own folder</h2>' +
+      '<p class="ge-lead">Each level opens the student\'s book pages, the workbook pages and the original class audio from your Mega archive. Nothing from the books is stored on the site, and students never see any of it.</p>' +
+      '<div class="ge-facts"><span><b>9</b> levels ready</span><span><b>0</b> files stored</span><span><b>1</b> folder</span></div>';
     wrap.appendChild(hero);
 
     var ladder = el("div", "ge-ladder");
@@ -112,23 +119,59 @@
     wrap.appendChild(el("h3", "ge-h3", "Levels"));
     var list = el("div", "ge-levels");
     G.levels.forEach(function (lv) {
-      var open = lv.n === 1;
+      var open = lv.status === "open";
       var card = el("button", "ge-level" + (open ? " is-open" : ""));
       card.type = "button";
       card.innerHTML =
         '<span class="ge-level-n">' + lv.n + '</span>' +
-        '<span class="ge-level-body"><b>' + esc(lv.title) + ' · ' + esc(lv.band) + '</b><small>' + esc(lv.focus) + '</small></span>' +
-        '<span class="ge-level-tag">' + (open ? "Open" : lv.status === "next" ? "Next" : "Planned") + '</span>';
-      card.onclick = function () { if (open) { state.view = "level"; render(); } };
+        '<span class="ge-level-body"><b>' + esc(lv.title) + ' · ' + esc(lv.band) + '</b><small>' + esc(lv.focus || "") + '</small></span>' +
+        '<span class="ge-level-tag">' + (open ? "Open" : "No material yet") + '</span>';
+      card.onclick = function () {
+        if (!open) return;
+        state.view = "level"; state.level = lv.n; state.session = 0; state.page = 1;
+        levelData = { loading: false, error: null, sessions: null, level: lv.n };
+        render();
+      };
       list.appendChild(card);
     });
     wrap.appendChild(list);
     wrap.appendChild(el("p", "ge-note", "This view opens only in your own account. Students never see the book pages or the audio."));
   }
 
+  /* ---------------- level ---------------- */
+  function bandFolder(lv) {
+    var b = (window.GE.bands || []).filter(function (x) { return x.band === lv.band; })[0];
+    return b && b.folder ? b.folder : null;
+  }
+
+  async function loadSessions(lv) {
+    levelData.loading = true; levelData.error = null; render();
+    try {
+      if (!links.mega) { levelData.error = "Your course folder link isn't loaded. Reload the app and try again."; return; }
+      var folder = bandFolder(lv);
+      if (!folder) { levelData.error = "This level's folder isn't set up."; return; }
+      await window.GEMega.connect(links.mega);
+      var node = window.GEMega.resolve([folder, String(lv.n), "Sessions"]);
+      if (!node) { levelData.error = "Couldn't find Level " + lv.n + " in your folder."; return; }
+      var dirs = window.GEMega.list(node).filter(function (c) { return c.directory; });
+      function unitOf(name) {
+        var m = /U\.(\d+)/i.exec(name);
+        return m ? parseInt(m[1], 10) : 999;
+      }
+      dirs.sort(function (a, b) { return unitOf(a.name) - unitOf(b.name) || a.name.localeCompare(b.name); });
+      levelData.sessions = dirs.map(function (d) { return { name: d.name, node: d }; });
+      if (!levelData.sessions.length) levelData.error = "This level's folder has no sessions yet.";
+    } catch (e) {
+      levelData.error = "Mega didn't answer. Check your connection and try again.";
+    } finally {
+      levelData.loading = false;
+      if (state.view === "level") render();
+    }
+  }
+
   function renderLevel(wrap) {
-    var G = window.GE;
-    wrap.appendChild(topBar("Level 1 · A1", G.course.hours + " hours · 10 sessions · 4 units", function () {
+    var lv = levelByN(state.level);
+    wrap.appendChild(topBar(levelLabel(state.level), "Sessions in your folder", function () {
       state.view = "map"; render();
     }));
 
@@ -143,154 +186,134 @@
       return;
     }
 
+    if (!levelData.sessions && !levelData.loading && !levelData.error && lv) loadSessions(lv);
+
+    if (levelData.loading) {
+      wrap.appendChild(el("div", "ge-card ge-wait", "<b>Opening your folder…</b><p>Reading Level " + state.level + " from Mega. This takes a few seconds the first time.</p>"));
+      return;
+    }
+    if (levelData.error) {
+      var eb = el("div", "ge-card ge-wait");
+      eb.appendChild(el("b", null, "Couldn't open this level"));
+      eb.appendChild(el("p", null, esc(levelData.error)));
+      var rb = el("button", "ge-btn ge-small", "Try again");
+      rb.type = "button";
+      rb.onclick = function () { levelData.sessions = null; levelData.error = null; render(); };
+      eb.appendChild(rb);
+      wrap.appendChild(eb);
+      return;
+    }
+
     var list = el("div", "ge-sessions");
-    G.units.forEach(function (u) {
-      var card = el("button", "ge-session");
+    (levelData.sessions || []).forEach(function (s, i) {
+      var kids = window.GEMega.list(s.node);
+      var hasSB = kids.some(function (k) { return /^SB\.pdf$/i.test(k.name); });
+      var hasWB = kids.some(function (k) { return /^WB\.pdf$/i.test(k.name); });
+      var audio = kids.filter(function (k) { return k.directory && /audio/i.test(k.name); })
+        .reduce(function (n, d) { return n + window.GEMega.list(d).filter(function (f) { return /\.mp3$/i.test(f.name); }).length; }, 0);
+      var card = el("button", "ge-session" + (hasSB ? "" : " is-quiet"));
       card.type = "button";
       card.innerHTML =
-        '<span class="ge-session-n">' + u.unit.replace("U.", "") + '</span>' +
-        '<span class="ge-session-body"><b>' + esc(u.unit) + ' · ' + esc(u.title) + '</b>' +
-        '<small>' + esc(u.sessions) + ' · ' + esc(u.days) + '</small>' +
-        '<em>' + u.sbCount + ' class tracks · workbook ' + u.wbCount + '</em></span>' +
-        '<span class="ge-session-tag">Open</span>';
-      card.onclick = function () { state.view = "unit"; state.unit = u.n; state.page = 0; assets = {}; render(); };
-      list.appendChild(card);
-    });
-    G.exams.forEach(function (x) {
-      var card = el("div", "ge-session is-exam");
-      card.innerHTML =
-        '<span class="ge-session-n">' + x.n + '</span>' +
-        '<span class="ge-session-body"><b>' + esc(x.title) + '</b><small>' + esc(x.days) + '</small><em>' + esc(x.note) + '</em></span>' +
-        '<span class="ge-session-tag">Plan</span>';
+        '<span class="ge-session-n">' + (i + 1) + '</span>' +
+        '<span class="ge-session-body"><b>' + esc(s.name) + '</b>' +
+        '<small>' + (hasSB ? "Book pages" : "No book PDF") + (hasWB ? " · workbook" : "") + (audio ? " · " + audio + " tracks" : "") + '</small></span>' +
+        '<span class="ge-session-tag">' + (hasSB ? "Open" : "Files only") + '</span>';
+      card.onclick = function () {
+        state.view = "session"; state.session = i; state.page = 1;
+        sessionData = { loading: false, error: null, doc: null, pageCount: 0, audio: [], wb: null, node: s.node };
+        render();
+      };
       list.appendChild(card);
     });
     wrap.appendChild(list);
+    wrap.appendChild(el("p", "ge-note", "Files are read from your Mega folder when you open them. Nothing is copied to the site."));
   }
 
-  /* ---------------- unit ---------------- */
-  var assets = {};        // path -> url, for the unit on screen
-
-  async function loadUnitAssets(u) {
-    if (window.GE_ASSET_BASE) return;
-    var A = window.PMEAccess;
-    if (!A) return;
-    var paths = [];
-    u.pagesPerLesson.forEach(function (_, i) { paths.push("level1/" + u.lessonsDir + "/homework/hw-" + (i + 1) + ".pdf"); });
-    var total = u.pagesPerLesson.reduce(function (a, b) { return a + b; }, 0);
-    for (var p = 1; p <= total; p++) paths.push("level1/" + u.lessonsDir + "/pages/p-" + p + ".jpg");
-    u.tracks.forEach(function (t) { paths.push("level1/" + u.lessonsDir + "/audio/" + t.f); });
-    try {
-      var r = await A.sb.storage.from("ge-content").createSignedUrls(paths, 6 * 3600);
-      if (r.error) return;
-      (r.data || []).forEach(function (x) { if (x.signedUrl) assets[x.path] = x.signedUrl; });
-    } catch (e) {}
-  }
-
-  function assetUrl(path) {
-    if (window.GE_ASSET_BASE) return window.GE_ASSET_BASE + path;
-    return assets[path] || null;
-  }
-
-  function pageList(u, lessonIndex) {
-    var start = 0;
-    for (var i = 0; i < lessonIndex; i++) start += u.pagesPerLesson[i];
+  /* ---------------- session ---------------- */
+  function collectAudio(node) {
     var out = [];
-    for (var j = 0; j < u.pagesPerLesson[lessonIndex]; j++) out.push(start + j + 1);
-    return out;
+    window.GEMega.list(node).forEach(function (d) {
+      if (!d.directory) return;
+      if (!/audio/i.test(d.name)) return;
+      window.GEMega.list(d).filter(function (f) { return /\.mp3$/i.test(f.name); }).forEach(function (f) {
+        out.push({ name: f.name, node: f, wb: /wb/i.test(d.name) });
+      });
+    });
+    return out.sort(function (a, b) {
+      function num(s) { var m = /_(\d+)\.(\d+)\.mp3$/i.exec(s); return m ? parseInt(m[1], 10) * 1000 + parseInt(m[2], 10) : 0; }
+      return num(a.name) - num(b.name);
+    });
+  }
+  function trackLabel(name) {
+    var m = /_(\d+)\.(\d+)\.mp3$/i.exec(name);
+    return m ? m[1] + "." + m[2] : name.replace(/\.mp3$/i, "");
   }
 
-  function renderUnit(wrap) {
-    var G = window.GE;
-    var u = G.units.filter(function (x) { return x.n === state.unit; })[0];
-    if (!u || access.state !== "admin") { state.view = "level"; return render(); }
+  async function loadSession(node) {
+    sessionData.loading = true; sessionData.error = null; render();
+    try {
+      var sb = window.GEMega.findPdf(node, "SB.pdf");
+      var wb = window.GEMega.findPdf(node, "WB.pdf");
+      sessionData.wb = wb;
+      sessionData.audio = collectAudio(node);
+      if (!sb) {
+        sessionData.error = "This folder has no SB.pdf, so there are no book pages to show. " + (wb ? "The workbook PDF is here and can be downloaded." : "");
+        return;
+      }
+      sessionData.doc = await window.GEMega.pdfDoc(sb, node.name + ":sb");
+      sessionData.pageCount = sessionData.doc.numPages;
+      state.page = 1;
+    } catch (e) {
+      sessionData.error = "Couldn't read this session from Mega. Check your connection and try again.";
+    } finally {
+      sessionData.loading = false;
+      if (state.view === "session") render();
+    }
+  }
 
-    wrap.appendChild(topBar(u.unit + " · " + u.title, u.sessions + " · " + u.days, function () {
+  function renderSession(wrap) {
+    var s = (levelData.sessions || [])[state.session];
+    wrap.classList.add("ge-wide");
+    wrap.appendChild(topBar(s ? s.name : "Session", levelLabel(state.level), function () {
       state.view = "level"; render();
     }));
 
-    var head = el("div", "ge-card");
-    head.appendChild(el("p", "ge-kicker", "Lessons"));
-    u.lessons.forEach(function (l, i) {
-      var b = el("button", "ge-lesson-btn");
-      b.type = "button";
-      var pg = pageList(u, i);
-      b.innerHTML = '<b>' + esc(l.code) + ' · ' + esc(l.title) + '</b>' +
-        '<small>' + pg.length + ' pages · ' + esc(l.grammar) + '</small>';
-      b.onclick = function () { state.view = "lesson"; state.lesson = i; state.page = 0; assets = {}; render(); };
-      head.appendChild(b);
-    });
-    wrap.appendChild(head);
+    if (!sessionData.doc && !sessionData.loading && !sessionData.error && s) loadSession(s.node);
 
-    if (links.mega) {
-      var box = el("div", "ge-card");
-      box.appendChild(el("p", "ge-kicker", "The whole unit"));
-      var a = el("a", "ge-btn", "Open " + esc(u.folder) + " in Mega");
-      a.href = links.mega; a.target = "_blank"; a.rel = "noopener";
-      box.appendChild(a);
-      box.appendChild(el("p", "ge-note", "SB.pdf, WB.pdf, " + u.sbCount + " class tracks and " + u.wbCount + " workbook tracks."));
-      wrap.appendChild(box);
+    if (sessionData.loading) {
+      wrap.appendChild(el("div", "ge-card ge-wait", "<b>Opening the book…</b><p>Fetching the pages from your Mega folder. The first page takes a few seconds; after that, turning pages is instant.</p>"));
+      return;
     }
-    wrap.appendChild(el("p", "ge-note", "Only your account can open this. Nothing here is copied to the site or the public repo."));
-  }
+    if (sessionData.error) {
+      var eb = el("div", "ge-card ge-wait");
+      eb.appendChild(el("b", null, "Couldn't open this session"));
+      eb.appendChild(el("p", null, esc(sessionData.error)));
+      var rb = el("button", "ge-btn ge-small", "Try again");
+      rb.type = "button";
+      rb.onclick = function () { sessionData.error = null; render(); };
+      eb.appendChild(rb);
+      if (sessionData.wb) {
+        var wbd = el("button", "ge-btn ge-small", "Download the workbook PDF");
+        wbd.type = "button";
+        wbd.style.marginLeft = "8px";
+        wbd.onclick = function () { window.GEMega.downloadBlob(sessionData.wb, (s ? s.name : "workbook") + ".pdf"); };
+        eb.appendChild(wbd);
+      }
+      wrap.appendChild(eb);
+      return;
+    }
 
-  /* ---------------- lesson ---------------- */
-  var presentEl = null;
-
-  function lessonTracks(u, pages) {
-    var sb = u.tracks.filter(function (t) { return !t.wb; });
-    var here = sb.filter(function (t) { return t.p && pages.indexOf(t.p) > -1; });
-    var rest = sb.filter(function (t) { return !(t.p && pages.indexOf(t.p) > -1); });
-    if (!here.length) { here = sb; rest = []; }
-    return { here: here, rest: rest, wb: u.tracks.filter(function (t) { return t.wb; }) };
-  }
-
-  function loadError(stage, retry) {
-    stage.innerHTML = "";
-    var box = el("div", "ge-loaderr");
-    box.appendChild(el("b", null, "This page couldn't load."));
-    box.appendChild(el("p", null, "The file is in your storage but the browser didn't get it. Check your connection and try again."));
-    var b = el("button", "ge-btn ge-small", "Try again");
-    b.type = "button";
-    b.onclick = retry;
-    box.appendChild(b);
-    stage.appendChild(box);
-  }
-
-  function renderLesson(wrap) {
-    var G = window.GE;
-    var u = G.units.filter(function (x) { return x.n === state.unit; })[0];
-    if (!u || access.state !== "admin") { state.view = "level"; return render(); }
-    var li = state.lesson || 0;
-    var l = u.lessons[li];
-    var pages = pageList(u, li);
     var zoom = state.zoom || 100;
-
-    wrap.classList.add("ge-wide");
-    wrap.appendChild(topBar(l.code + " · " + l.title, u.unit + " · " + u.sessions, function () {
-      state.view = "unit"; render();
-    }));
-
-    if (!Object.keys(assets).length && !window.GE_ASSET_BASE) {
-      loadUnitAssets(u).then(function () { render(); });
-    }
-
-    var idx = Math.min(state.page || 0, pages.length - 1);
-    state.page = idx;
-    var tracks = lessonTracks(u, pages);
-    var pagePath = "level1/" + u.lessonsDir + "/pages/p-" + pages[idx] + ".jpg";
+    var cols = el("div", "ge-lesson");
+    var box = el("div", "ge-card ge-pager");
+    var tools = el("div", "ge-tools");
 
     function go(d) {
-      var n = idx + d;
-      if (n < 0 || n > pages.length - 1) return;
+      var n = state.page + d;
+      if (n < 1 || n > sessionData.pageCount) return;
       state.page = n; render();
     }
     function setZoom(v) { state.zoom = Math.min(400, Math.max(100, v)); render(); }
-
-    var cols = el("div", "ge-lesson");
-
-    /* ---- page column ---- */
-    var box = el("div", "ge-card ge-pager");
-    var tools = el("div", "ge-tools");
 
     var zout = el("button", "ge-ic2", "&minus;");
     zout.type = "button"; zout.title = "Smaller"; zout.disabled = zoom <= 100;
@@ -305,115 +328,120 @@
     var pres = el("button", "ge-btn ge-small ge-presentbtn", "Present");
     pres.type = "button"; pres.title = "Full screen";
     pres.onclick = function () { state.present = true; render(); };
-
     tools.appendChild(zout); tools.appendChild(zlabel); tools.appendChild(zin);
     tools.appendChild(fit); tools.appendChild(pres);
     box.appendChild(tools);
 
     var stage = el("div", "ge-stage");
-    function paint() {
-      var src = assetUrl(pagePath);
-      stage.innerHTML = "";
-      if (!src) { loadError(stage, paint); return; }
-      var img = el("img", "ge-page");
-      img.alt = "Student's book page " + (idx + 1) + " of " + pages.length;
-      img.style.width = zoom + "%";
-      img.onerror = function () { loadError(stage, paint); };
-      img.src = src;
-      stage.appendChild(img);
-    }
-    paint();
+    var canvas = el("canvas", "ge-page");
+    canvas.style.width = zoom + "%";
+    stage.appendChild(canvas);
     box.appendChild(stage);
+
+    async function paint() {
+      try {
+        await window.GEMega.renderPage(sessionData.doc, state.page, canvas, Math.round(stage.clientWidth * zoom / 100));
+      } catch (e) {
+        stage.innerHTML = "";
+        var le = el("div", "ge-loaderr");
+        le.appendChild(el("b", null, "This page couldn't load."));
+        le.appendChild(el("p", null, "Mega didn't send the page. Check your connection and try again."));
+        var tb = el("button", "ge-btn ge-small", "Try again");
+        tb.type = "button";
+        tb.onclick = function () { state.page = state.page; render(); };
+        le.appendChild(tb);
+        stage.appendChild(le);
+      }
+    }
 
     var bar = el("div", "ge-pager-bar");
     var prev = el("button", "ge-btn ge-small", "&larr; Previous");
-    prev.type = "button"; prev.disabled = idx === 0;
+    prev.type = "button"; prev.disabled = state.page <= 1;
     prev.onclick = function () { go(-1); };
-    var counter = el("span", "ge-count", "Page " + (idx + 1) + " of " + pages.length + " in this lesson");
+    var counter = el("span", "ge-count", "Page " + state.page + " of " + sessionData.pageCount);
     var next = el("button", "ge-btn ge-small", "Next &rarr;");
-    next.type = "button"; next.disabled = idx === pages.length - 1;
+    next.type = "button"; next.disabled = state.page >= sessionData.pageCount;
     next.onclick = function () { go(1); };
     bar.appendChild(prev); bar.appendChild(counter); bar.appendChild(next);
     box.appendChild(bar);
     cols.appendChild(box);
 
     document.onkeydown = function (e) {
-      if (state.view !== "lesson") return;
+      if (state.view !== "session") return;
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
       if (e.key === "Escape" && state.present) { state.present = false; render(); }
     };
 
-    /* ---- side column ---- */
+    /* side: audio + workbook */
     var side = el("div", "ge-side");
     var au = el("div", "ge-card ge-audiocard");
-    au.appendChild(el("p", "ge-kicker", "Tracks on these pages"));
+    au.appendChild(el("p", "ge-kicker", "Audio for this session"));
     var player = el("audio", "ge-audio");
-    player.controls = true;
-    player.preload = "metadata";
+    player.controls = true; player.preload = "none";
     au.appendChild(player);
 
-    function playTrack(t) {
-      var url = assetUrl("level1/" + u.lessonsDir + "/audio/" + t.f);
-      if (!url) return;
-      player.src = url;
-      player.play();
-    }
+    var grid = el("div", "ge-tracks");
+    au.appendChild(grid);
+    var wbGrid = null;
     function clearPlaying() {
       Array.prototype.forEach.call(wrap.querySelectorAll(".ge-track"), function (x) { x.classList.remove("is-playing"); });
     }
     function addTrack(t, into) {
-      var b = el("button", "ge-track", '<b>' + esc(t.t) + '</b>');
+      var b = el("button", "ge-track", '<b>' + esc(trackLabel(t.name)) + '</b>');
       b.type = "button";
-      b.title = t.f;
-      b.onclick = function () {
-        clearPlaying();
-        b.classList.add("is-playing");
-        playTrack(t);
+      b.title = t.name;
+      b.onclick = async function () {
+        var old = b.innerHTML;
+        b.innerHTML = "…";
+        try {
+          var url = await window.GEMega.audioUrl(t.node, t.node.name);
+          player.src = url;
+          player.play();
+          clearPlaying();
+          b.classList.add("is-playing");
+        } catch (e) {
+          b.innerHTML = "!";
+        } finally {
+          if (b.innerHTML === "…") b.innerHTML = old;
+        }
       };
       into.appendChild(b);
     }
-
-    var grid = el("div", "ge-tracks");
-    au.appendChild(grid);
-    tracks.here.forEach(function (t) { addTrack(t, grid); });
-    if (tracks.rest.length) {
+    var sbTracks = sessionData.audio.filter(function (t) { return !t.wb; });
+    var wbTracks = sessionData.audio.filter(function (t) { return t.wb; });
+    if (!sbTracks.length) au.appendChild(el("p", "ge-note", "No class audio in this folder."));
+    sbTracks.forEach(function (t) { addTrack(t, grid); });
+    if (wbTracks.length) {
       var det = el("details", "ge-more");
-      det.appendChild(el("summary", null, "Other tracks in this unit (" + tracks.rest.length + ")"));
-      var g2 = el("div", "ge-tracks");
-      tracks.rest.forEach(function (t) { addTrack(t, g2); });
-      det.appendChild(g2);
+      det.appendChild(el("summary", null, "Workbook audio (" + wbTracks.length + ")"));
+      wbGrid = el("div", "ge-tracks");
+      wbTracks.forEach(function (t) { addTrack(t, wbGrid); });
+      det.appendChild(wbGrid);
       au.appendChild(det);
     }
-    if (tracks.wb.length) {
-      var det2 = el("details", "ge-more");
-      det2.appendChild(el("summary", null, "Workbook audio (" + tracks.wb.length + ")"));
-      var g3 = el("div", "ge-tracks");
-      tracks.wb.forEach(function (t) { addTrack(t, g3); });
-      det2.appendChild(g3);
-      au.appendChild(det2);
-    }
-    /* show a real duration before anything is tapped */
-    var first = tracks.here[0] || u.tracks[0];
-    var firstUrl = first ? assetUrl("level1/" + u.lessonsDir + "/audio/" + first.f) : null;
-    if (firstUrl) player.src = firstUrl;
     side.appendChild(au);
 
     var hw = el("div", "ge-card");
-    hw.appendChild(el("p", "ge-kicker", "Homework"));
-    var h = u.homework[li];
-    var hurl = assetUrl("level1/" + u.lessonsDir + "/homework/" + h.file);
-    var dl = el("a", "ge-btn ge-primary", "Download the workbook PDF");
-    if (hurl) { dl.href = hurl; dl.setAttribute("download", u.lessonsDir + "-" + l.code + "-homework.pdf"); }
-    else { dl.href = "#"; dl.onclick = function (e) { e.preventDefault(); }; }
-    hw.appendChild(dl);
-    hw.appendChild(el("p", "ge-note", "The workbook pages for this lesson. Send the PDF to your students yourself; they never see this page."));
+    hw.appendChild(el("p", "ge-kicker", "Workbook"));
+    if (sessionData.wb) {
+      var dl = el("button", "ge-btn ge-primary", "Download the workbook PDF");
+      dl.type = "button";
+      dl.onclick = function () {
+        dl.textContent = "Preparing…";
+        window.GEMega.downloadBlob(sessionData.wb, (s ? s.name : "workbook") + " - workbook.pdf")
+          .finally(function () { dl.textContent = "Download the workbook PDF"; });
+      };
+      hw.appendChild(dl);
+      hw.appendChild(el("p", "ge-note", "The workbook pages for this session. Send the PDF to your students yourself; they never see this page."));
+    } else {
+      hw.appendChild(el("p", "ge-note", "This folder has no workbook PDF."));
+    }
     side.appendChild(hw);
-
     cols.appendChild(side);
     wrap.appendChild(cols);
+    paint();
 
-    /* ---- present mode ---- */
     if (state.present) {
       var p = el("div", "ge-present");
       var ptop = el("div", "ge-pbar");
@@ -421,36 +449,26 @@
       close.type = "button";
       close.onclick = function () { state.present = false; render(); };
       var pprev = el("button", "ge-btn ge-small", "&larr;");
-      pprev.type = "button"; pprev.disabled = idx === 0;
+      pprev.type = "button"; pprev.disabled = state.page <= 1;
       pprev.onclick = function () { go(-1); };
       var pnext = el("button", "ge-btn ge-small", "&rarr;");
-      pnext.type = "button"; pnext.disabled = idx === pages.length - 1;
+      pnext.type = "button"; pnext.disabled = state.page >= sessionData.pageCount;
       pnext.onclick = function () { go(1); };
-      var pcount = el("span", "ge-count", "Page " + (idx + 1) + " of " + pages.length);
+      var pcount = el("span", "ge-count", "Page " + state.page + " of " + sessionData.pageCount);
       ptop.appendChild(close); ptop.appendChild(pprev); ptop.appendChild(pcount); ptop.appendChild(pnext);
-      var pzout = el("button", "ge-ic2", "&minus;");
-      pzout.type = "button"; pzout.onclick = function () { setZoom(zoom - 25); };
-      var pzin = el("button", "ge-ic2", "+");
-      pzin.type = "button"; pzin.onclick = function () { setZoom(zoom + 25); };
-      ptop.appendChild(pzout); ptop.appendChild(pzin);
       p.appendChild(ptop);
 
       var pstage = el("div", "ge-pstage");
-      var psrc = assetUrl(pagePath);
-      if (psrc) {
-        var pimg = el("img", "ge-page");
-        pimg.style.width = zoom + "%";
-        pimg.onerror = function () { loadError(pstage, function () { state.present = false; render(); }); };
-        pimg.src = psrc;
-        pstage.appendChild(pimg);
-      } else {
-        loadError(pstage, function () { state.present = false; render(); });
-      }
+      var pcanvas = el("canvas", "ge-page");
+      pstage.appendChild(pcanvas);
       p.appendChild(pstage);
+      (async function () {
+        try { await window.GEMega.renderPage(sessionData.doc, state.page, pcanvas, Math.round(pstage.clientWidth * zoom / 100)); } catch (e) {}
+      })();
 
       var pbot = el("div", "ge-pbar ge-pbar-tracks");
       var ptracks = el("div", "ge-tracks");
-      tracks.here.forEach(function (t) { addTrack(t, ptracks); });
+      sbTracks.forEach(function (t) { addTrack(t, ptracks); });
       pbot.appendChild(ptracks);
       p.appendChild(pbot);
       presentEl = p;
@@ -477,5 +495,4 @@
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  window.GEApp = { state: state, access: access, links: links };
 })();

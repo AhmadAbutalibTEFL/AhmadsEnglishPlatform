@@ -297,3 +297,9 @@
 #ge-screen .ge-track { border: 1px solid var(--l3); background: var(--b2); color: var(--t20); border-radius: 999px; padding: 6px 12px; font: 600 12.5px inherit; font-family: inherit; cursor: pointer; }
 #ge-screen .ge-track:hover { border-color: var(--l2); }
 #ge-screen .ge-track.is-playing { background: var(--l2); border-color: var(--l2); color: #fff; }
+
+#ge-screen .ge-wait { text-align: center; padding: 26px 16px; }
+#ge-screen .ge-wait b { display: block; font-size: 14.5px; color: var(--t19); margin-bottom: 6px; }
+#ge-screen .ge-wait p { font-size: 12.8px; color: var(--t24); margin: 0 0 12px; }
+#ge-screen .ge-session.is-quiet { opacity: .7; }
+#ge-screen canvas.ge-page { background: #fff; }

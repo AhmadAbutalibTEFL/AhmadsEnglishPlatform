@@ -22,24 +22,28 @@
   };
 
   var bands = [
-    { band: "A1", levels: "1-3", note: "Beginner: everyday objects, people and places, simple questions." },
-    { band: "A2", levels: "4-5", note: "Elementary: past and future, travel, shopping, health." },
-    { band: "A2+", levels: "6-7", note: "Pre-intermediate: longer texts, opinions, work and study." },
-    { band: "B1", levels: "8-10", note: "Intermediate: abstract topics, argument, formal writing." },
-    { band: "B2", levels: "11-14", note: "Upper intermediate: fluency, nuance, exam-ready accuracy." }
+    { band: "A1", levels: "1-3", folder: "A1- Levels 1,2&3", note: "Beginner: everyday objects, people and places, simple questions." },
+    { band: "A2", levels: "4-5", folder: "A2- Levels 4&5", note: "Elementary: past and future, travel, shopping, health." },
+    { band: "A2+", levels: "6-7", folder: "A2+ Levels 6&7", note: "Pre-intermediate: longer texts, opinions, work and study." },
+    { band: "B1", levels: "8-10", folder: "B1- Levels 8, 9&10", note: "Intermediate: abstract topics, argument, formal writing." },
+    { band: "B2", levels: "11-14", folder: "B2- Levels 11,12,13&14", note: "Upper intermediate: fluency, nuance, exam-ready accuracy." }
   ];
 
   var levels = [
     { n: 1, band: "A1", title: "Level 1", status: "open", focus: "Verb be, questions, numbers, everyday things" },
-    { n: 2, band: "A1", title: "Level 2", status: "next", focus: "Present simple, routines, food and drink" },
-    { n: 3, band: "A1", title: "Level 3", status: "next", focus: "Past simple, places, travel" },
-    { n: 4, band: "A2", title: "Level 4", status: "planned", focus: "Past continuous, holidays, transport" },
-    { n: 5, band: "A2", title: "Level 5", status: "planned", focus: "Comparatives, plans, health" },
-    { n: 6, band: "A2+", title: "Level 6", status: "planned", focus: "Present perfect, experiences" },
-    { n: 7, band: "A2+", title: "Level 7", status: "planned", focus: "Future forms, decisions" },
-    { n: 8, band: "B1", title: "Level 8", status: "planned", focus: "Gerunds and infinitives, work" },
-    { n: 9, band: "B1", title: "Level 9", status: "planned", focus: "Reported speech, stories" },
-    { n: 10, band: "B1", title: "Level 10", status: "planned", focus: "Conditionals, opinions" }
+    { n: 2, band: "A1", title: "Level 2", status: "open", focus: "Present simple, routines, food and drink" },
+    { n: 3, band: "A1", title: "Level 3", status: "open", focus: "Past simple, places, travel" },
+    { n: 4, band: "A2", title: "Level 4", status: "open", focus: "Past continuous, holidays, transport" },
+    { n: 5, band: "A2", title: "Level 5", status: "open", focus: "Comparatives, plans, health" },
+    { n: 6, band: "A2+", title: "Level 6", status: "open", focus: "Present perfect, experiences" },
+    { n: 7, band: "A2+", title: "Level 7", status: "none", focus: "Future forms, decisions" },
+    { n: 8, band: "B1", title: "Level 8", status: "open", focus: "Gerunds and infinitives, work" },
+    { n: 9, band: "B1", title: "Level 9", status: "open", focus: "Reported speech, stories" },
+    { n: 10, band: "B1", title: "Level 10", status: "open", focus: "Conditionals, opinions" },
+    { n: 11, band: "B2", title: "Level 11", status: "none", focus: "Upper intermediate: your folder has no material for this level yet" },
+    { n: 12, band: "B2", title: "Level 12", status: "none", focus: "No material in your folder yet" },
+    { n: 13, band: "B2", title: "Level 13", status: "none", focus: "No material in your folder yet" },
+    { n: 14, band: "B2", title: "Level 14", status: "none", focus: "No material in your folder yet" }
   ];
 
   var sessions = [];
