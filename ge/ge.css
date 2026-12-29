@@ -258,6 +258,11 @@
 #ge-screen .ge-file span { font-size: 13px; color: var(--t24); }
 #ge-screen .ge-lesson { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 14px; align-items: start; }
 #ge-screen .ge-side { display: grid; gap: 14px; position: sticky; top: 10px; }
+#ge-screen .ge-lesson-btn { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 0; border-bottom: 1px solid var(--l3); font-family: inherit; cursor: pointer; }
+#ge-screen .ge-lesson-btn:last-child { border-bottom: 0; }
+#ge-screen .ge-lesson-btn b { display: block; font-size: 14.5px; color: var(--t19); }
+#ge-screen .ge-lesson-btn small { display: block; font-size: 12.5px; color: var(--t24); margin-top: 2px; }
+#ge-screen .ge-lesson-btn:hover b { color: var(--t21); }
 #ge-screen .ge-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 #ge-screen .ge-ic2 { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--l3); background: var(--b2); color: var(--t20); font: 600 15px inherit; font-family: inherit; cursor: pointer; line-height: 1; }
 #ge-screen .ge-ic2:disabled { opacity: .4; cursor: default; }

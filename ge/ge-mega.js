@@ -101,20 +101,44 @@ window.GEMega = (function () {
     if (pdfCache[key]) return pdfCache[key];
     var lib = await loadPdfjs();
     var data = await bytes(node, key + ":raw");
-    var doc = await lib.getDocument({ data: data }).promise;
+    var doc = await lib.getDocument({ data: data.slice() }).promise;
     pdfCache[key] = doc;
     return doc;
   }
 
-  async function renderPage(doc, pageNo, canvas, maxWidth) {
+  async function renderPage(doc, pageNo, canvas, cssWidth) {
     var page = await doc.getPage(pageNo);
     var vp1 = page.getViewport({ scale: 1 });
-    var scale = maxWidth / vp1.width;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var scale = (cssWidth / vp1.width) * dpr;
     var vp = page.getViewport({ scale: scale });
     canvas.width = Math.round(vp.width);
     canvas.height = Math.round(vp.height);
     await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
     return { width: canvas.width, height: canvas.height };
+  }
+
+  /* Build a small PDF out of chosen pages of a PDF stored in the folder. */
+  async function subsetPdf(node, key, pages, filename) {
+    var src = await bytes(node, key + ":raw");
+    var lib = await import(BASE + "vendor/pdf-lib.mjs");
+    var srcDoc = await lib.PDFDocument.load(src.slice());
+    var out = await lib.PDFDocument.create();
+    var wanted = pages.filter(function (p) { return p >= 1 && p <= srcDoc.getPageCount(); });
+    var copied = await out.copyPages(srcDoc, wanted.map(function (p) { return p - 1; }));
+    copied.forEach(function (pg) { out.addPage(pg); });
+    var outBytes = await out.save();
+    var url = URL.createObjectURL(new Blob([outBytes], { type: "application/pdf" }));
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    return wanted.length;
+  }
+
+  async function pageCount(node, key) {
+    var doc = await pdfDoc(node, key);
+    return doc.numPages;
   }
 
   async function audioUrl(node, key) {
@@ -136,6 +160,7 @@ window.GEMega = (function () {
 
   return {
     connect: connect, resolve: resolve, list: list, findFile: findFile, findPdf: findPdf,
-    pdfDoc: pdfDoc, renderPage: renderPage, audioUrl: audioUrl, downloadBlob: downloadBlob
+    pdfDoc: pdfDoc, renderPage: renderPage, audioUrl: audioUrl, downloadBlob: downloadBlob,
+    subsetPdf: subsetPdf, pageCount: pageCount
   };
 })();
