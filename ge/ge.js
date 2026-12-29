@@ -297,7 +297,7 @@
       var b = el("button", "ge-lesson-btn");
       b.type = "button";
       var hw = l.pages.length;
-      b.innerHTML = '<b>' + esc(l.code) + ' · ' + esc(l.title) + '</b>' +
+      b.innerHTML = '<b>' + esc(l.code) + (l.title ? ' · ' + esc(l.title) : '') + '</b>' +
         '<small>' + hw + ' pages' + (l.grammar ? ' · ' + esc(l.grammar) : '') + (l.tracks && l.tracks.length ? ' · ' + l.tracks.length + ' tracks' : '') + '</small>';
       b.onclick = function () { state.lesson = i; state.page = 1; render(); };
       head.appendChild(b);
