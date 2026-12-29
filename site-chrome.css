@@ -378,6 +378,7 @@ html { scroll-padding-top: 64px; }
 
 .about-text p {
     margin: 0 0 14px;
+    max-width: 68ch;
     font-size: 17px;
     line-height: 1.65;
     color:var(--sc-ink);

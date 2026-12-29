@@ -23,3 +23,7 @@ table.acc-t{width:100%;border-collapse:collapse;font-size:.9rem}
 .acc-scroll{overflow-x:auto}
 label.acc-chk{display:inline-flex;gap:6px;align-items:center;margin-right:14px;font-weight:600}
 select.acc-in,input.acc-in.plain{text-transform:none;letter-spacing:0;font-size:1rem}
+
+/* Screen-reader-only label: keeps the field's look while giving it a name for
+   screen readers, voice control and autofill. */
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}

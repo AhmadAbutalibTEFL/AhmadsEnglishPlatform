@@ -15,11 +15,12 @@
       <label class="acc-chk"><input type="checkbox" name="c" value="toefl"> TOEFL</label>
       <label class="acc-chk"><input type="checkbox" name="c" value="est"> EST</label></div>
     <div class="acc-row"><strong>Length:</strong>
+      <label class="visually-hidden" for="days">Access length</label>
       <select class="acc-in plain" id="days" style="width:auto">
         <option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">180 days</option>
         <option value="365">1 year</option><option value="custom">Other number of days</option><option value="none">No end date</option></select>
-      <input class="acc-in plain" id="custom" type="number" min="1" max="3650" placeholder="days" style="width:110px" hidden></div>
-    <div class="acc-row"><input class="acc-in plain" id="note" placeholder="Note, e.g. student name (optional)" maxlength="80"></div>
+      <label class="visually-hidden" for="custom">Number of days</label><input class="acc-in plain" id="custom" type="number" min="1" max="3650" placeholder="days" style="width:110px" hidden></div>
+    <div class="acc-row"><label class="visually-hidden" for="note">Note (optional)</label><input class="acc-in plain" id="note" placeholder="Note, e.g. student name (optional)" maxlength="80"></div>
     <div class="acc-row"><button class="acc-btn" id="make">Make code</button></div>
     <div class="acc-msg" id="mmsg" role="status"></div>
     <p class="acc-muted">The length starts when the student uses the code. Each code works once.</p></div>
