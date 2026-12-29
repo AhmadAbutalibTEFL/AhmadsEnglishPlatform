@@ -16,6 +16,7 @@ const courses = [
     {
         id: "est",
         title: "EST",
+        accent: "est",
         mark: "EST",
         description: "Structured EST preparation in Grammar, Reading, and Practice.",
         available: true
@@ -23,6 +24,7 @@ const courses = [
     {
         id: "ielts",
         title: "IELTS",
+        accent: "ielts",
         mark: "IELTS",
         description: "IELTS preparation for Listening, Reading, Writing, and Speaking.",
         status: "available"
@@ -30,6 +32,7 @@ const courses = [
     {
     id: "toefl",
     title: "TOEFL",
+    accent: "toefl",
     mark: "TOEFL",
     description: "TOEFL preparation covering Reading, Listening, Speaking, and Writing.",
     available: true
@@ -37,6 +40,7 @@ const courses = [
     {
         id: "general-english",
         title: "General English",
+        accent: "general-english",
         mark: "GE",
         description: "A full general English course from A1 to B2, with 10 sessions per level.",
         status: "available"
@@ -144,20 +148,17 @@ function createCourseCard(course) {
     const status = COURSE_STATUS[statusKey];
 
     const card = document.createElement("article");
-    card.className = "course-card " + status.cardClass;
+    card.className = "course-card " + status.cardClass + (course.accent ? " course-card--" + course.accent : "");
 
     const buttonLabel = status.buttonLabel;
     const ariaLabel = status.aria(course.title);
 
     card.innerHTML = `
         <div class="course-card-head">
-            <span class="course-mark" aria-hidden="true">${course.mark}</span>
-            <div class="course-card-title">
-                <h4>${course.title}</h4>
-                <span class="course-status ${status.statusClass}">
-                    ${status.label}
-                </span>
-            </div>
+            <h4 class="course-badge">${course.title}</h4>
+            <span class="course-status ${status.statusClass}">
+                ${status.label}
+            </span>
         </div>
 
         <p class="course-desc">${course.description}</p>

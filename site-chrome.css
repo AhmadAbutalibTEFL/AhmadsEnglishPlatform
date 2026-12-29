@@ -223,25 +223,56 @@ html { scroll-padding-top: 64px; }
 .course-card-head {
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
 }
 
-.course-mark {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 46px;
-    height: 46px;
-    padding: 0 6px;
-    box-sizing: border-box;
-    border-radius:12px;
-    background:var(--sc-navy);
-    color:#fff;
-    font-family: var(--sc-serif);
-    font-size: 14px;
-    font-weight: bold;
-    letter-spacing: 0.02em;
+/* Each course carries its own colour on a plain text badge: the test name, nothing
+   that copies a test owner's logo. Planned courses stay neutral. */
+.course-groups .course-card {
+    --cc-bg: var(--b10);
+    --cc-ink: var(--t6);
+    --cc-line: var(--l3);
+}
+
+.course-groups .course-card--ielts {
+    --cc-bg: light-dark(#fdeae8, #3a1512);
+    --cc-ink: light-dark(#8a1c14, #f3aaa4);
+    --cc-line: light-dark(#f4cfc9, #5a2a25);
+}
+
+.course-groups .course-card--toefl {
+    --cc-bg: light-dark(#e6eefc, #14213c);
+    --cc-ink: light-dark(#14429e, #a8c3f7);
+    --cc-line: light-dark(#cddcf8, #24406e);
+}
+
+.course-groups .course-card--est {
+    --cc-bg: light-dark(#e3f5ea, #122c1f);
+    --cc-ink: light-dark(#0f6b4b, #8fe0b8);
+    --cc-line: light-dark(#c3e6d2, #1f4a35);
+}
+
+.course-groups .course-card--general-english {
+    --cc-bg: light-dark(#ece9fd, #201a3f);
+    --cc-ink: light-dark(#4a3bb5, #c3b8fb);
+    --cc-line: light-dark(#d6d0fa, #38306a);
+}
+
+.course-card-head .course-badge {
+    margin: 0;
+    display: inline-block;
+    max-width: 100%;
+    padding: 5px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--cc-line);
+    background: var(--cc-bg);
+    color: var(--cc-ink);
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
 }
 
 /* Preview courses: clickable like available ones, but visibly "not finished". */
@@ -250,20 +281,11 @@ html { scroll-padding-top: 64px; }
     background:var(--b2);
 }
 
-.course-card-preview .course-mark {
-    background:#92400e;
-}
 
-.course-card-coming-soon .course-mark {
-    background:var(--b8);
-    color:var(--t6);
-}
 
-.course-card-title h4 {
-    margin: 0 0 4px;
-    font-size: 18px;
-    line-height: 1.25;
-}
+
+
+
 
 .course-card .course-status {
     display: inline-block;
