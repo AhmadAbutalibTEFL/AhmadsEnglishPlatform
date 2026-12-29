@@ -110,6 +110,9 @@
 .ielts-correct-label { margin-left: auto; color:var(--t15); font-size: 12px; white-space: nowrap; }
 .hero .ielts-root .ielts-answer-feedback { margin: 12px 0 0; padding: 10px 12px; border-radius:8px; background:var(--b5); font-size: 14px; }
 .ielts-quiz-result { text-align: center; margin: 18px 0; }
+/* Early-submit message: shown in the page, never as a browser dialog. */
+.ielts-quiz-msg { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--l24); background: var(--b11); color: var(--t8); font-size: 15px; font-weight: 600; line-height: 1.45; }
+.ielts-quiz-msg:focus { outline: 2px solid var(--l2); outline-offset: 2px; }
 .hero .ielts-root .ielts-quiz-score { font-size: 34px; font-weight: 800; color:var(--t4); margin: 4px 0 8px; }
 @media (max-width: 700px) {
   .ielts-option { padding: 11px 9px; }

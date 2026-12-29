@@ -177,7 +177,7 @@ function createCourseCard(course) {
         } else if (course.id === "general-english" && typeof window.showGeneralEnglish === "function") {
             window.showGeneralEnglish();
         } else {
-            showComingSoon(course.title);
+            showComingSoon(course.title, this);
         }
     };
 
@@ -986,8 +986,18 @@ function showESTSession(number) {
     });
 }
 
-function showComingSoon(courseName) {
-    alert(`${courseName} is coming soon.`);
+function showComingSoon(courseName, button) {
+    // In-site note instead of a browser dialog: the card says it is planned, right where it was tapped.
+    var card = button && button.closest ? button.closest(".course-card") : null;
+    if (!card) return;
+    var note = card.querySelector(".course-soon-note");
+    if (!note) {
+        note = document.createElement("p");
+        note.className = "course-soon-note";
+        note.setAttribute("role", "status");
+        card.appendChild(note);
+    }
+    note.textContent = courseName + " is planned and not open yet.";
 }
 
 displayCourses();
