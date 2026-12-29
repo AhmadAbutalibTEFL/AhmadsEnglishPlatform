@@ -577,24 +577,31 @@ window.GE.levelPlans = {
       ]
      },
      {
-      "code": "U.11.B",
-      "title": "Pages 3-4 (not named in your plan)",
-      "grammar": "",
-      "pages": [
-       3,
-       4
-      ],
-      "tracks": []
-     },
-     {
       "code": "Episode6",
       "title": "PE: Is there a bank near here?",
       "grammar": "",
       "pages": [
+       3,
+       4,
        5,
        6
       ],
-      "tracks": []
+      "tracks": [
+       "11.09",
+       "11.10",
+       "11.11",
+       "11.12",
+       "4.00",
+       "11.14",
+       "7.30",
+       "7.45",
+       "11.17",
+       "11.18",
+       "11.19",
+       "11.20",
+       "11.23",
+       "11.24"
+      ]
      }
     ]
    },
@@ -994,6 +1001,334 @@ window.GE.levelPlans = {
        "5.27",
        "5.28",
        "82.99"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "5": {
+  "units": [
+   {
+    "folder": "Session 1- U.6",
+    "unit": "U.6",
+    "pages": 8,
+    "lessons": [
+     {
+      "code": "U.6.A",
+      "title": "A North African Story",
+      "grammar": "Object pronouns",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "6.01",
+       "6.03",
+       "6.04",
+       "6.05",
+       "6.06",
+       "6.07",
+       "6.08",
+       "6.09"
+      ]
+     },
+     {
+      "code": "U.6.B",
+      "title": "The third Friday in June",
+      "grammar": "like+ gerund",
+      "pages": [
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "tracks": [
+       "6.11",
+       "6.13",
+       "6.14",
+       "7.45",
+       "9.00",
+       "6.16",
+       "6.17",
+       "6.18",
+       "6.21",
+       "6.22",
+       "6.23",
+       "6.24",
+       "2.00",
+       "6.25"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 2-3- U.7",
+    "unit": "U.7",
+    "pages": 8,
+    "lessons": [
+     {
+      "code": "U.7.A",
+      "title": "Selfies",
+      "grammar": "Past simple of be",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "7.01",
+       "7.03",
+       "7.04"
+      ]
+     },
+     {
+      "code": "U.7.B",
+      "title": "Wrong name, wrong place",
+      "grammar": "Regular Past Simple",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "7.08",
+       "7.10",
+       "7.11",
+       "7.12",
+       "7.13"
+      ]
+     },
+     {
+      "code": "U.7.C",
+      "title": "Happy New Year?",
+      "grammar": "Irregular verbs- Past Simple",
+      "pages": [
+       5,
+       6
+      ],
+      "tracks": [
+       "1.00",
+       "10.00",
+       "11.00",
+       "5.00",
+       "6.00"
+      ]
+     },
+     {
+      "code": "Episode4",
+      "title": "PE: Getting lost",
+      "grammar": "",
+      "pages": [
+       7,
+       8
+      ],
+      "tracks": [
+       "7.19",
+       "7.20",
+       "7.21",
+       "7.23",
+       "7.24"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 4- U.8",
+    "unit": "U.8",
+    "pages": 6,
+    "lessons": [
+     {
+      "code": "U.8.A",
+      "title": "A murder mystery",
+      "grammar": "past simple: regular and irregular",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "11.00",
+       "7.00",
+       "7.15",
+       "8.00",
+       "8.01",
+       "8.02",
+       "8.03",
+       "9.00",
+       "9.30",
+       "11.30",
+       "11.45",
+       "8.04",
+       "8.05",
+       "8.06",
+       "8.07",
+       "8.08"
+      ]
+     },
+     {
+      "code": "U.8.B",
+      "title": "A house with a history",
+      "grammar": "there is/ there are/ plural nouns",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "8.11",
+       "8.12",
+       "8.13",
+       "8.14",
+       "8.16",
+       "8.17",
+       "8.18"
+      ]
+     },
+     {
+      "code": "U.8.C",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       5,
+       6
+      ],
+      "tracks": [
+       "5.30",
+       "8.20",
+       "8.24"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 6-7- U.9",
+    "unit": "U.9",
+    "pages": 8,
+    "lessons": [
+     {
+      "code": "U.9.A",
+      "title": "#mydinnerlastnight",
+      "grammar": "countable/uncountable nouns",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "9.03",
+       "9.04",
+       "9.05"
+      ]
+     },
+     {
+      "code": "U.9.B",
+      "title": "White gold",
+      "grammar": "quantifiers",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "9.06",
+       "9.07",
+       "9.09",
+       "9.10",
+       "9.11",
+       "9.12"
+      ]
+     },
+     {
+      "code": "U.9.C",
+      "title": "Facts and Figures",
+      "grammar": "Comparative adjectives",
+      "pages": [
+       5,
+       6
+      ],
+      "tracks": [
+       "9.13",
+       "9.15",
+       "9.16",
+       "9.17",
+       "9.19",
+       "9.20"
+      ]
+     },
+     {
+      "code": "Episode5",
+      "title": "PE: At a restaurant",
+      "grammar": "",
+      "pages": [
+       7,
+       8
+      ],
+      "tracks": [
+       "12.05",
+       "9.21",
+       "9.22",
+       "9.23",
+       "9.24",
+       "9.25",
+       "9.26",
+       "9.27",
+       "9.28"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 8-9- U.10",
+    "unit": "U.10",
+    "pages": 6,
+    "lessons": [
+     {
+      "code": "U.10.A",
+      "title": "The most dangerous place",
+      "grammar": "Superlative adjectives",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "10.01",
+       "10.03",
+       "10.05",
+       "10.06",
+       "10.07",
+       "4.46"
+      ]
+     },
+     {
+      "code": "U.10.B",
+      "title": "Five Continents in a day",
+      "grammar": "be going to (plans)",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "1.10",
+       "10.10",
+       "22.05",
+       "7.35",
+       "10.11",
+       "10.12"
+      ]
+     },
+     {
+      "code": "U.10.C",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       5,
+       6
+      ],
+      "tracks": [
+       "10.13",
+       "10.14",
+       "10.15",
+       "10.16",
+       "10.17",
+       "10.18",
+       "10.19"
       ]
      }
     ]
