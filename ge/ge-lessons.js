@@ -1567,6 +1567,484 @@ window.GE.levelPlans = {
     ]
    }
   ]
+ },
+ "8": {
+  "units": [
+   {
+    "folder": "Session 1&2- U.1",
+    "unit": "U.1",
+    "pages": 8,
+    "lessons": [
+     {
+      "code": "U.1",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "11.00",
+       "12.00",
+       "2.00",
+       "3.00",
+       "5.00",
+       "6.30",
+       "8.00",
+       "9.00"
+      ]
+     },
+     {
+      "code": "U.1 · part 2",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": []
+     },
+     {
+      "code": "U.1 · part 3",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       5,
+       6
+      ],
+      "tracks": []
+     },
+     {
+      "code": "U.1 · part 4",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       7,
+       8
+      ],
+      "tracks": []
+     }
+    ]
+   },
+   {
+    "folder": "Session 3- U.2.A",
+    "unit": "U.2",
+    "pages": 4,
+    "lessons": [
+     {
+      "code": "U.2.A",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "2.06",
+       "2.07",
+       "1.85"
+      ]
+     },
+     {
+      "code": "U.2.A · part 2",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "2.08",
+       "99.99",
+       "2.12",
+       "4.06"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 6- U.2.B",
+    "unit": "U.2",
+    "pages": 6,
+    "lessons": [
+     {
+      "code": "U.2.B",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "2.13",
+       "2.14",
+       "2.15",
+       "2.18",
+       "2.19"
+      ]
+     },
+     {
+      "code": "U.2.B · part 2",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "2.20"
+      ]
+     },
+     {
+      "code": "U.2.B · part 3",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       5,
+       6
+      ],
+      "tracks": [
+       "2.21"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 7- U.3.A",
+    "unit": "U.3",
+    "pages": 4,
+    "lessons": [
+     {
+      "code": "U.3.A",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": []
+     },
+     {
+      "code": "U.3.A · part 2",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "7.30",
+       "9.30",
+       "2.15",
+       "2.16"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 8- U.3.B",
+    "unit": "U.3",
+    "pages": 4,
+    "lessons": [
+     {
+      "code": "U.3.B",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": []
+     },
+     {
+      "code": "U.3.B · part 2",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "3.27"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 9-PE",
+    "unit": "Session 9-PE",
+    "pages": 2,
+    "lessons": [
+     {
+      "code": "PE",
+      "title": "Practical English / Progress Evaluation",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "3.28",
+       "3.29",
+       "3.30",
+       "3.31",
+       "3.32",
+       "3.33"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "10": {
+  "units": [
+   {
+    "folder": "Session 1-U.8.A",
+    "unit": "U.8",
+    "pages": 4,
+    "lessons": [
+     {
+      "code": "U.8.A",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "8.01"
+      ]
+     },
+     {
+      "code": "U.8.A · part 2",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "2.09",
+       "8.10",
+       "8.11",
+       "8.12"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 2- U.8.B",
+    "unit": "U.8",
+    "pages": 6,
+    "lessons": [
+     {
+      "code": "U.8.B",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": []
+     },
+     {
+      "code": "U.8.B · part 2",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "8.16",
+       "8.18"
+      ]
+     },
+     {
+      "code": "U.8.B · part 3",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       5,
+       6
+      ],
+      "tracks": [
+       "2.44",
+       "3.91"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 3- U.9.A",
+    "unit": "U.9",
+    "pages": 4,
+    "lessons": [
+     {
+      "code": "U.9.A",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": []
+     },
+     {
+      "code": "U.9.A · part 2",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "5.02"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 4- PE",
+    "unit": "Session 4- PE",
+    "pages": 2,
+    "lessons": [
+     {
+      "code": "PE",
+      "title": "Practical English / Progress Evaluation",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "9.21",
+       "9.22",
+       "9.23",
+       "9.24",
+       "9.25"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 6- U.9.B",
+    "unit": "U.9",
+    "pages": 4,
+    "lessons": [
+     {
+      "code": "U.9.B",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "7.30"
+      ]
+     },
+     {
+      "code": "U.9.B · part 2",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "9.19",
+       "9.20"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 7- U.10.A",
+    "unit": "U.10",
+    "pages": 4,
+    "lessons": [
+     {
+      "code": "U.10.A",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": []
+     },
+     {
+      "code": "U.10.A · part 2",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "10.03",
+       "10.04",
+       "10.05"
+      ]
+     }
+    ]
+   },
+   {
+    "folder": "Session 8- U.10.B",
+    "unit": "U.10",
+    "pages": 6,
+    "lessons": [
+     {
+      "code": "U.10.B",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       1,
+       2
+      ],
+      "tracks": [
+       "10.06",
+       "10.07",
+       "10.08",
+       "10.09",
+       "10.10",
+       "10.12",
+       "10.13",
+       "8.00"
+      ]
+     },
+     {
+      "code": "U.10.B · part 2",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       3,
+       4
+      ],
+      "tracks": [
+       "1.15",
+       "1.21",
+       "10.14",
+       "10.15",
+       "10.16"
+      ]
+     },
+     {
+      "code": "U.10.B · part 3",
+      "title": "",
+      "grammar": "",
+      "pages": [
+       5,
+       6
+      ],
+      "tracks": [
+       "5.30"
+      ]
+     }
+    ]
+   }
+  ]
  }
 };
 })();
