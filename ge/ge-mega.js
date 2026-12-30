@@ -57,7 +57,11 @@ window.GEMega = (function () {
 
   function childByName(node, name) {
     var kids = node.children || [];
-    for (var i = 0; i < kids.length; i++) if (kids[i].name === name) return kids[i];
+    var i;
+    for (i = 0; i < kids.length; i++) if (kids[i].name === name) return kids[i];
+    // Mega folder names sometimes carry trailing spaces
+    var want = String(name).trim();
+    for (i = 0; i < kids.length; i++) if (String(kids[i].name).trim() === want) return kids[i];
     return null;
   }
 

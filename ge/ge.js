@@ -250,6 +250,18 @@
   }
   function trackLabel(name) { return trackNo(name) || name.replace(/\.mp3$/i, ""); }
 
+  /* "Session 1-2- U.1" -> "Unit 1 · Sessions 1-2" */
+  function sessionTitle(name) {
+    var u = /U\.(\d+)/i.exec(name);
+    var rng = /(\d+)\s*[&,\-]\s*(\d+)/.exec(name);
+    var one = /Session\s*(\d+)/i.exec(name) || /\bS\.?\s*(\d+)/i.exec(name);
+    var title = u ? "Unit " + u[1] : (name || "Session");
+    if (rng) title += " · Sessions " + rng[1] + "-" + rng[2];
+    else if (one) title += " · Session " + one[1];
+    if (/\bPE\b/.test(name)) title += " · Practical English";
+    return title;
+  }
+
   function planForUnit(level, folderName) {
     var plans = (window.GE && window.GE.levelPlans) || {};
     var p = plans[level];
@@ -328,7 +340,7 @@
   function renderSession(wrap) {
     var s = (levelData.sessions || [])[state.session];
     wrap.classList.add("ge-wide");
-    wrap.appendChild(topBar(s ? s.name : "Session", levelLabel(state.level), function () {
+    wrap.appendChild(topBar(s ? sessionTitle(s.name) : "Session", levelLabel(state.level) + (s ? " · " + s.name : ""), function () {
       if (state.lesson != null && planForUnit(state.level, s && s.name)) { state.lesson = null; render(); return; }
       state.view = "level"; state.lesson = null; render();
     }));
