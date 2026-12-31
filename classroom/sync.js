@@ -39,7 +39,7 @@ function onPtr(e){
   if(e.type==="pointerdown")pressed=true;
   if(e.type==="pointerup"||e.type==="pointercancel")pressed=false;
   if(e.type==="pointermove"){
-    if(!pressed&&!CR.hover())return;
+    if(!pressed&&!(role==="teacher"&&CR.hover()))return;
     m.d=pressed?1:0;pending=m;if(!pendT)pendT=setTimeout(flushMove,33);return}
   m.seed=newSeed();useSeed(m.seed);setTimeout(function(){useSeed(null)},0);
   flushMove();send(m);evN++;
@@ -131,8 +131,12 @@ function applyAnn(m){
 function wireLocal(){
   var give=$("#give");if(give)give.addEventListener("click",function(){if(live&&role==="teacher")send({t:"star"})},true);
   document.addEventListener("click",function(e){
+    if(!live||role!=="teacher"||!e.isTrusted)return;
     var b=e.target.closest&&e.target.closest(".tbtn[data-w]");
-    if(b&&live&&role==="teacher"&&e.isTrusted){var k=b.dataset.w;if(["wheel","timer","dice","score","light","zoom","slides","laser","spot","curtain"].indexOf(k)>=0)send({t:"tool",w:k})}
+    if(b){var k=b.dataset.w;if(["wheel","timer","dice","score","light","zoom","slides"].indexOf(k)>=0)send({t:"tool",w:k});return}
+    /* closing a tool from its own ✕ is the same message, so the student's copy closes with it */
+    var x=e.target.closest&&e.target.closest(".widget .wh button");
+    if(x){var w=x.closest(".widget");if(w&&w.dataset.w)send({t:"tool",w:w.dataset.w})}
   },true);
 }
 
@@ -161,7 +165,7 @@ function handle(m){
   if(m.t==="share"){window.CRVIDEO&&CRVIDEO.onShare&&CRVIDEO.onShare(m);return}
   if(m.t==="vflip"){window.CRVIDEO&&CRVIDEO.onFlip(m);return}
   if(m.t==="vidend"){window.CRVIDEO&&CRVIDEO.stop();return}
-  if(m.t==="tool"&&role==="student"){CR.remoteTool(m.w);return}
+  if(m.t==="tool"&&role==="student"){CR.remoteTool(m.w,true);return}
 }
 
 /* ---- presence + UI ---- */
@@ -204,8 +208,11 @@ function endLive(why){
   CR.showEnded&&CR.showEnded(why,wasRole);
 }
 function start(r,ro){
-  room=r;role=ro;live=true;CR.liveSend=function(m){send(m)};CR.endLive=endLive;CR.themeSend=function(l){send({t:"theme",l:!!l})};CR.setRand(streamRand);CR.sSeed=streamSeed;document.body.classList.add("inroom");document.body.classList.add(ro==="student"?"as-student":"as-teacher");
+  room=r;role=ro;live=true;CR.liveSend=function(m){send(m)};CR.endLive=endLive;CR.themeSend=function(l){send({t:"theme",l:!!l})};CR.setRand(streamRand);CR.sSeed=streamSeed;CR.toolSend=function(k){send({t:"tool",w:k})};document.body.classList.add("inroom");document.body.classList.add(ro==="student"?"as-student":"as-teacher");
   CR.setRole(role==="teacher");
+  /* Nothing is shared until the teacher shares it: the room opens on the waiting screen, unless the link names a lesson. */
+  var lq=new URLSearchParams(location.search);
+  if(!lq.get("lesson")){if(role==="teacher")CR.setLesson(-1);else CR._lessonDirect(-1,0)}
   var u=new URL(location.href);u.searchParams.set("room",room);u.searchParams.set("role",role);u.searchParams.delete("view");history.replaceState(null,"",u);
   if(role==="teacher"){var cs=$("#camS");if(cs&&!$("#waitS")){var w=document.createElement("span");w.className="wait";w.id="waitS";w.textContent="Waiting for student…";cs.append(w)}
     $("#liveBtn").textContent="Invite student";
@@ -245,7 +252,7 @@ function init(){
   var pilot=window.CR_GROUP&&CR_GROUP.init(q,{
     activate:function(bridge,teacher){
       group=bridge;role=teacher?"teacher":"student";live=true;
-      CR.setRole(teacher);CR.setStudentDraw(false);CR.setRand(streamRand);CR.sSeed=streamSeed;
+      CR.setRole(teacher);CR.setStudentDraw(false);CR.setRand(streamRand);CR.sSeed=streamSeed;CR.toolSend=function(k){send({t:"tool",w:k})};
       document.body.classList.add("inroom",teacher?"as-teacher":"as-student","group-pilot");
       dispatchEvent(new Event("resize"));
       btn.hidden=true;CR.endLive=function(){bridge.finish()};CR.themeSend=function(l){send({t:"theme",l:!!l})};
@@ -262,7 +269,7 @@ function init(){
       var replayingSaved=replaying;replaying=true;CR.fast=true;
       try{s.events.forEach(function(m){if(m.n<=groupSeen)return;groupSeen=m.n;
         if(m.t==="s"){var box=$("#stage");box.scrollTop=m.top*box.scrollHeight}
-        else if(m.t==="tool")CR.remoteTool(m.w);else replay(m);
+        else if(m.t==="tool")CR.remoteTool(m.w,true);else replay(m);
       })}finally{CR.fast=false;replaying=replayingSaved}
     },
     initial:function(){CR.go(CR.S.i)},stop:function(){live=false}
