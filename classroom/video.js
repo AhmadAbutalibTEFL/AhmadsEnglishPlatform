@@ -113,7 +113,8 @@ function chooseBg(id){
 V.receive=function(m){
   if(V.role!=="student"||!m||!m.url||!m.token)return;
   if(V.joined)return;
-  V.info={url:m.url,token:m.token};ensureUi();$("#vidBtn").hidden=false;note("");
+  V.info={url:m.url,token:m.token};ensureUi();note("");
+  if(window.CRPREJOIN)CRPREJOIN.offer();else $("#vidBtn").hidden=false;
   if(m.exp)startClock(m.exp,m.endsAt||m.exp-300);
   if(V.sharing)shareHint(true);
 };
@@ -194,7 +195,7 @@ function endAll(){
 }
 V.start=function(role,room,send){
   V.role=role;V.send=send;V.room=room;ensureUi();wireButtons();flipUi();refreshBgUi();
-  if(role!=="teacher")return;
+  if(role!=="teacher"){window.CRPREJOIN&&CRPREJOIN.open();return}
   if(!window.supabase){return}
   V.sb=window.supabase.createClient(SB_URL,SB_KEY);
   V.sb.auth.getSession().then(function(r){
@@ -233,7 +234,7 @@ function shareHint(on){
   if(!h){h=document.createElement("div");h.id="shareHint";h.className="sharehint";document.body.append(h)}
   h.textContent="";var t=document.createElement("span");h.append(t);
   if(V.joined){t.textContent="Your teacher is sharing their screen. Connecting..."}
-  else if(V.info){t.textContent="Your teacher is sharing their screen.";var b=document.createElement("button");b.type="button";b.textContent="Tap to watch";b.onclick=function(){join();shareHint(true)};h.append(b)}
+  else if(V.info){t.textContent="Your teacher is sharing their screen.";var b=document.createElement("button");b.type="button";b.textContent="Tap to watch";b.onclick=function(){if(window.CRPREJOIN)CRPREJOIN.open();else join();shareHint(true)};h.append(b)}
   else{t.textContent="Your teacher is sharing their screen. Waiting for the video link..."}
 }
 V.shareHint=shareHint;V._join=function(){return join()};

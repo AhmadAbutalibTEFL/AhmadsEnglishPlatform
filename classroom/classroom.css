@@ -409,7 +409,7 @@ body.inroom.student .livebtn{display:none}
 body.inroom.student #lessonBtn i{display:none}
 body.inroom.student #lessonBtn{pointer-events:none}
 body.inroom.student #prev,body.inroom.student #next,body.inroom.student .dots button{pointer-events:none}
-.cam .wait{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.35);color:#fff;font-size:13px;padding:4px 12px;border-radius:999px}
+.cam .wait{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:rgba(0,0,0,.35);color:#fff;font-size:13px;padding:4px 12px;border-radius:999px}
 .livebox{display:grid;gap:10px}
 .livebox input{width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 14px ui-monospace,Menlo,monospace}
 .livebox .row2{display:flex;gap:8px;flex-wrap:wrap}
@@ -782,3 +782,57 @@ body.standalone #fsBtn,body.standalone .ffs,body.standalone #fsHint{display:none
 }
 html.light .annotbtn:not(.on){background:#e7e8fb;color:#1b1e3a}
 html.light .annotbtn.on{color:#fff}
+
+
+/* ---- nothing shared yet: the waiting board (teacher and student) ---- */
+.stage.welcome{display:grid;place-items:center;padding:0}
+.wstage{display:grid;gap:12px;justify-items:center;text-align:center;max-width:min(46ch,86%);margin:auto}
+.wbadge{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.wbadge .ic{width:28px;height:28px}
+.wstage h2{font-size:clamp(20px,2.6vw,32px);color:var(--ink)}
+.wstage p{margin:0;font-size:clamp(13px,1.2vw,17px);color:var(--mute);line-height:1.4}
+.wstage .wsmall{font-size:clamp(11px,1vw,13px);opacity:.8}
+.wcta{padding:13px 22px;border-radius:14px;background:var(--accent);color:#fff;font-weight:600;font-size:clamp(14px,1.2vw,17px)}
+.wcta:hover{filter:brightness(1.08)}
+.wdots{display:flex;gap:7px;margin-top:2px}
+.wdots i{width:8px;height:8px;border-radius:50%;background:var(--mute);opacity:.3;animation:wdot 1.3s var(--ease) infinite}
+.wdots i:nth-child(2){animation-delay:.18s}.wdots i:nth-child(3){animation-delay:.36s}
+@keyframes wdot{0%,100%{opacity:.22;transform:translateY(0)}50%{opacity:.85;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.wdots i{animation:none;opacity:.5}}
+
+/* ---- a tool mirrored to the student: same picture, not touchable ---- */
+.widget.remote{pointer-events:none}
+.widget.remote .wh button{display:none}
+
+/* ---- share bar: Pop out lives here so it is always findable while sharing ---- */
+.sharepop{font:inherit;font-size:12.5px;padding:5px 11px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.sharepop[hidden]{display:none}
+
+/* ---- student pre-join lobby ---- */
+.pj{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;overflow:auto;
+  background:radial-gradient(120% 90% at 50% 0%,#232650,#0c0e20 70%);color:#eef0ff}
+.pj[hidden]{display:none}
+.pjcard{width:min(420px,100%);display:grid;gap:12px;justify-items:stretch;text-align:center;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.pjcard h1{font:700 clamp(20px,5.4vw,26px)/1.2 Georgia,serif;margin:0}
+.pjsub{margin:0;font-size:13.5px;line-height:1.4;opacity:.72}
+.pjvid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#05060f;border:1px solid rgba(255,255,255,.13)}
+.pjvid video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.pjoff{position:absolute;left:0;right:0;bottom:10px;font-size:13px;opacity:.75}
+.pjoff[hidden]{display:none}
+.pjmic{display:grid;gap:6px;text-align:left}
+.pjlabel{font-size:11px;letter-spacing:.09em;text-transform:uppercase;opacity:.55}
+.pjbar{height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.pjbar i{display:block;height:100%;width:2%;border-radius:999px;background:linear-gradient(90deg,#4ade80,#22d3ee);transition:width .08s linear}
+.pjmsg{font-size:12.5px;opacity:.7;min-height:1.1em}
+.pjbtn{justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.2);color:#eef0ff;font:inherit;font-size:14px}
+.pjbtn .ic{width:18px;height:18px}
+.pjbtn.ok{background:rgba(74,222,128,.2);border-color:rgba(74,222,128,.55)}
+.pjjoin{padding:16px;border-radius:16px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:17px}
+.pjjoin:disabled{background:rgba(255,255,255,.13);color:rgba(255,255,255,.5);cursor:default}
+.pjstatus{margin:0;font-size:13.5px;line-height:1.35;opacity:.82;min-height:2.6em}
+.pjlink{font-size:13px;text-decoration:underline;opacity:.75;color:#eef0ff}
+.pjlink[hidden]{display:none}
+/* the rotation hint belongs to the classroom, not to the lobby in front of it */
+body.prejoining #rotHint,body.prejoining .sharehint{display:none!important}
+@media (max-height:560px){.pjvid{display:none}.pjcard{gap:9px}}
