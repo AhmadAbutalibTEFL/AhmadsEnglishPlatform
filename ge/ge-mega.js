@@ -145,6 +145,166 @@ window.GEMega = (function () {
     return doc.numPages;
   }
 
+  /* ---------- the full book, read by ranges ---------- */
+  var remoteDocs = {};   // path -> pdf document backed by byte ranges
+
+  async function remotePdf(path) {
+    if (remoteDocs[path]) return remoteDocs[path];
+    var parts = path.split("/").filter(Boolean);
+    var node = resolve(parts);
+    if (!node) throw new Error("book not found");
+    var lib = await loadPdfjs();
+    var transport = new lib.PDFDataRangeTransport(node.size, null);
+    var chunks = [];              // small read-ahead cache: {start, end, data}
+    function covered(begin, end) {
+      for (var i = 0; i < chunks.length; i++) {
+        var c = chunks[i];
+        if (c.start <= begin && c.end >= end) return c;
+      }
+      return null;
+    }
+    transport.requestDataRange = function (begin, end) {
+      var hit = covered(begin, end);
+      if (hit) {
+        setTimeout(function () {
+          transport.onDataRange(begin, hit.data.subarray(begin - hit.start, end - hit.start));
+        }, 0);
+        return;
+      }
+      var ahead = 2 * 1024 * 1024;      // fetch more than asked: pdf.js asks again and again
+      var wantEnd = Math.min(node.size, Math.max(end, begin + ahead));
+      readRange(node, begin, wantEnd).then(function (buf) {
+        chunks.push({ start: begin, end: begin + buf.length, data: buf });
+        if (chunks.length > 8) chunks.shift();
+        transport.onDataRange(begin, buf);
+      }).catch(function () {
+        if (transport.onDataProgressiveDone) transport.onDataProgressiveDone();
+      });
+    };
+    var doc = await lib.getDocument({ range: transport, length: node.size, disableAutoFetch: true }).promise;
+    remoteDocs[path] = doc;
+    return doc;
+  }
+
+  async function renderRemotePage(path, pageNo, canvas, cssWidth) {
+    var doc = await remotePdf(path);
+    return renderPage(doc, pageNo, canvas, cssWidth);
+  }
+
+  async function remotePageCount(path) {
+    var doc = await remotePdf(path);
+    return doc.numPages;
+  }
+
+  /* ---------- zip entries: the full CDs live in zip files ---------- */
+  var zipCache = {};        // path -> {entries: {name: entry}, size}
+
+  function u16(b, o) { return b[o] | (b[o + 1] << 8); }
+  function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+
+  /* Read the zip's central directory by fetching only its tail. */
+  async function openZip(node, key) {
+    if (zipCache[key]) return zipCache[key];
+    var tailLen = 262144;
+    var start = Math.max(0, node.size - tailLen);
+    var aligned = start - (start % 16);
+    var buf = await readRange(node, aligned, node.size);
+    var view = new Uint8Array(buf);
+    var eocd = -1;
+    for (var i = view.length - 22; i >= 0; i--) {
+      if (u32(view, i) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("zip directory not found");
+    var cdSize = u32(view, eocd + 12);
+    var cdOffset = u32(view, eocd + 16);
+    var cdStart = cdOffset - aligned;
+    var entries = {};
+    var p = cdStart;
+    var end = cdStart + cdSize;
+    while (p + 46 <= end && u32(view, p) === 0x02014b50) {
+      var nameLen = u16(view, p + 28), extraLen = u16(view, p + 30), commentLen = u16(view, p + 32);
+      var name = new TextDecoder().decode(view.subarray(p + 46, p + 46 + nameLen));
+      entries[name] = {
+        name: name,
+        method: u16(view, p + 10),
+        compSize: u32(view, p + 20),
+        localOffset: u32(view, p + 42)
+      };
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+    zipCache[key] = { entries: entries, size: node.size };
+    return zipCache[key];
+  }
+
+  /* Fetch a byte range from a Mega file, 16-byte aligned as Mega requires. */
+  function readRange(node, start, end) {
+    return new Promise(function (resolve, reject) {
+      var aligned = start - (start % 16);
+      var skip = start - aligned;
+      var want = (end - start) + skip;
+      var chunks = [];
+      var got = 0;
+      var stream;
+      try {
+        stream = node.download({ start: aligned, maxChunkSize: 4 * 1024 * 1024, initialChunkSize: 4 * 1024 * 1024 });
+      } catch (e) { reject(e); return; }
+      stream.on("data", function (d) {
+        chunks.push(new Uint8Array(d));
+        got += d.length;
+        if (got >= want) { try { stream.destroy(); } catch (e) {} resolve(concat(chunks, want, skip)); }
+      });
+      stream.on("end", function () { resolve(concat(chunks, want, skip)); });
+      stream.on("error", reject);
+    });
+  }
+
+  function concat(chunks, want, skip) {
+    var total = 0;
+    for (var i = 0; i < chunks.length; i++) total += chunks[i].length;
+    var out = new Uint8Array(total);
+    var off = 0;
+    for (var j = 0; j < chunks.length; j++) { out.set(chunks[j], off); off += chunks[j].length; }
+    return out.slice(skip, skip + (want - skip));
+  }
+
+  /* Bytes of one entry, fetching only that entry. */
+  async function zipEntryBytes(zipNode, zipKey, entry) {
+    // one request: local header + the entry itself
+    var blob = await readRange(zipNode, entry.localOffset, entry.localOffset + 30 + 512 + entry.compSize);
+    var nameLen = u16(blob, 26), extraLen = u16(blob, 28);
+    var dataStart = 30 + nameLen + extraLen;
+    var raw = blob.slice(dataStart, dataStart + entry.compSize);
+    if (entry.method === 0) return raw;          // stored
+    throw new Error("compressed entry not supported");
+  }
+
+  async function zipAudioUrl(zipNode, zipKey, entry, cacheKey) {
+    if (audioCache[cacheKey]) return audioCache[cacheKey];
+    var data = await zipEntryBytes(zipNode, zipKey, entry);
+    var url = URL.createObjectURL(new Blob([data], { type: "audio/mpeg" }));
+    audioCache[cacheKey] = url;
+    return url;
+  }
+
+  /* Find a track inside an open zip: e.g. "_6.04.mp3" plus "SB"/"WB". */
+  async function findInZip(zipNode, zipKey, trackNo, wantWb) {
+    var z = await openZip(zipNode, zipKey);
+    var parts = String(trackNo).split(".");
+    var padded = parts[0] + "." + ("0" + parts[1]).slice(-2);
+    var loose = parts[0] + "." + parts[1];
+    var names = Object.keys(z.entries);
+    for (var i = 0; i < names.length; i++) {
+      var n = names[i];
+      if (!/\.mp3$/i.test(n)) continue;
+      var isWb = /WB/i.test(n);
+      if (!!wantWb !== isWb) continue;
+      if (n.indexOf("_" + padded + ".mp3") > -1 || n.indexOf("_" + loose + ".mp3") > -1) {
+        return { entry: z.entries[n], name: n };
+      }
+    }
+    return null;
+  }
+
   async function audioUrl(node, key) {
     if (audioCache[key]) return audioCache[key];
     var data = await bytes(node, key + ":raw");
@@ -165,6 +325,8 @@ window.GEMega = (function () {
   return {
     connect: connect, resolve: resolve, list: list, findFile: findFile, findPdf: findPdf,
     pdfDoc: pdfDoc, renderPage: renderPage, audioUrl: audioUrl, downloadBlob: downloadBlob,
-    subsetPdf: subsetPdf, pageCount: pageCount
+    subsetPdf: subsetPdf, pageCount: pageCount,
+    openZip: openZip, findInZip: findInZip, zipAudioUrl: zipAudioUrl,
+    remotePdf: remotePdf, renderRemotePage: renderRemotePage, remotePageCount: remotePageCount
   };
 })();

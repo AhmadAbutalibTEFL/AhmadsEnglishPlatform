@@ -1551,12 +1551,38 @@
      but hidden: the course now runs on Ahmed's own book pages and audio. */
   sessions.forEach(function (s) { s.hidden = true; });
 
+  /* The full CDs and the full books, straight from his Mega folder.
+     The viewer reads a single track or a single page out of these
+     archives when a session folder does not have it. */
+  var audioZips = {
+    A1: {
+      sb: "A1- Levels 1,2&3/English_File_4th_edition_Beginner_Class_Audio.zip",
+      wb: "A1- Levels 1,2&3/English_File_4th_edition_Beginner_WB_Audio.zip"
+    },
+    "A2+": {
+      sb: "A2+ Levels 6&7/6/English_File_4th_edition_Pre-intermediate_SB_All_Audio.zip",
+      wb: "A2+ Levels 6&7/6/English_File_4th_edition_Pre-Intermediate_WB_Audio.zip"
+    },
+    B1: {
+      sb: "B1- Levels 8, 9&10 /English_File_4e_Intermediate_SB_All_Audio.zip",
+      wb: "B1- Levels 8, 9&10 /English_File_4e_Intermediate_WB_All_Audio.zip"
+    }
+  };
+
+  var bookPdfs = {
+    A1: "A1- Levels 1,2&3/English_File_4th_edition_Beginner_Students_book.pdf",
+    A2: "A2- Levels 4&5/English_File_4th_edition_Elementary_Students_book.pdf",
+    B1: "B1- Levels 8, 9&10 /English_File_4th_edition_Intermediate_SB.pdf"
+  };
+
   window.GE = {
     course: course,
     units: units,
     exams: exams,
     bands: bands,
     levels: levels,
+    audioZips: audioZips,
+    bookPdfs: bookPdfs,
     sessions: sessions,
     session: function (n) {
       for (var i = 0; i < sessions.length; i++) if (sessions[i].n === n) return sessions[i];
