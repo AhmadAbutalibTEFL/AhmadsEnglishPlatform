@@ -305,6 +305,19 @@ window.GEMega = (function () {
     return null;
   }
 
+  /* Every track number a zip holds, so the app can tell what really exists. */
+  async function zipTrackSet(zipNode, zipKey, wantWb) {
+    var z = await openZip(zipNode, zipKey);
+    var set = {};
+    Object.keys(z.entries).forEach(function (n) {
+      if (!/\.mp3$/i.test(n)) return;
+      if (!!wantWb !== /WB/i.test(n)) return;
+      var m = /_(\d+)\.(\d+)\.mp3$/i.exec(n);
+      if (m) set[m[1] + "." + parseInt(m[2], 10)] = 1;
+    });
+    return set;
+  }
+
   async function audioUrl(node, key) {
     if (audioCache[key]) return audioCache[key];
     var data = await bytes(node, key + ":raw");
@@ -326,7 +339,7 @@ window.GEMega = (function () {
     connect: connect, resolve: resolve, list: list, findFile: findFile, findPdf: findPdf,
     pdfDoc: pdfDoc, renderPage: renderPage, audioUrl: audioUrl, downloadBlob: downloadBlob,
     subsetPdf: subsetPdf, pageCount: pageCount,
-    openZip: openZip, findInZip: findInZip, zipAudioUrl: zipAudioUrl,
+    openZip: openZip, findInZip: findInZip, zipAudioUrl: zipAudioUrl, zipTrackSet: zipTrackSet,
     remotePdf: remotePdf, renderRemotePage: renderRemotePage, remotePageCount: remotePageCount
   };
 })();
