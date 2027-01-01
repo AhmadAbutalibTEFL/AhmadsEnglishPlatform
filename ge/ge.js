@@ -8,13 +8,13 @@
 (function () {
   "use strict";
 
-  var BUILD = "2027-01-01 · reader v2 (pinch, marks)";
+  var BUILD = "2027-01-01 · every track checked, book numbering";
   var state = { view: "map", level: 1, session: 0, lesson: null, page: 1, zoom: 1, fit: null, layer: "mine", present: false, book: false, bookLoading: false, userId: null };
   var mainReader = null, presentReader = null;
   var access = { state: "checking" };
   var links = { mega: null, loaded: false };
   var levelData = { loading: false, error: null, sessions: null, level: null };
-  var sessionData = { loading: false, error: null, doc: null, pageCount: 0, audio: [], wb: null, wbPages: 0, node: null, bookDoc: null, bookPages: 0 };
+  var sessionData = { loading: false, error: null, doc: null, pageCount: 0, audio: [], cdTracks: null, wb: null, wbPages: 0, node: null, bookDoc: null, bookPages: 0 };
   var presentEl = null;
 
   function $(id) { return document.getElementById(id); }
@@ -225,7 +225,7 @@
         '<span class="ge-session-tag">' + (hasSB ? "Open" : "Files only") + '</span>';
       card.onclick = function () {
         state.view = "session"; state.session = i; state.page = 1; state.lesson = null;
-        sessionData = { loading: false, error: null, doc: null, pageCount: 0, audio: [], wb: null, node: s.node };
+        sessionData = { loading: false, error: null, doc: null, pageCount: 0, audio: [], cdTracks: null, wb: null, node: s.node };
         render();
       };
       list.appendChild(card);
@@ -253,7 +253,18 @@
     var m = /_(\d+)\.(\d+)\.mp3$/i.exec(name);
     return m ? m[1] + "." + m[2] : "";
   }
-  function trackLabel(name) { return trackNo(name) || name.replace(/\.mp3$/i, ""); }
+  /* The book prints 6.9, not 6.09: show the numbers the way the pages do. */
+  function bookNo(no) {
+    var parts = String(no == null ? "" : no).split(".");
+    if (parts.length !== 2) return String(no == null ? "" : no);
+    var minor = parseInt(parts[1], 10);
+    return isNaN(minor) ? String(no) : parts[0] + "." + minor;
+  }
+  function trackLabel(name) { return bookNo(trackNo(name)) || name.replace(/\.mp3$/i, ""); }
+  function unitOfSession(name) {
+    var m = /U\.(\d+)/i.exec(name || "");
+    return m ? parseInt(m[1], 10) : null;
+  }
 
   /* "Session 1-2- U.1" -> "Unit 1 · Sessions 1-2" */
   function sessionTitle(name) {
@@ -277,6 +288,24 @@
     return null;
   }
 
+  /* Which tracks the full class CD really holds, so the app never offers one that isn't there. */
+  function loadCdTracks() {
+    var lv = levelByN(state.level);
+    var cfg = lv && (window.GE.audioZips || {})[lv.band];
+    sessionData.cdTracks = null;
+    if (!cfg || !cfg.sb) { sessionData.cdTracks = {}; return; }
+    var path = cfg.sb;
+    var zipNode = window.GEMega.resolve(path.split("/").filter(Boolean));
+    if (!zipNode) { sessionData.cdTracks = {}; return; }
+    window.GEMega.zipTrackSet(zipNode, path, false).then(function (set) {
+      sessionData.cdTracks = set || {};
+    }).catch(function () {
+      sessionData.cdTracks = {};
+    }).then(function () {
+      if (state.view === "session") render();
+    });
+  }
+
   async function loadSession(node) {
     sessionData.loading = true; sessionData.error = null; render();
     try {
@@ -284,6 +313,7 @@
       var wb = window.GEMega.findPdf(node, "WB.pdf");
       sessionData.wb = wb;
       sessionData.audio = collectAudio(node);
+      loadCdTracks();
       if (!sb) {
         sessionData.error = "This folder has no SB.pdf, so there are no book pages to show. " + (wb ? "The workbook PDF is here and can be downloaded." : "");
         return;
@@ -570,7 +600,8 @@
     /* side: audio + homework */
     var side = el("div", "ge-side");
     var au = el("div", "ge-card ge-audiocard");
-    au.appendChild(el("p", "ge-kicker", lesson ? "Tracks on these pages" : "Audio for this session"));
+    var kicker = el("p", "ge-kicker", lesson ? "Tracks on these pages" : "Audio for this session");
+    au.appendChild(kicker);
     var player = el("audio", "ge-audio");
     player.controls = true; player.preload = "none";
     au.appendChild(player);
@@ -580,73 +611,120 @@
     function clearPlaying() {
       Array.prototype.forEach.call(wrap.querySelectorAll(".ge-track"), function (x) { x.classList.remove("is-playing"); });
     }
+    function markFailed(b) {
+      b.classList.remove("is-loading");
+      b.classList.add("is-failed");
+      b.title = "That one didn't play. Tap it again.";
+      if (!au.querySelector(".ge-audiofail")) {
+        au.appendChild(el("p", "ge-note ge-audiofail", "One track didn't play. Tap it again; if it still won't, the file needs a look."));
+      }
+    }
+    function startPlay(url, b) {
+      if (!url) { markFailed(b); return; }
+      player.src = url;
+      var pr = player.play();
+      if (pr && pr.catch) pr.catch(function () {});
+      clearPlaying();
+      b.classList.remove("is-failed");
+      b.classList.add("is-playing");
+    }
     function addTrack(t, into) {
       var b = el("button", "ge-track", '<b>' + esc(trackLabel(t.name)) + '</b>');
       b.type = "button";
       b.title = t.name;
       b.onclick = async function () {
-        var old = b.innerHTML;
-        b.innerHTML = "…";
-        try {
-          var url = await window.GEMega.audioUrl(t.node, t.node.name);
-          player.src = url;
-          player.play();
-          clearPlaying();
-          b.classList.add("is-playing");
-        } catch (e) {
-          b.innerHTML = "!";
-        } finally {
-          if (b.innerHTML === "…") b.innerHTML = old;
-        }
+        b.classList.add("is-loading");
+        try { startPlay(await window.GEMega.audioUrl(t.node, t.node.name), b); }
+        catch (e) { markFailed(b); }
+        finally { b.classList.remove("is-loading"); }
       };
       into.appendChild(b);
+    }
+    function addCdTrack(no, into) {
+      var b = el("button", "ge-track ge-fromcd", '<b>' + esc(bookNo(no)) + '</b><i>CD</i>');
+      b.type = "button";
+      b.title = "This one is not in the session folder; it plays from the full CD";
+      b.onclick = async function () {
+        b.classList.add("is-loading");
+        try { startPlay(await playFromCd(no, false), b); }
+        catch (e) { markFailed(b); }
+        finally { b.classList.remove("is-loading"); }
+      };
+      into.appendChild(b);
+    }
+    function addGoneTrack(no, into) {
+      var chip = el("span", "ge-track ge-nothere", '<b>' + esc(bookNo(no)) + '</b>');
+      chip.title = "This track is not in your Mega folder, so there is nothing to play yet.";
+      into.appendChild(chip);
     }
 
     var sbTracks = sessionData.audio.filter(function (t) { return !t.wb; });
     var wbTracks = sessionData.audio.filter(function (t) { return t.wb; });
-    var here = sbTracks, rest = [];
-    if (lesson && lesson.tracks && lesson.tracks.length) {
-      var wanted = {};
-      lesson.tracks.forEach(function (n) { wanted[n] = 1; });
-      here = sbTracks.filter(function (t) { return wanted[trackNo(t.name)]; });
-      rest = sbTracks.filter(function (t) { return !wanted[trackNo(t.name)]; });
-    }
+    var cdSet = sessionData.cdTracks || null;      // { "6.7": 1 } when known, {} when this level has no CD, null while reading it
+    var unitNo = unitOfSession(s && s.name);
     var haveNow = {};
     sbTracks.forEach(function (t) { haveNow[normTrack(trackNo(t.name))] = 1; });
+
+    /* Only offer a track that really exists: the session folder first, then the full CD.
+       Anything that exists in neither is not audio at all (the old lists picked up
+       page numbers and prices), so it is not shown. */
+    var shown = {}, rowCd = [], rowGone = [];
     var wanted = (lesson && lesson.tracks) ? lesson.tracks : [];
-    var missing = [];
     wanted.forEach(function (n) {
       var k = normTrack(n);
-      if (!haveNow[k] && missing.indexOf(k) < 0) missing.push(k);
+      if (shown[k]) return;
+      shown[k] = 1;
+      if (haveNow[k]) return;
+      if (cdSet === null) { rowCd.push(k); return; }
+      if (cdSet[k]) { rowCd.push(k); return; }
+      if (unitNo && parseInt(k, 10) === unitNo) rowGone.push(k);
     });
-    function addCdTrack(no) {
-      var b = el("button", "ge-track ge-fromcd", '<b>' + esc(no) + '</b><i>CD</i>');
-      b.type = "button";
-      b.title = "This one is not in the session folder; it plays from the full CD";
-      b.onclick = async function () {
-        var old = b.innerHTML;
-        b.innerHTML = "…";
-        try {
-          var url = await playFromCd(no, false);
-          if (!url) { b.innerHTML = "!"; return; }
-          player.src = url;
-          player.play();
-          clearPlaying();
-          b.classList.add("is-playing");
-        } catch (e) { b.innerHTML = "!"; }
-        finally { if (b.innerHTML === "…") b.innerHTML = old; }
-      };
-      grid.appendChild(b);
+    var here = (lesson && lesson.tracks && lesson.tracks.length)
+      ? sbTracks.filter(function (t) { return shown[normTrack(trackNo(t.name))]; })
+      : sbTracks;
+
+    /* Every track this unit has, so nothing is ever out of reach. */
+    var unitAll = [];
+    if (unitNo) {
+      var seenAll = {};
+      sbTracks.forEach(function (t) { var k = normTrack(trackNo(t.name)); if (parseInt(k, 10) === unitNo) seenAll[k] = 1; });
+      if (cdSet) Object.keys(cdSet).forEach(function (k) { if (parseInt(k, 10) === unitNo) seenAll[k] = 1; });
+      unitAll = Object.keys(seenAll).sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
     }
-    if (!here.length && !missing.length) au.appendChild(el("p", "ge-note", "No class audio in this folder."));
-    here.forEach(function (t) { addTrack(t, grid); });
-    missing.forEach(addCdTrack);
-    if (missing.length) au.appendChild(el("p", "ge-note", missing.length + " of these tracks are not in the session folder; the ones marked CD play from the full class CD."));
-    if (rest.length) {
+    var restFolder = lesson ? sbTracks.filter(function (t) { return !shown[normTrack(trackNo(t.name))]; }) : [];
+    var restCd = unitAll.filter(function (k) { return !shown[k] && !haveNow[k]; });
+
+    var folderByNo = {};
+    sbTracks.forEach(function (t) { folderByNo[normTrack(trackNo(t.name))] = t; });
+    if (!here.length && !rowCd.length && !rowGone.length && lesson && unitAll.length) {
+      /* The book's own track numbers for these pages are not known for this unit,
+         so offer the whole unit rather than an empty row. */
+      kicker.textContent = "Tracks in Unit " + unitNo;
+      unitAll.forEach(function (k) {
+        if (folderByNo[k]) addTrack(folderByNo[k], grid); else addCdTrack(k, grid);
+      });
+      shown = {};
+      unitAll.forEach(function (k) { shown[k] = 1; });
+      restFolder = [];
+      restCd = [];
+    } else {
+      if (!here.length && !rowCd.length && !rowGone.length) au.appendChild(el("p", "ge-note", "No class audio in this folder."));
+      here.forEach(function (t) { addTrack(t, grid); });
+      rowCd.forEach(function (k) { addCdTrack(k, grid); });
+      rowGone.forEach(function (k) { addGoneTrack(k, grid); });
+    }
+    if (rowCd.length) au.appendChild(el("p", "ge-note", "The tracks marked CD are not in the session folder; they play from the full class CD in your Mega."));
+    if (rowGone.length) au.appendChild(el("p", "ge-note", "The numbers with no CD tag are not in your Mega folder at all, so there is nothing to play yet."));
+    if (cdSet === null) au.appendChild(el("p", "ge-note", "Checking the full CD for the rest of these tracks\u2026"));
+    var restTotal = restFolder.length + restCd.length;
+    if (restTotal) {
       var det = el("details", "ge-more");
-      det.appendChild(el("summary", null, "Other tracks in this session (" + rest.length + ")"));
+      det.appendChild(el("summary", null, lesson
+        ? "The rest of Unit " + unitNo + " (" + restTotal + ")"
+        : "More tracks from the full CD (" + restTotal + ")"));
       var g2 = el("div", "ge-tracks");
-      rest.forEach(function (t) { addTrack(t, g2); });
+      restFolder.forEach(function (t) { addTrack(t, g2); });
+      restCd.forEach(function (k) { addCdTrack(k, g2); });
       det.appendChild(g2);
       au.appendChild(det);
     }
