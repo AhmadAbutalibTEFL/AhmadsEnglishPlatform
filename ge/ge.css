@@ -308,3 +308,6 @@
 #ge-screen .ge-wait p { font-size: 12.8px; color: var(--t24); margin: 0 0 12px; }
 #ge-screen .ge-session.is-quiet { opacity: .7; }
 #ge-screen canvas.ge-page { background: #fff; }
+#ge-screen .ge-track.ge-fromcd { border-style: dashed; position: relative; }
+#ge-screen .ge-track.ge-fromcd i { font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: .04em; margin-left: 4px; padding: 1px 3px; border-radius: 4px; background: var(--l3); color: var(--t24); vertical-align: 1px; }
+#ge-screen .ge-build { margin: 18px 2px 0; font-size: 11.5px; color: var(--t24); letter-spacing: .02em; }

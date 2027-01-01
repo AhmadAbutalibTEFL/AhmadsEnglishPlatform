@@ -8,11 +8,12 @@
 (function () {
   "use strict";
 
-  var state = { view: "map", level: 1, session: 0, lesson: null, page: 1, zoom: 100, present: false };
+  var BUILD = "2027-01-01 · full CDs and full book from Mega";
+  var state = { view: "map", level: 1, session: 0, lesson: null, page: 1, zoom: 100, present: false, book: false };
   var access = { state: "checking" };
   var links = { mega: null, loaded: false };
   var levelData = { loading: false, error: null, sessions: null, level: null };
-  var sessionData = { loading: false, error: null, doc: null, pageCount: 0, audio: [], wb: null, wbPages: 0, node: null };
+  var sessionData = { loading: false, error: null, doc: null, pageCount: 0, audio: [], wb: null, wbPages: 0, node: null, bookDoc: null, bookPages: 0 };
   var presentEl = null;
 
   function $(id) { return document.getElementById(id); }
@@ -136,6 +137,7 @@
     });
     wrap.appendChild(list);
     wrap.appendChild(el("p", "ge-note", "This view opens only in your own account. Students never see the book pages or the audio."));
+    wrap.appendChild(el("p", "ge-build", "Build " + BUILD));
   }
 
   /* ---------------- level ---------------- */
@@ -337,6 +339,50 @@
     wrap.appendChild(el("p", "ge-note", "Pages and audio are read from your Mega folder when you open them. Nothing is copied to the site."));
   }
 
+  function normTrack(no) {
+    var parts = String(no).split(".");
+    return parts[0] + "." + parseInt(parts[1], 10);
+  }
+
+  /* A track the session folder does not hold: read it out of the full CD zip. */
+  async function playFromCd(no, isWb) {
+    var lv = levelByN(state.level);
+    var cfg = lv && (window.GE.audioZips || {})[lv.band];
+    if (!cfg) return null;
+    var path = isWb ? cfg.wb : cfg.sb;
+    if (!path) return null;
+    var parts = path.split("/").filter(Boolean);
+    var zipNode = window.GEMega.resolve(parts);
+    if (!zipNode) return null;
+    var found = await window.GEMega.findInZip(zipNode, path, no, isWb);
+    if (!found) return null;
+    return window.GEMega.zipAudioUrl(zipNode, path, found.entry, path + ":" + found.name);
+  }
+
+  function bookPath() {
+    var lv = levelByN(state.level);
+    return lv && (window.GE.bookPdfs || {})[lv.band] || null;
+  }
+
+  async function openBook() {
+    var path = bookPath();
+    if (!path) return false;
+    state.bookLoading = true;
+    render();
+    try {
+      sessionData.bookPages = await window.GEMega.remotePageCount(path);
+      sessionData.bookDoc = path;
+      state.book = true;
+      state.page = 1;
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      state.bookLoading = false;
+      render();
+    }
+  }
+
   function renderSession(wrap) {
     var s = (levelData.sessions || [])[state.session];
     wrap.classList.add("ge-wide");
@@ -375,7 +421,9 @@
 
     var lesson = plan && state.lesson >= 0 ? plan.lessons[state.lesson] : null;
     var pages = [];
-    if (lesson) pages = lesson.pages.slice();
+    if (state.book && sessionData.bookPages) {
+      for (var bp = 1; bp <= sessionData.bookPages; bp++) pages.push(bp);
+    } else if (lesson) pages = lesson.pages.slice();
     else for (var p = 1; p <= sessionData.pageCount; p++) pages.push(p);
     var idx = Math.min(Math.max(1, state.page || 1), pages.length);
     state.page = idx;
@@ -402,6 +450,16 @@
     var fit = el("button", "ge-ic2 ge-fitbtn", "Fit");
     fit.type = "button"; fit.title = "Fit the page to the width";
     fit.onclick = function () { setZoom(100); };
+    if (bookPath()) {
+      var bk = el("button", "ge-ic2 ge-bookbtn", state.book ? "Lesson" : "Book");
+      bk.type = "button";
+      bk.title = state.book ? "Back to this lesson's pages" : "Open the full book (grammar and vocabulary banks included)";
+      bk.onclick = function () {
+        if (state.book) { state.book = false; state.page = 1; render(); return; }
+        openBook();
+      };
+      tools.appendChild(bk);
+    }
     var pres = el("button", "ge-btn ge-small ge-presentbtn", "Present");
     pres.type = "button"; pres.title = "Full screen";
     pres.onclick = function () { state.present = true; render(); };
@@ -417,7 +475,9 @@
 
     async function paint() {
       try {
-        await window.GEMega.renderPage(sessionData.doc, pdfPage, canvas, Math.round(stage.clientWidth * zoom / 100));
+        var wpx = Math.round(stage.clientWidth * zoom / 100);
+        if (state.book && sessionData.bookDoc) await window.GEMega.renderRemotePage(sessionData.bookDoc, pdfPage, canvas, wpx);
+        else await window.GEMega.renderPage(sessionData.doc, pdfPage, canvas, wpx);
       } catch (e) {
         stage.innerHTML = "";
         var le = el("div", "ge-loaderr");
@@ -435,7 +495,7 @@
     var prev = el("button", "ge-btn ge-small", "&larr; Previous");
     prev.type = "button"; prev.disabled = idx <= 1;
     prev.onclick = function () { go(-1); };
-    var counter = el("span", "ge-count", (lesson ? lesson.code + " · " : "") + "Page " + idx + " of " + pages.length);
+    var counter = el("span", "ge-count", (state.book ? "Full book · " : (lesson ? lesson.code + " · " : "")) + "Page " + idx + " of " + pages.length);
     var next = el("button", "ge-btn ge-small", "Next &rarr;");
     next.type = "button"; next.disabled = idx >= pages.length;
     next.onclick = function () { go(1); };
@@ -494,8 +554,37 @@
       here = sbTracks.filter(function (t) { return wanted[trackNo(t.name)]; });
       rest = sbTracks.filter(function (t) { return !wanted[trackNo(t.name)]; });
     }
-    if (!here.length) au.appendChild(el("p", "ge-note", "No class audio in this folder."));
+    var haveNow = {};
+    sbTracks.forEach(function (t) { haveNow[normTrack(trackNo(t.name))] = 1; });
+    var wanted = (lesson && lesson.tracks) ? lesson.tracks : [];
+    var missing = [];
+    wanted.forEach(function (n) {
+      var k = normTrack(n);
+      if (!haveNow[k] && missing.indexOf(k) < 0) missing.push(k);
+    });
+    function addCdTrack(no) {
+      var b = el("button", "ge-track ge-fromcd", '<b>' + esc(no) + '</b><i>CD</i>');
+      b.type = "button";
+      b.title = "This one is not in the session folder; it plays from the full CD";
+      b.onclick = async function () {
+        var old = b.innerHTML;
+        b.innerHTML = "…";
+        try {
+          var url = await playFromCd(no, false);
+          if (!url) { b.innerHTML = "!"; return; }
+          player.src = url;
+          player.play();
+          clearPlaying();
+          b.classList.add("is-playing");
+        } catch (e) { b.innerHTML = "!"; }
+        finally { if (b.innerHTML === "…") b.innerHTML = old; }
+      };
+      grid.appendChild(b);
+    }
+    if (!here.length && !missing.length) au.appendChild(el("p", "ge-note", "No class audio in this folder."));
     here.forEach(function (t) { addTrack(t, grid); });
+    missing.forEach(addCdTrack);
+    if (missing.length) au.appendChild(el("p", "ge-note", missing.length + " of these tracks are not in the session folder; the ones marked CD play from the full class CD."));
     if (rest.length) {
       var det = el("details", "ge-more");
       det.appendChild(el("summary", null, "Other tracks in this session (" + rest.length + ")"));
@@ -567,7 +656,11 @@
       pstage.appendChild(pcanvas);
       p2.appendChild(pstage);
       (async function () {
-        try { await window.GEMega.renderPage(sessionData.doc, pdfPage, pcanvas, Math.round(pstage.clientWidth * zoom / 100)); } catch (e) {}
+        try {
+          var pw = Math.round(pstage.clientWidth * zoom / 100);
+          if (state.book && sessionData.bookDoc) await window.GEMega.renderRemotePage(sessionData.bookDoc, pdfPage, pcanvas, pw);
+          else await window.GEMega.renderPage(sessionData.doc, pdfPage, pcanvas, pw);
+        } catch (e) {}
       })();
 
       var pbot = el("div", "ge-pbar ge-pbar-tracks");
