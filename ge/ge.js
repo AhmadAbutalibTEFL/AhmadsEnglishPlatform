@@ -8,8 +8,9 @@
 (function () {
   "use strict";
 
-  var BUILD = "2027-01-01 · full CDs and full book from Mega";
-  var state = { view: "map", level: 1, session: 0, lesson: null, page: 1, zoom: 100, present: false, book: false };
+  var BUILD = "2027-01-01 · reader v2 (pinch, marks)";
+  var state = { view: "map", level: 1, session: 0, lesson: null, page: 1, zoom: 1, fit: null, layer: "mine", present: false, book: false, bookLoading: false, userId: null };
+  var mainReader = null, presentReader = null;
   var access = { state: "checking" };
   var links = { mega: null, loaded: false };
   var levelData = { loading: false, error: null, sessions: null, level: null };
@@ -43,12 +44,13 @@
     return (h === "localhost" || h === "127.0.0.1") && /(\?|&)ge=open/.test(location.search);
   }
   async function checkAccess() {
-    if (localPreview()) { access.state = "admin"; return; }
+    if (localPreview()) { access.state = "admin"; state.userId = "local"; return; }
     var A = window.PMEAccess;
     if (!A) { access.state = "notadmin"; return; }
     try {
       var s = await A.session();
       if (!s) { access.state = "signedout"; return; }
+      state.userId = (s.user && s.user.id) || null;
       var r = await A.sb.rpc("is_admin");
       access.state = r.data === true ? "admin" : "notadmin";
     } catch (e) { access.state = "notadmin"; }
@@ -85,7 +87,8 @@
   function render() {
     var wrap = $("ge-app");
     if (!wrap) return;
-    document.onkeydown = null;
+    if (mainReader) { mainReader.destroy(); mainReader = null; }
+    if (presentReader) { presentReader.destroy(); presentReader = null; }
     if (presentEl && presentEl.parentNode) presentEl.parentNode.removeChild(presentEl);
     presentEl = null;
     wrap.innerHTML = "";
@@ -369,6 +372,12 @@
     if (!path) return false;
     state.bookLoading = true;
     render();
+    var t0 = Date.now();
+    var tick = setInterval(function () {
+      var n = document.querySelector(".ge-prog-secs");
+      if (!n) { clearInterval(tick); return; }
+      n.textContent = Math.round((Date.now() - t0) / 1000) + "s";
+    }, 500);
     try {
       sessionData.bookPages = await window.GEMega.remotePageCount(path);
       sessionData.bookDoc = path;
@@ -378,9 +387,20 @@
     } catch (e) {
       return false;
     } finally {
+      clearInterval(tick);
       state.bookLoading = false;
       render();
     }
+  }
+
+  function progressCard(label) {
+    var c = el("div", "ge-card ge-progress");
+    c.appendChild(el("b", null, label));
+    var line = el("div", "ge-progline");
+    line.appendChild(el("i"));
+    c.appendChild(line);
+    c.appendChild(el("p", "ge-note", "Reading it from your Mega folder. The first open of the full book takes about 15 seconds; after that pages are instant. "));
+    return c;
   }
 
   function renderSession(wrap) {
@@ -390,6 +410,8 @@
       if (state.lesson != null && planForUnit(state.level, s && s.name)) { state.lesson = null; render(); return; }
       state.view = "level"; state.lesson = null; render();
     }));
+
+    if (state.bookLoading) { wrap.appendChild(progressCard("Opening the full book")); return; }
 
     if (!sessionData.doc && !sessionData.loading && !sessionData.error && s) loadSession(s.node);
 
@@ -429,86 +451,121 @@
     state.page = idx;
     var pdfPage = pages[idx - 1];
 
-    var zoom = state.zoom || 100;
-    function go(d) {
-      var n = idx + d;
-      if (n < 1 || n > pages.length) return;
-      state.page = n; render();
+    /* ---------- the reader: one page at a time, like a book ---------- */
+    var modeId = state.book ? ("book:" + (bookPath() || "")) : (lesson ? ("lesson:" + lesson.code) : "session");
+    var posKey = "ge-pos:" + state.level + ":" + (s ? s.name : "") + ":" + modeId;
+    function readPos() { try { return JSON.parse(localStorage.getItem(posKey) || "null"); } catch (e) { return null; } }
+    var savePosTimer = null;
+    function savePos() {
+      clearTimeout(savePosTimer);
+      savePosTimer = setTimeout(function () {
+        try {
+          localStorage.setItem(posKey, JSON.stringify({ page: state.page, zoom: state.zoom, fit: state.fit, layer: state.layer }));
+        } catch (e) {}
+      }, 400);
     }
-    function setZoom(v) { state.zoom = Math.min(400, Math.max(100, v)); render(); }
+    var savedPos = readPos();
+    if (savedPos && savedPos.page >= 1 && savedPos.page <= pages.length) {
+      idx = savedPos.page; state.page = idx; pdfPage = pages[idx - 1];
+      if (savedPos.fit === "page" || savedPos.fit === "width") state.fit = savedPos.fit;
+      if (savedPos.zoom >= 1 && savedPos.zoom <= 4) state.zoom = savedPos.zoom;
+    }
+
+    if (!window.GEReader || !window.GENotes) {
+      var mb = el("div", "ge-card ge-wait");
+      mb.appendChild(el("b", null, "The page reader didn't load"));
+      mb.appendChild(el("p", null, "Close the app and open it again so it can pick up the new files."));
+      wrap.appendChild(mb);
+      return;
+    }
 
     var cols = el("div", "ge-lesson");
     var box = el("div", "ge-card ge-pager");
-    var tools = el("div", "ge-tools");
-    var zout = el("button", "ge-ic2", "&minus;");
-    zout.type = "button"; zout.title = "Smaller"; zout.disabled = zoom <= 100;
-    zout.onclick = function () { setZoom(zoom - 25); };
-    var zlabel = el("span", "ge-zoom", zoom + "%");
-    var zin = el("button", "ge-ic2", "+");
-    zin.type = "button"; zin.title = "Bigger"; zin.disabled = zoom >= 400;
-    zin.onclick = function () { setZoom(zoom + 25); };
-    var fit = el("button", "ge-ic2 ge-fitbtn", "Fit");
-    fit.type = "button"; fit.title = "Fit the page to the width";
-    fit.onclick = function () { setZoom(100); };
-    if (bookPath()) {
-      var bk = el("button", "ge-ic2 ge-bookbtn", state.book ? "Lesson" : "Book");
-      bk.type = "button";
-      bk.title = state.book ? "Back to this lesson's pages" : "Open the full book (grammar and vocabulary banks included)";
-      bk.onclick = function () {
-        if (state.book) { state.book = false; state.page = 1; render(); return; }
-        openBook();
-      };
-      tools.appendChild(bk);
-    }
-    var pres = el("button", "ge-btn ge-small ge-presentbtn", "Present");
-    pres.type = "button"; pres.title = "Full screen";
-    pres.onclick = function () { state.present = true; render(); };
-    tools.appendChild(zout); tools.appendChild(zlabel); tools.appendChild(zin);
-    tools.appendChild(fit); tools.appendChild(pres);
-    box.appendChild(tools);
-
     var stage = el("div", "ge-stage");
-    var canvas = el("canvas", "ge-page");
-    canvas.style.width = zoom + "%";
-    stage.appendChild(canvas);
     box.appendChild(stage);
-
-    async function paint() {
-      try {
-        var wpx = Math.round(stage.clientWidth * zoom / 100);
-        if (state.book && sessionData.bookDoc) await window.GEMega.renderRemotePage(sessionData.bookDoc, pdfPage, canvas, wpx);
-        else await window.GEMega.renderPage(sessionData.doc, pdfPage, canvas, wpx);
-      } catch (e) {
-        stage.innerHTML = "";
-        var le = el("div", "ge-loaderr");
-        le.appendChild(el("b", null, "This page couldn't load."));
-        le.appendChild(el("p", null, "Mega didn't send the page. Check your connection and try again."));
-        var tb = el("button", "ge-btn ge-small", "Try again");
-        tb.type = "button";
-        tb.onclick = function () { render(); };
-        le.appendChild(tb);
-        stage.appendChild(le);
-      }
-    }
-
-    var bar = el("div", "ge-pager-bar");
-    var prev = el("button", "ge-btn ge-small", "&larr; Previous");
-    prev.type = "button"; prev.disabled = idx <= 1;
-    prev.onclick = function () { go(-1); };
-    var counter = el("span", "ge-count", (state.book ? "Full book · " : (lesson ? lesson.code + " · " : "")) + "Page " + idx + " of " + pages.length);
-    var next = el("button", "ge-btn ge-small", "Next &rarr;");
-    next.type = "button"; next.disabled = idx >= pages.length;
-    next.onclick = function () { go(1); };
-    bar.appendChild(prev); bar.appendChild(counter); bar.appendChild(next);
-    box.appendChild(bar);
     cols.appendChild(box);
 
-    document.onkeydown = function (e) {
-      if (state.view !== "session") return;
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
-      if (e.key === "Escape" && state.present) { state.present = false; render(); }
+    function notesScope() {
+      var bookId = state.book ? ("book:" + (bookPath() || "book")) : ("L" + state.level + "/" + (s ? s.name : "session"));
+      return window.GENotes.scope(state.userId, bookId);
+    }
+    var noteApi = {
+      get: function (i, layer) { return window.GENotes.page(notesScope(), pages[i], layer); },
+      set: function (i, layer, marks) { window.GENotes.setPage(notesScope(), pages[i], layer, marks); }
     };
+    function pageLabel(i) {
+      return "p. " + pages[i];
+    }
+    function renderPageAt(i, cssWidth, canvas) {
+      var n = pages[i];
+      if (state.book && sessionData.bookDoc) return window.GEMega.renderRemotePage(sessionData.bookDoc, n, canvas, cssWidth);
+      return window.GEMega.renderPage(sessionData.doc, n, canvas, cssWidth);
+    }
+    /* contents: jump to a page, the unit's lessons, the full book */
+    function openContents() {
+      var sh = el("div", "ge-sheet");
+      var panel = el("div", "ge-sheet-in");
+      function close() { if (sh.parentNode) sh.parentNode.removeChild(sh); }
+      sh.onclick = function (e) { if (e.target === sh) close(); };
+
+      panel.appendChild(el("p", "ge-kicker", state.book ? "The full book" : "This session"));
+      var jump = el("div", "ge-sheetrow");
+      var num = el("input", "ge-sheetnum");
+      num.type = "number"; num.min = "1"; num.max = String(pages.length);
+      num.value = String(state.page);
+      num.setAttribute("aria-label", "Go to page");
+      var goB = el("button", "ge-btn ge-small", "Go");
+      goB.type = "button";
+      goB.onclick = function () {
+        var n = parseInt(num.value, 10);
+        if (n >= 1 && n <= pages.length) { mainReader.setPage(n); close(); }
+      };
+      jump.appendChild(num); jump.appendChild(goB);
+      panel.appendChild(jump);
+
+      if (plan) {
+        panel.appendChild(el("p", "ge-sheetlabel", "Lessons in " + (plan.unit || "this unit")));
+        var list = el("div", "ge-sheetlist");
+        plan.lessons.forEach(function (l, i) {
+          var b = el("button", "ge-sheetitem" + (state.lesson === i ? " is-now" : ""),
+            '<b>' + esc(l.code) + '</b><small>' + (l.title ? esc(l.title) + ' \u00b7 ' : '') + l.pages.length + ' pages</small>');
+          b.type = "button";
+          b.onclick = function () { state.book = false; state.lesson = i; state.page = 1; close(); render(); };
+          list.appendChild(b);
+        });
+        if (state.lesson != null) {
+          var all = el("button", "ge-sheetitem" + (state.lesson === -1 ? " is-now" : ""),
+            '<b>The whole session</b><small>All ' + sessionData.pageCount + ' pages in order</small>');
+          all.type = "button";
+          all.onclick = function () { state.book = false; state.lesson = -1; state.page = 1; close(); render(); };
+          list.appendChild(all);
+        }
+        panel.appendChild(list);
+      }
+
+      if (bookPath()) {
+        var bk = el("button", "ge-sheetwide", state.book
+          ? "Back to this lesson's pages"
+          : "Open the full book, grammar and vocabulary banks included");
+        bk.type = "button";
+        bk.onclick = function () {
+          close();
+          if (state.book) { state.book = false; state.page = 1; render(); return; }
+          openBook();
+        };
+        panel.appendChild(bk);
+      }
+
+      panel.appendChild(el("p", "ge-sheetnote",
+        "Highlight, pen and notes save on this device, for this account and this book."));
+
+      var closeB = el("button", "ge-btn ge-small ge-sheetclose", "Close");
+      closeB.type = "button";
+      closeB.onclick = close;
+      panel.appendChild(closeB);
+      sh.appendChild(panel);
+      document.body.appendChild(sh);
+    }
 
     /* side: audio + homework */
     var side = el("div", "ge-side");
@@ -633,43 +690,52 @@
     side.appendChild(hw);
     cols.appendChild(side);
     wrap.appendChild(cols);
-    paint();
+    mainReader = window.GEReader.mount(stage, {
+      pageCount: pages.length,
+      index: idx,
+      fit: state.fit || undefined,
+      zoom: state.zoom || 1,
+      layer: state.layer || "mine",
+      layers: ["mine", "teacher"],
+      pageLabel: pageLabel,
+      render: renderPageAt,
+      notes: noteApi,
+      loadingText: "Reading page " + pages[idx - 1] + " from Mega\u2026",
+      onContents: openContents,
+      onPresent: function () { state.present = true; render(); },
+      onChange: function (st) {
+        state.page = st.index; state.zoom = st.zoom; state.fit = st.fit; state.layer = st.layer;
+        savePos();
+      }
+    });
+
+    /* the reader paints its own first page */
 
     if (state.present) {
       var p2 = el("div", "ge-present");
-      var ptop = el("div", "ge-pbar");
-      var close = el("button", "ge-btn ge-small", "Close");
-      close.type = "button";
-      close.onclick = function () { state.present = false; render(); };
-      var pprev = el("button", "ge-btn ge-small", "&larr;");
-      pprev.type = "button"; pprev.disabled = idx <= 1;
-      pprev.onclick = function () { go(-1); };
-      var pnext = el("button", "ge-btn ge-small", "&rarr;");
-      pnext.type = "button"; pnext.disabled = idx >= pages.length;
-      pnext.onclick = function () { go(1); };
-      var pcount = el("span", "ge-count", "Page " + idx + " of " + pages.length);
-      ptop.appendChild(close); ptop.appendChild(pprev); ptop.appendChild(pcount); ptop.appendChild(pnext);
-      p2.appendChild(ptop);
-
       var pstage = el("div", "ge-pstage");
-      var pcanvas = el("canvas", "ge-page");
-      pstage.appendChild(pcanvas);
       p2.appendChild(pstage);
-      (async function () {
-        try {
-          var pw = Math.round(pstage.clientWidth * zoom / 100);
-          if (state.book && sessionData.bookDoc) await window.GEMega.renderRemotePage(sessionData.bookDoc, pdfPage, pcanvas, pw);
-          else await window.GEMega.renderPage(sessionData.doc, pdfPage, pcanvas, pw);
-        } catch (e) {}
-      })();
-
       var pbot = el("div", "ge-pbar ge-pbar-tracks");
       var ptracks = el("div", "ge-tracks");
-      here.forEach(function (t) { addTrack(t, ptracks); });
+      (here.length ? here : sessionData.audio.slice(0, 12)).forEach(function (t) { addTrack(t, ptracks); });
       pbot.appendChild(ptracks);
       p2.appendChild(pbot);
-      presentEl = p2;
       document.body.appendChild(p2);
+      presentEl = p2;
+      presentReader = window.GEReader.mount(pstage, {
+        pageCount: pages.length,
+        index: state.page,
+        fit: "page",
+        zoom: 1,
+        layer: "teacher",
+        layers: ["mine", "teacher"],
+        present: true,
+        pageLabel: pageLabel,
+        render: renderPageAt,
+        notes: noteApi,
+        loadingText: "Reading the page from Mega\u2026",
+        onClose: function () { state.present = false; render(); }
+      });
     }
   }
 
